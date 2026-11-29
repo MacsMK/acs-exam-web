@@ -38,6 +38,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
@@ -584,20 +585,42 @@ class TeacherVerificationFlowTest extends TestCase
         $this->assertSame('Actualización sobre tu acreditación docente - A-Code Solutions', $sentEmails[0]->getSubject());
         $this->assertStringContainsString($reason, (string) $sentEmails[0]->getTextBody());
 
-        // 3. Reenvío de nuevo comprobante por el docente vía POST /docente/verificacion/reenviar
+        // 3. El docente corrige el archivo desde su panel tras un intento inválido.
         $this->app['auth']->forgetGuards();
+        $statusUrl = route('teacher.verification.status');
+        $resubmitUrl = route('teacher.verification.resubmit');
+        $statusPage = $this->actingAs($teacher)->get($statusUrl)->assertOk()
+            ->assertSeeText($reason)
+            ->assertSee('name="verification_document"', false);
+        $sessionCookie = config('session.cookie');
+        $this->withCookie($sessionCookie, $statusPage->getCookie($sessionCookie)->getValue());
 
-        $resubmitResponse = $this->actingAs($teacher)
-            ->post(route('teacher.verification.resubmit'), [
-                'institution_name' => 'Instituto Tecnológico Superior de Puebla',
-                'educational_level' => 'superior',
-                'professional_license' => '87654321',
-                'credential_type' => 'official_schedule',
-                'verification_document' => UploadedFile::fake()->image('horario_sellado.jpg', 400, 300),
-            ]);
+        // RF-AUT-001: el panel omite credential_type al reenviar el comprobante.
+        $form = [
+            'institution_name' => 'Instituto Tecnológico Superior de Puebla',
+            'professional_license' => null,
+        ];
+        $this->from($statusUrl)->post($resubmitUrl, $form + [
+            'verification_document' => UploadedFile::fake()->create('notas.txt', 1, 'text/plain'),
+        ])->assertRedirect($statusUrl)->assertSessionHasErrors('verification_document');
 
-        $resubmitResponse->assertRedirect(route('teacher.verification.status'));
-        $resubmitResponse->assertSessionHasNoErrors();
+        $verification->refresh();
+        $this->assertSame(TeacherVerification::STATUS_REJECTED, $teacher->fresh()->teacher_verification_status);
+        $this->assertSame(TeacherVerification::STATUS_REJECTED, $verification->status);
+        $this->assertSame($reason, $verification->rejection_reason);
+        $this->assertSame(0, $verification->resubmission_count);
+        $this->assertNull($verification->document_path);
+        $this->assertSame([], Storage::disk('local')->allFiles('teacher-verifications/'.$teacher->id));
+        $this->get($statusUrl)->assertOk()
+            ->assertSeeText('El comprobante de acreditación docente no tiene un formato válido');
+
+        $replacement = UploadedFile::fake()->image('horario_sellado.jpg', 400, 300);
+        $this->post($resubmitUrl, $form + ['verification_document' => $replacement])
+            ->assertRedirect($statusUrl)->assertSessionHasNoErrors();
+        $this->get($statusUrl)->assertOk()
+            ->assertSeeText('Tu nuevo comprobante fue enviado correctamente.')
+            ->assertSeeText('Solicitud recibida y en revisión')
+            ->assertSeeText('Comprobante de adscripción docente');
 
         $teacher->refresh();
         $verification->refresh();
@@ -606,6 +629,9 @@ class TeacherVerificationFlowTest extends TestCase
         $this->assertSame(TeacherVerification::STATUS_PENDING, $teacher->teacher_verification_status);
         $this->assertSame(TeacherVerification::STATUS_PENDING, $verification->status);
         $this->assertSame(1, $verification->resubmission_count);
+        $this->assertNull($verification->credential_type);
+        $this->assertNull($verification->educational_level);
+        $this->assertNull($verification->professional_license);
         $this->assertNull($verification->rejection_reason);
         $this->assertNull($verification->reviewed_by);
         $this->assertNull($verification->reviewed_at);
@@ -613,22 +639,28 @@ class TeacherVerificationFlowTest extends TestCase
         $this->assertNotSame($firstPath, $secondPath);
         Storage::disk('local')->assertExists($secondPath);
 
-        $this->assertDatabaseHas('acs_audit_logs', [
-            'user_id' => $teacher->id,
-            'action' => 'teacher.verification_resubmitted',
-            'auditable_type' => TeacherVerification::class,
-            'auditable_id' => $verification->id,
-        ]);
+        $resubmitAudit = AuditLog::where('action', 'teacher.verification_resubmitted')
+            ->where('auditable_type', TeacherVerification::class)
+            ->where('auditable_id', $verification->id)
+            ->sole();
+        $this->assertSame($teacher->id, $resubmitAudit->user_id);
+        $this->assertArrayHasKey('credential_type', $resubmitAudit->new_values);
+        $this->assertNull($resubmitAudit->new_values['credential_type']);
 
         // 4. Aprobación final del expediente reenviado
         $this->app['auth']->forgetGuards();
         $this->actingAs($superAdmin)
-            ->post(route('admin.teachers.verification.approve', $teacher))
+            ->get(route('admin.teachers.verification.document', $teacher))
+            ->assertOk()->assertHeader('Content-Type', 'image/jpeg')
+            ->assertStreamedContent($replacement->getContent());
+        $this->post(route('admin.teachers.verification.approve', $teacher))
             ->assertRedirect();
 
         $teacher->refresh();
         $this->assertSame(TeacherVerification::STATUS_APPROVED, $teacher->teacher_verification_status);
+        $this->assertSame(TeacherVerification::STATUS_APPROVED, $verification->fresh()->status);
         Storage::disk('local')->assertMissing($secondPath);
+        $this->get(route('admin.teachers.verification.document', $teacher))->assertNotFound();
 
         // Tras aprobar el reenvío, ve overlay en /dashboard, /groups redirige a dashboard y luego accede 200 OK (ADR-060)
         $this->app['auth']->forgetGuards();
@@ -652,6 +684,45 @@ class TeacherVerificationFlowTest extends TestCase
             ->assertOk()
             ->assertDontSee('onboarding_overlay', false);
         $this->actingAs($teacher->fresh())->get('/groups')->assertOk();
+    }
+
+    public static function optionalResubmissionFields(): array
+    {
+        return [
+            'campos nulos' => [null, null, null],
+            'campos vacíos' => ['', '', ''],
+            'campos explícitos' => ['official_schedule', 'superior', '87654321'],
+        ];
+    }
+
+    #[DataProvider('optionalResubmissionFields')]
+    public function test_resubmission_accepts_optional_metadata(
+        ?string $credentialType,
+        ?string $educationalLevel,
+        ?string $professionalLicense,
+    ): void {
+        Storage::fake('local');
+        $teacher = User::factory()->rejectedVerification()->create();
+        $verification = TeacherVerification::create([
+            'user_id' => $teacher->id,
+            'status' => TeacherVerification::STATUS_REJECTED,
+            'institution_name' => 'Escuela Modelo',
+            'credential_type' => 'institutional_id',
+            'submitted_at' => now()->subDay(),
+        ]);
+
+        $this->actingAs($teacher)->post(route('teacher.verification.resubmit'), [
+            'institution_name' => $verification->institution_name,
+            'credential_type' => $credentialType,
+            'educational_level' => $educationalLevel,
+            'professional_license' => $professionalLicense,
+            'verification_document' => UploadedFile::fake()->createWithContent('comprobante.pdf', "%PDF-1.4\n%comprobante\n"),
+        ])->assertRedirect(route('teacher.verification.status'))->assertSessionHasNoErrors();
+
+        $verification->refresh();
+        $this->assertSame($credentialType ?: null, $verification->credential_type);
+        $this->assertSame($educationalLevel ?: null, $verification->educational_level);
+        $this->assertSame($professionalLicense ?: null, $verification->professional_license);
     }
 
     public function test_mass_assignment_protection_prevents_forging_approved_status_during_registration(): void

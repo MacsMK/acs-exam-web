@@ -244,10 +244,7 @@ class TeacherVerificationService
             ]);
         }
 
-        $credentialType = isset($data['credential_type']) && is_string($data['credential_type'])
-            && trim($data['credential_type']) !== ''
-            ? trim($data['credential_type'])
-            : null;
+        $credentialType = $this->normalizeCredentialType($data['credential_type'] ?? null);
 
         $stored = $this->storePrivateDocument($user, $document);
 
@@ -406,7 +403,7 @@ class TeacherVerificationService
                     'institution_name' => trim((string) $data['institution_name']),
                     'educational_level' => $educationalLevel,
                     'professional_license' => $normalizedLicense,
-                    'credential_type' => trim((string) $data['credential_type']),
+                    'credential_type' => $this->normalizeCredentialType($data['credential_type'] ?? null),
                     'document_path' => $stored['path'],
                     'document_original_name' => $stored['original_name'],
                     'document_mime_type' => $stored['mime_type'],
@@ -1441,6 +1438,16 @@ class TeacherVerificationService
 
             return $verification;
         });
+    }
+
+    /**
+     * Devuelve null cuando el docente no declara el tipo del comprobante adjunto.
+     */
+    private function normalizeCredentialType(mixed $value): ?string
+    {
+        $type = is_string($value) ? trim($value) : '';
+
+        return $type === '' ? null : $type;
     }
 
     /**
