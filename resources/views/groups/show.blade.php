@@ -22,6 +22,7 @@
     $sortedPeriods = $group->evaluationPeriods->sortBy('starts_at');
     $catalogUrl = $catalogQuery === null ? null : route('teacher.gradebook.hub', $catalogQuery);
     $periodsUrl = route('groups.periods.index', [$group, ...$catalogContext]);
+    $replay = session('replayed_group_form');
 @endphp
 
 <div
@@ -122,6 +123,28 @@
 
     <p x-cloak x-show="actionError" x-text="actionError" role="alert"
        class="rounded-lg border border-acode-danger/30 bg-white px-4 py-3 text-sm text-acode-danger"></p>
+
+    @if (($replay['group_id'] ?? null) === $group->id)
+        <x-card>
+            <h2 class="font-semibold">Datos del formulario reenviado</h2>
+            <dl class="my-3 space-y-2 text-sm">
+                @foreach (['name' => 'Nombre', 'subject' => 'Materia', 'description' => 'Descripción'] as $field => $label)
+                    <div>
+                        <dt class="font-semibold">{{ $label }}</dt>
+                        <dd class="whitespace-pre-wrap break-words">{{ $replay['fields'][$field] ?? 'Sin valor' }}</dd>
+                    </div>
+                @endforeach
+            </dl>
+            <form method="POST" action="{{ route('groups.store', $catalogContext) }}" id="prepare-new-group-form">
+                @csrf
+                @foreach ($replay['fields'] as $name => $value)
+                    <input type="hidden" name="{{ $name }}" value="{{ $value }}">
+                @endforeach
+                <input type="hidden" name="prepare_new_form" value="1">
+                <x-button type="submit" variant="neutral" size="md">Abrir una nueva alta con estos datos</x-button>
+            </form>
+        </x-card>
+    @endif
 
     {{-- Nivel 1: Encabezado Institucional con Breadcrumbs, Folio Copiable y Acciones --}}
     <x-page-header

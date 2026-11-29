@@ -50,6 +50,22 @@ class FrontendViewRenderingTest extends TestCase
         }
     }
 
+    public function test_password_visibility_control_is_keyboard_focusable_and_starts_with_a_masked_field(): void
+    {
+        $page = $this->get(route('auth.login.show'))->assertOk();
+        $document = new \DOMDocument();
+        $document->loadHTML($page->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new \DOMXPath($document);
+        $button = $xpath->query('//button[@aria-controls="password"]')->item(0);
+
+        $this->assertInstanceOf(\DOMElement::class, $button);
+        $this->assertSame('button', $button->getAttribute('type'));
+        $this->assertSame('false', $button->getAttribute('aria-pressed'));
+        $this->assertFalse($button->hasAttribute('disabled'));
+        $this->assertGreaterThanOrEqual(0, (int) $button->getAttribute('tabindex'));
+        $this->assertSame('password', $xpath->evaluate('string(//input[@id="password"]/@type)'));
+    }
+
     /**
      * a) Rutas públicas de autenticación (login, register-teacher, register-student, verify-2fa)
      *    retornan 200 y contienen componentes clave (x-logo, x-button, SweetAlert2 / alerts.js).

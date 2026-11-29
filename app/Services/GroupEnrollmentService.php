@@ -41,10 +41,19 @@ class GroupEnrollmentService
      *
      * @param array<string, mixed> $data
      */
-    public function createGroup(User $teacher, array $data): Group
+    public function createGroup(User $teacher, array $data, ?string $creationKey = null): Group
     {
-        return DB::transaction(function () use ($teacher, $data): Group {
+        return DB::transaction(function () use ($teacher, $data, $creationKey): Group {
             $teacher = User::whereKey($teacher->id)->lockForUpdate()->firstOrFail();
+            if ($creationKey !== null) {
+                $existing = $teacher->groupsAsTeacher()->withTrashed()->where('creation_key', $creationKey)->first();
+                if ($existing?->trashed()) {
+                    throw ValidationException::withMessages(['creation_key' => 'El grupo de este formulario ya fue retirado. Abre una nueva alta para crear otro grupo.']);
+                }
+                if ($existing !== null) {
+                    return $existing;
+                }
+            }
             $this->subscriptionLimitService->ensureCanCreateGroup($teacher);
             if ($this->subscriptionLimitService->resolveActivePackage($teacher) === null) {
                 $teacher->forceFill(['trial_group_used_at' => now()])->save();
@@ -52,9 +61,10 @@ class GroupEnrollmentService
 
             return Group::create([
                 'teacher_id' => $teacher->id,
+                'creation_key' => $creationKey,
                 'name' => (string) $data['name'],
-                'subject' => ! empty($data['subject']) ? (string) $data['subject'] : null,
-                'description' => ! empty($data['description']) ? (string) $data['description'] : null,
+                'subject' => $data['subject'] ?? null,
+                'description' => $data['description'] ?? null,
                 'access_folio' => $this->generateUniqueFolio(),
             ]);
         });
@@ -259,17 +269,30 @@ class GroupEnrollmentService
      */
     public function updateGroup(Group $group, array $data): Group
     {
-        if ($group->is_closed) {
-            throw new DomainException('Solo puedes modificar grupos activos. Reabre el grupo para editarlo.');
-        }
+        return DB::transaction(function () use ($group, $data): Group {
+            $group = Group::whereKey($group->id)->lockForUpdate()->firstOrFail();
+            if ($group->is_closed) {
+                throw new DomainException('Solo puedes modificar grupos activos. Reabre el grupo para editarlo.');
+            }
+            if (! isset($data['edit_version']) || (int) $data['edit_version'] !== $group->edit_version) {
+                $reason = isset($data['edit_version'])
+                    ? 'Otra sesión cambió el grupo desde que abriste el formulario.'
+                    : 'Este formulario se abrió sin una versión de referencia.';
+                throw ValidationException::withMessages(['edit_version' => $reason.' Revisa los datos vigentes y vuelve a aplicar tus cambios.']);
+            }
 
-        $group->update([
-            'name' => (string) $data['name'],
-            'subject' => ! empty($data['subject']) ? (string) $data['subject'] : null,
-            'description' => ! empty($data['description']) ? (string) $data['description'] : null,
-        ]);
+            $group->fill([
+                'name' => $data['name'],
+                'subject' => $data['subject'] ?? null,
+                'description' => $data['description'] ?? null,
+            ]);
+            if ($group->isDirty()) {
+                $group->edit_version++;
+                $group->save();
+            }
 
-        return $group;
+            return $group;
+        });
     }
 
     public function closeGroup(Group $group): void

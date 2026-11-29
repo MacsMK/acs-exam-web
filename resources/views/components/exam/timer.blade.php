@@ -48,14 +48,14 @@
                             popup: 'rounded-2xl shadow-xl font-sans'
                         }
                     }).then(() => {
-                        form.submit();
+                        submitExamForm(form);
                     });
                 } else if (typeof AcodeAlert !== 'undefined') {
                     AcodeAlert.warning('¡Tiempo agotado!', 'Enviando respuesta automáticamente...').then(() => {
-                        form.submit();
+                        submitExamForm(form);
                     });
                 } else {
-                    form.submit();
+                    submitExamForm(form);
                 }
             }
         },

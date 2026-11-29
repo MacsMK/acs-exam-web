@@ -120,9 +120,46 @@
         });
 
         // Sensor anti-fraude de pérdida de foco o cambio de pestaña (MPW-V3 §7.7, ADR-042, RNF-SEG-001)
+        let examNavigationTarget = null;
+        let leavingForExamAction = false;
+
+        function submitExamForm(form) {
+            examNavigationTarget = form.action;
+            form.submit();
+        }
+
+        function goToExamQuestion(url, click) {
+            if (click) {
+                if (click.ctrlKey || click.metaKey || click.shiftKey || click.altKey) return;
+                click.preventDefault();
+            }
+            examNavigationTarget = new URL(url, location.href).href;
+            location.assign(examNavigationTarget);
+        }
+
+        window.addEventListener('submit', (event) => {
+            if (!event.defaultPrevented && event.target.matches('form[data-exam-navigation]')) {
+                examNavigationTarget = event.target.action;
+            }
+        });
+        // Una navegación que sustituya o aborte el envío pierde su destino autorizado.
+        window.navigation?.addEventListener('navigate', (event) => {
+            if (examNavigationTarget !== event.destination.url) examNavigationTarget = null;
+        });
+        window.navigation?.addEventListener('navigateerror', () => { examNavigationTarget = null; });
+        // Esperar al reemplazo del documento mantiene activo el sensor durante una petición lenta.
+        window.addEventListener('pagehide', () => {
+            leavingForExamAction = examNavigationTarget !== null;
+        });
+        window.addEventListener('pageshow', (event) => {
+            if (!event.persisted) return;
+            examNavigationTarget = null;
+            leavingForExamAction = false;
+        });
+
         let focusLossWarnings = 0;
         document.addEventListener('visibilitychange', function () {
-            if (document.visibilityState === 'hidden') {
+            if (document.visibilityState === 'hidden' && !leavingForExamAction) {
                 focusLossWarnings++;
                 console.warn(`A-Code Anti-Cheat: Pérdida de foco detectada (${focusLossWarnings}).`);
                 if (typeof AcodeAlert !== 'undefined') {

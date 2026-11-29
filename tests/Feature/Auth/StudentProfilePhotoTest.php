@@ -22,9 +22,13 @@ use App\Models\Group;
 use App\Models\PrivacyNotice;
 use App\Models\User;
 use App\Services\ProfilePhotoService;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Mail\Events\MessageSent;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
+use Mockery;
 use Tests\TestCase;
 
 class StudentProfilePhotoTest extends TestCase
@@ -139,6 +143,107 @@ class StudentProfilePhotoTest extends TestCase
         $this->actingAs($admin)
             ->post(route('account.profile.photo'), ['photo' => UploadedFile::fake()->image('a.jpg')])
             ->assertForbidden();
+    }
+
+    public function test_truncated_png_is_rejected_on_both_registration_forms_and_when_replacing_a_photo(): void
+    {
+        $original = UploadedFile::fake()->image('original.png');
+        $bytes = substr($original->get(), 0, 35);
+        $truncated = fn () => UploadedFile::fake()->createWithContent('foto.png', $bytes);
+
+        $this->postJson('/api/v1/auth/register/student', $this->payload(['photo' => $truncated()]))
+            ->assertUnprocessable()->assertJsonValidationErrors('photo');
+        $this->post(route('auth.register.student.store'), $this->payload(['photo' => $truncated()]))
+            ->assertSessionHasErrors('photo');
+        $this->assertDatabaseMissing('acs_users', ['email' => 'alumna@example.test']);
+
+        $student = $this->student();
+        app(ProfilePhotoService::class)->store($student, $original);
+        $saved = $student->fresh()->profile_photo_path;
+        $this->actingAs($student)->post(route('account.profile.photo'), ['photo' => $truncated()])
+            ->assertSessionHasErrors('photo');
+        $this->assertSame($saved, $student->fresh()->profile_photo_path);
+        $this->assertSame($original->get(), Storage::disk('local')->get($saved));
+    }
+
+    public function test_a_jpeg_with_its_end_marker_cut_off_cannot_register_a_photo(): void
+    {
+        $jpeg = UploadedFile::fake()->image('foto.jpg')->get();
+        $this->assertStringEndsWith("\xff\xd9", $jpeg);
+        $truncated = UploadedFile::fake()->createWithContent('foto.jpg', substr($jpeg, 0, -2));
+        $this->postJson('/api/v1/auth/register/student', $this->payload(['photo' => $truncated]))
+            ->assertUnprocessable()->assertJsonValidationErrors('photo');
+        $this->assertDatabaseMissing('acs_users', ['email' => 'alumna@example.test']);
+    }
+
+    public function test_registration_rolls_back_and_sends_no_mail_when_photo_storage_is_unavailable(): void
+    {
+        Event::fake([MessageSent::class]);
+        $disk = Storage::disk('local');
+        $disk->put('profile-photos', 'Este fichero impide crear el directorio privado.');
+        $payload = $this->payload(['photo' => UploadedFile::fake()->image('foto.jpg')]);
+
+        $this->post('/api/v1/auth/register/student', $payload, ['Accept' => 'application/json'])
+            ->assertUnprocessable()->assertJsonValidationErrors('photo');
+        $this->post(route('auth.register.student.store'), $payload)->assertSessionHasErrors('photo');
+        $this->assertDatabaseMissing('acs_users', ['email' => $payload['email']]);
+        $this->assertDatabaseCount('acs_privacy_acceptances', 0);
+        Event::assertNotDispatched(MessageSent::class);
+
+        $disk->delete('profile-photos');
+        $this->post('/api/v1/auth/register/student', $payload, ['Accept' => 'application/json'])->assertCreated();
+        $user = User::whereEmail($payload['email'])->sole();
+        $this->assertCount(1, $user->privacyAcceptances);
+        $this->assertSame('test', $user->two_factor_delivery);
+        $disk->assertExists($user->profile_photo_path);
+    }
+
+    public function test_new_photo_is_removed_if_two_factor_fails_after_the_file_was_saved(): void
+    {
+        config(['mail.default' => 'log', 'auth.two_factor_demo' => false]);
+        $this->post('/api/v1/auth/register/student', $this->payload([
+            'photo' => UploadedFile::fake()->image('foto.jpg'),
+        ]), ['Accept' => 'application/json'])->assertUnprocessable()->assertJsonValidationErrors('email');
+
+        $this->assertDatabaseMissing('acs_users', ['email' => 'alumna@example.test']);
+        $this->assertDatabaseCount('acs_privacy_acceptances', 0);
+        $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+
+    public function test_failed_replacement_keeps_the_old_photo_and_allows_a_retry(): void
+    {
+        $student = $this->student();
+        $photos = app(ProfilePhotoService::class);
+        $oldPhoto = UploadedFile::fake()->image('old.jpg');
+        $photos->store($student, $oldPhoto);
+        $previous = $student->fresh()->profile_photo_path;
+        $working = Storage::disk('local');
+
+        $unavailable = Mockery::mock(FilesystemAdapter::class);
+        $unavailable->shouldReceive('putFileAs')->once()->andReturn(false);
+        $unavailable->shouldReceive('delete')->once()->with(Mockery::on(fn ($path) => $path !== $previous))->andReturn(true);
+        Storage::set('local', $unavailable);
+        $this->actingAs($student)->post(route('account.profile.photo'), ['photo' => UploadedFile::fake()->image('new.png')])
+            ->assertSessionHasErrors('photo')->assertSessionMissing('status');
+        Storage::set('local', $working);
+
+        $this->assertSame($previous, $student->fresh()->profile_photo_path);
+        $this->assertSame($oldPhoto->get(), $working->get($previous));
+        $this->post(route('account.profile.photo'), ['photo' => UploadedFile::fake()->image('new.png')])
+            ->assertSessionHasNoErrors()->assertSessionHas('status');
+        $working->assertMissing($previous);
+        $working->assertExists($student->fresh()->profile_photo_path);
+    }
+
+    public function test_replacements_from_two_loaded_instances_remove_the_file_actually_replaced(): void
+    {
+        $first = $this->student();
+        $other = $first->fresh();
+        $photos = app(ProfilePhotoService::class);
+        $photos->store($first, UploadedFile::fake()->image('uno.png'));
+        $photos->store($other, UploadedFile::fake()->image('dos.jpg'));
+
+        $this->assertSame([$other->fresh()->profile_photo_path], Storage::disk('local')->allFiles());
     }
 
     private function payload(array $extra = []): array

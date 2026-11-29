@@ -39,7 +39,9 @@ class GroupUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        return (new GroupStoreRequest())->rules();
+        return GroupStoreRequest::FIELD_RULES + [
+            'edit_version' => ['sometimes', 'required', 'integer', 'min:0'],
+        ];
     }
 
     /**

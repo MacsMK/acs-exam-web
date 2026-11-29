@@ -31,6 +31,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class GroupController extends Controller
 {
@@ -57,10 +58,20 @@ class GroupController extends Controller
 
     public function store(GroupStoreRequest $request): RedirectResponse
     {
-        $group = $this->groupEnrollmentService->createGroup($request->user(), $request->validated());
+        $fields = $request->safe()->only(['name', 'subject', 'description']);
+        $context = GradebookCatalogContext::destinationQuery($request);
+        if ($request->boolean('prepare_new_form')) {
+            return to_route('groups.create', $context)->withInput($fields);
+        }
 
-        return to_route('groups.show', [$group, ...GradebookCatalogContext::destinationQuery($request)])
-            ->with('status', 'Grupo creado.');
+        $group = $this->groupEnrollmentService->createGroup($request->user(), $request->validated(), $request->creationKey());
+        $detail = to_route('groups.show', [$group, ...$context]);
+        if ($group->wasRecentlyCreated) {
+            return $detail->with('status', 'Grupo creado.');
+        }
+
+        return $detail->with('status', 'Este formulario ya creó el grupo. Se muestra el grupo registrado.')
+            ->with('replayed_group_form', ['group_id' => $group->id, 'fields' => $fields]);
     }
 
     /**
@@ -85,6 +96,8 @@ class GroupController extends Controller
 
         try {
             $this->groupEnrollmentService->updateGroup($group, $request->validated());
+        } catch (ValidationException $e) {
+            throw $e->redirectTo(route('groups.edit', $group))->status(409);
         } catch (DomainException $e) {
             return redirect()->route('groups.show', $group)->withErrors(['group' => $e->getMessage()]);
         }

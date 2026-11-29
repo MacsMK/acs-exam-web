@@ -26,7 +26,6 @@ use App\Models\PrivacyAcceptance;
 use App\Models\PrivacyNotice;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -68,6 +67,7 @@ class AuthService
     public function __construct(
         private readonly TeacherVerificationService $teacherVerificationService,
         private readonly TwoFactorDelivery $twoFactorDelivery,
+        private readonly ProfilePhotoService $profilePhotos,
     ) {
     }
 
@@ -123,43 +123,9 @@ class AuthService
             ]);
         }
 
-        $storedDocumentPath = null;
+        $data['accepts_privacy_notice'] = true;
 
-        try {
-            return DB::transaction(function () use (
-                $data,
-                $role,
-                $notice,
-                $ipAddress,
-                $verificationDocument,
-                $userAgent,
-                &$storedDocumentPath,
-            ): User {
-                $user = $this->register(
-                    Arr::except($data, ['accepts_privacy_notice', 'privacy_accepted']),
-                    $role,
-                    $verificationDocument,
-                    $ipAddress,
-                    $userAgent,
-                );
-
-                if ($role === 'teacher') {
-                    $storedDocumentPath = $user->teacherVerification()->value('document_path');
-                }
-
-                PrivacyAcceptance::create([
-                    'user_id' => $user->id,
-                    'privacy_notice_id' => $notice->id,
-                    'accepted_at' => now(),
-                    'ip_address' => $ipAddress,
-                ]);
-
-                return $user;
-            });
-        } catch (Throwable $e) {
-            $this->teacherVerificationService->purgeDocumentPath($storedDocumentPath);
-            throw $e;
-        }
+        return $this->register($data, $role, $verificationDocument, $ipAddress, $userAgent, $notice);
     }
 
     /**
@@ -173,6 +139,7 @@ class AuthService
      * @param UploadedFile|null $verificationDocument Comprobante documental para registro docente sin código.
      * @param string|null $ipAddress Dirección IP del solicitante.
      * @param string|null $userAgent User-Agent del solicitante.
+     * @param PrivacyNotice|null $acceptedNotice Aviso mostrado y validado en el formulario web.
      * @return User Cuenta creada.
      *
      * @throws ValidationException Si la acreditación docente falla en validación de negocio.
@@ -184,6 +151,7 @@ class AuthService
         ?UploadedFile $verificationDocument = null,
         ?string $ipAddress = null,
         ?string $userAgent = null,
+        ?PrivacyNotice $acceptedNotice = null,
     ): User {
         $storedDocumentPath = null;
 
@@ -194,6 +162,7 @@ class AuthService
                 $verificationDocument,
                 $ipAddress,
                 $userAgent,
+                $acceptedNotice,
                 &$storedDocumentPath,
             ): User {
                 $user = User::create([
@@ -219,7 +188,7 @@ class AuthService
 
                 $privacyAccepted = (bool) ($data['accepts_privacy_notice'] ?? $data['privacy_accepted'] ?? false);
                 if ($privacyAccepted) {
-                    $currentNotice = PrivacyNotice::latest('published_at')->first();
+                    $currentNotice = $acceptedNotice ?? PrivacyNotice::latest('published_at')->first();
                     if ($currentNotice !== null) {
                         PrivacyAcceptance::updateOrCreate(
                             [
@@ -232,6 +201,10 @@ class AuthService
                             ],
                         );
                     }
+                }
+
+                if ($role === 'student' && isset($data['photo'])) {
+                    $this->profilePhotos->store($user, $data['photo']);
                 }
 
                 $this->issueTwoFactorCode($user);

@@ -28,6 +28,12 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 class GroupStoreRequest extends FormRequest
 {
+    public const FIELD_RULES = [
+        'name' => ['required', 'string', 'max:120'],
+        'subject' => ['nullable', 'string', 'max:120'],
+        'description' => ['nullable', 'string', 'max:500'],
+    ];
+
     public function authorize(): bool
     {
         return $this->user()?->role === 'teacher';
@@ -47,11 +53,23 @@ class GroupStoreRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'name' => ['required', 'string', 'max:120'],
-            'subject' => ['nullable', 'string', 'max:120'],
-            'description' => ['nullable', 'string', 'max:500'],
+        return self::FIELD_RULES + [
+            'creation_key' => ['sometimes', 'required', 'uuid'],
+            'prepare_new_form' => ['sometimes', 'accepted'],
         ];
+    }
+
+    public function creationKey(): string
+    {
+        // Formularios anteriores al despliegue solo identifican la sesión y su captura.
+        $intent = $this->validated('creation_key') ?? serialize([
+            $this->session()->getId(),
+            $this->validated('name'),
+            $this->validated('subject'),
+            $this->validated('description'),
+        ]);
+
+        return hash('sha256', $intent);
     }
 
     /**

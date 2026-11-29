@@ -42,6 +42,7 @@
                 method="POST"
                 action="{{ route('attempts.answer', $attempt) }}"
                 x-ref="answerForm"
+                data-exam-navigation
                 {{-- RF-EXA-031: se puede avanzar sin responder, previa confirmación; el auto-envío por tiempo no pregunta --}}
                 x-data="{
                     confirmedBlank: false,
@@ -89,7 +90,7 @@
                             text: 'Esta pregunta obtendrá cero puntos y no podrás regresar a ella.',
                             confirmButtonText: 'Continuar',
                             cancelButtonText: 'Cancelar',
-                            onConfirm: () => { this.confirmedBlank = true; this.$el.submit(); },
+                            onConfirm: () => { this.confirmedBlank = true; submitExamForm(this.$el); },
                         });
                     },
                 }"
@@ -135,11 +136,11 @@
                                 confirmButtonText: 'Finalizar examen',
                                 cancelButtonText: 'Continuar examen',
                                 isDanger: true,
-                                onConfirm: () => document.getElementById('finish-exam-form').submit()
+                                onConfirm: () => submitExamForm(document.getElementById('finish-exam-form'))
                             });
                         } else {
                             if (confirm('¿Finalizar el examen ahora? Las preguntas sin responder no obtendrán puntos.')) {
-                                document.getElementById('finish-exam-form').submit();
+                                submitExamForm(document.getElementById('finish-exam-form'));
                             }
                         }
                     }

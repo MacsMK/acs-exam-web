@@ -30,6 +30,7 @@
             <x-form.group name="password" label="Contraseña" required>
                 <div class="relative w-full">
                     <x-form.input
+                        type="password"
                         ::type="showPass ? 'text' : 'password'"
                         name="password"
                         required
@@ -40,9 +41,11 @@
                     <button
                         type="button"
                         @click="showPass = !showPass"
-                        class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-acode-tech transition focus:outline-none"
-                        tabindex="-1"
+                        class="absolute inset-y-0 right-0 px-3 flex items-center rounded-md text-slate-500 hover:text-acode-tech transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acode-primary"
+                        aria-controls="password"
                         aria-label="Mostrar u ocultar contraseña"
+                        aria-pressed="false"
+                        :aria-pressed="showPass.toString()"
                     >
                         <x-icon name="eye" class="w-5 h-5" x-show="!showPass" />
                         <x-icon name="eyeSlash" class="w-5 h-5" x-show="showPass" x-cloak />

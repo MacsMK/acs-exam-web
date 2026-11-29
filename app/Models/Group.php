@@ -88,10 +88,13 @@ class Group extends Model
         'name',
         'subject',
         'description',
+        'creation_key',
         'access_folio',
         'is_closed',
         'closed_at',
     ];
+
+    protected $hidden = ['creation_key', 'edit_version'];
 
     /**
      * Conversión de atributos.
@@ -101,6 +104,7 @@ class Group extends Model
     protected function casts(): array
     {
         return [
+            'edit_version' => 'integer',
             'is_closed' => 'boolean',
             'closed_at' => 'datetime',
         ];
