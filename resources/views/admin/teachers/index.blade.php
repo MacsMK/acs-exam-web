@@ -240,6 +240,13 @@
                             {{-- Acciones de Gestión --}}
                             <td class="px-5 py-4 text-right align-top">
                                 <div class="relative flex flex-wrap items-center justify-end gap-2" x-data="{ openAssign: false }">
+                                    @php
+                                        $teacherActionParameters = [
+                                            'teacher' => $teacher,
+                                            ...$filters,
+                                            'page' => $teachers->onFirstPage() ? null : $teachers->currentPage(),
+                                        ];
+                                    @endphp
                                     @if ($teacher->isPendingTeacherVerification() || ($teacher->isRejectedTeacherVerification() && $teacher->teacherVerification?->rejection_reason))
                                         <x-button
                                             :variant="$teacher->isPendingTeacherVerification() ? 'primary' : 'neutral'"
@@ -267,8 +274,8 @@
                                                 'documentOriginalName' => $teacher->teacherVerification?->document_original_name ?? '',
                                                 'documentPurgedAt' => $teacher->teacherVerification?->document_purged_at?->format('d/m/Y H:i') ?? '',
                                                 'documentUrl' => route('admin.teachers.verification.document', $teacher),
-                                                'approveUrl' => route('admin.teachers.verification.approve', $teacher),
-                                                'rejectUrl' => route('admin.teachers.verification.reject', $teacher),
+                                                'approveUrl' => route('admin.teachers.verification.approve', $teacherActionParameters),
+                                                'rejectUrl' => route('admin.teachers.verification.reject', $teacherActionParameters),
                                             ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) }}"
                                             @click="openReviewFromElement($el)"
                                         >
@@ -289,7 +296,7 @@
                                     {{-- Botón de suspender o reactivar cuenta con confirmación SweetAlert2 --}}
                                     <form
                                         method="POST"
-                                        action="{{ route('admin.teachers.toggle', $teacher) }}"
+                                        action="{{ route('admin.teachers.toggle', $teacherActionParameters) }}"
                                         data-teacher-name="{{ $teacher->full_name }}"
                                         data-is-active="{{ $teacher->is_active ? '1' : '0' }}"
                                         @submit.prevent="confirmToggleAccount($el)"
@@ -309,7 +316,7 @@
                                         class="absolute right-0 top-full z-30 mt-2 w-80 rounded-xl border border-slate-200 bg-white p-4 text-left shadow-xl"
                                     >
                                         <h4 class="text-xs font-bold text-acode-primary mb-2">Asignar Paquete a {{ $teacher->first_name }}</h4>
-                                        <form method="POST" action="{{ route('admin.teachers.assign', $teacher) }}" class="space-y-3">
+                                        <form method="POST" action="{{ route('admin.teachers.assign', $teacherActionParameters) }}" class="space-y-3">
                                             @csrf
                                             <x-form.select name="subscription_package_id">
                                                 @forelse ($packages as $pkg)

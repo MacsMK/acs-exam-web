@@ -115,7 +115,7 @@ class AdminTeacherController extends Controller
             $request->userAgent(),
         );
 
-        return back()->with(
+        return $this->redirectToTeachersIndex($request)->with(
             'status',
             "La identidad docente de {$teacher->full_name} fue aprobada y su comprobante fue purgado conforme a la LFPDPPP.",
         );
@@ -141,7 +141,7 @@ class AdminTeacherController extends Controller
             $request->userAgent(),
         );
 
-        return back()->with(
+        return $this->redirectToTeachersIndex($request)->with(
             'status',
             "La solicitud docente de {$teacher->full_name} fue rechazada, notificada por correo y su comprobante fue purgado.",
         );
@@ -170,7 +170,7 @@ class AdminTeacherController extends Controller
             ? "La cuenta del docente {$updated->full_name} ha sido reactivada exitosamente."
             : "La cuenta del docente {$updated->full_name} ha sido suspendida exitosamente.";
 
-        return back()->with('status', $statusMessage);
+        return $this->redirectToTeachersIndex($request)->with('status', $statusMessage);
     }
 
     /**
@@ -193,6 +193,16 @@ class AdminTeacherController extends Controller
             $request->userAgent(),
         );
 
-        return back()->with('status', "Paquete de suscripción actualizado exitosamente para {$teacher->full_name}.");
+        return $this->redirectToTeachersIndex($request)->with(
+            'status',
+            "Paquete de suscripción actualizado exitosamente para {$teacher->full_name}.",
+        );
+    }
+
+    private function redirectToTeachersIndex(Request $request): RedirectResponse
+    {
+        $filters = array_filter($request->only(['search', 'status', 'verification', 'page']), 'is_scalar');
+
+        return to_route('admin.teachers.index', $filters);
     }
 }
