@@ -78,7 +78,7 @@ class PrivacyController extends Controller
 
     private function latestNotice(): PrivacyNotice
     {
-        $notice = PrivacyNotice::latest('published_at')->first();
+        $notice = PrivacyNotice::current();
 
         abort_if($notice === null, 404, 'No hay un aviso de privacidad publicado.');
 

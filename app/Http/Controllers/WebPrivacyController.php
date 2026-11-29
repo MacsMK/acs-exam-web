@@ -40,12 +40,8 @@ class WebPrivacyController extends Controller
      */
     public function show(): View
     {
-        $notice = PrivacyNotice::whereNotNull('published_at')
-            ->latest('published_at')
-            ->first();
-
         return view('legal.privacy-notice', [
-            'notice' => $notice,
+            'notice' => PrivacyNotice::current(),
         ]);
     }
 }

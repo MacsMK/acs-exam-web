@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Api;
 
+use App\Models\PrivacyNotice;
 use App\Models\User;
 use App\Services\AuthService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -135,6 +136,11 @@ class TwoFactorSecurityTest extends TestCase
     {
         config(['mail.default' => 'smtp']);
         Mail::fake(); // no se abre ninguna conexión SMTP real en la prueba
+        PrivacyNotice::create([
+            'version' => 'vigente',
+            'content' => 'Aviso vigente para pruebas de segundo factor.',
+            'published_at' => now()->subDay(),
+        ]);
 
         $response = $this->postJson('/api/v1/auth/register/student', [
             'first_name' => 'Luis',
@@ -147,6 +153,32 @@ class TwoFactorSecurityTest extends TestCase
 
         $response->assertStatus(201);
         $response->assertJsonMissingPath('data.demo_code');
+    }
+
+    public function test_mobile_second_factor_accepts_the_long_email_used_at_registration(): void
+    {
+        config(['auth.two_factor_demo' => true]);
+        PrivacyNotice::create([
+            'version' => 'vigente',
+            'content' => 'Aviso vigente para pruebas de segundo factor.',
+            'published_at' => now()->subDay(),
+        ]);
+        $email = str_repeat('a', 40).'@'.str_repeat('b', 45).'.'.str_repeat('c', 43).'.acode-solutions.test';
+        $this->assertSame(151, strlen($email));
+
+        $registration = $this->postJson('/api/v1/auth/register/student', [
+            'first_name' => 'Ana',
+            'last_name' => 'Prueba',
+            'email' => $email,
+            'password' => 'Demo1234',
+            'password_confirmation' => 'Demo1234',
+            'accepts_privacy_notice' => true,
+        ])->assertCreated();
+
+        $this->postJson('/api/v1/auth/two-factor', [
+            'email' => $email,
+            'code' => $registration->json('data.demo_code'),
+        ])->assertOk()->assertJsonPath('data.role', 'student');
     }
 
     public function test_live_codes_of_different_users_never_collide(): void

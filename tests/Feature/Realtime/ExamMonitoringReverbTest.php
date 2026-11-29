@@ -245,20 +245,37 @@ class ExamMonitoringReverbTest extends TestCase
         $this->assertSame('in_progress', $expiredAttempt->refresh()->status);
     }
 
-    public function test_monitoring_dashboard_writes_reverb_settings_as_javascript_strings(): void
+    public function test_monitoring_dashboard_exposes_public_reverb_settings_in_json(): void
     {
         config([
-            'broadcasting.connections.reverb.options.host' => 'localhost',
-            'broadcasting.connections.reverb.key' => 'acsexamwebkey',
+            'broadcasting.default' => 'reverb',
+            'broadcasting.connections.reverb.options.host' => 'reverb',
+            'broadcasting.connections.reverb.public' => [
+                'host' => 'monitor.example.test',
+                'port' => 443,
+                'scheme' => 'https',
+            ],
+            'broadcasting.connections.reverb.key' => 'qa-reverb-public-key',
         ]);
 
         $response = $this->actingAs($this->teacher)
             ->get(route('exams.monitor', $this->exam));
 
         $response->assertOk();
-        $response->assertSee("const wsHost = 'localhost'", false);
-        $response->assertSee("const wsKey = 'acsexamwebkey'", false);
-        $response->assertDontSee('const wsHost = "', false);
+        $document = new DOMDocument();
+        $document->loadHTML($response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new DOMXPath($document);
+        $boot = $xpath->evaluate("string(//script[@type='application/json' and @id='exam-monitor-data'])");
+        $this->assertJson($boot);
+        $configuration = json_decode($boot, true, flags: JSON_THROW_ON_ERROR);
+
+        $this->assertSame([
+            'enabled' => true,
+            'key' => 'qa-reverb-public-key',
+            'host' => 'monitor.example.test',
+            'port' => 443,
+            'useTls' => true,
+        ], $configuration['realtime']);
     }
 
     public function test_foreign_teacher_cannot_access_exam_monitoring_dashboard(): void

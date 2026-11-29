@@ -62,6 +62,17 @@ class PrivacyNotice extends Model
     }
 
     /**
+     * Selecciona el último aviso cuya fecha de publicación ya llegó.
+     */
+    public static function current(): ?self
+    {
+        return self::where('published_at', '<=', now())
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->first();
+    }
+
+    /**
      * Aceptaciones registradas para esta versión del aviso.
      *
      * @return HasMany<PrivacyAcceptance>

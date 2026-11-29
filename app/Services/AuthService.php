@@ -78,12 +78,7 @@ class AuthService
      */
     public function currentPrivacyNotice(): ?PrivacyNotice
     {
-        return PrivacyNotice::query()
-            ->whereNotNull('published_at')
-            ->where('published_at', '<=', now())
-            ->orderByDesc('published_at')
-            ->orderByDesc('id')
-            ->first();
+        return PrivacyNotice::current();
     }
 
     /**
@@ -188,19 +183,23 @@ class AuthService
 
                 $privacyAccepted = (bool) ($data['accepts_privacy_notice'] ?? $data['privacy_accepted'] ?? false);
                 if ($privacyAccepted) {
-                    $currentNotice = $acceptedNotice ?? PrivacyNotice::latest('published_at')->first();
-                    if ($currentNotice !== null) {
-                        PrivacyAcceptance::updateOrCreate(
-                            [
-                                'user_id' => $user->id,
-                                'privacy_notice_id' => $currentNotice->id,
-                            ],
-                            [
-                                'accepted_at' => now(),
-                                'ip_address' => $ipAddress ?? request()?->ip(),
-                            ],
-                        );
+                    $currentNotice = $acceptedNotice ?? $this->currentPrivacyNotice();
+                    if ($currentNotice === null) {
+                        throw ValidationException::withMessages([
+                            'accepts_privacy_notice' => ['No hay un aviso de privacidad vigente. Intenta registrarte más tarde.'],
+                        ]);
                     }
+
+                    PrivacyAcceptance::updateOrCreate(
+                        [
+                            'user_id' => $user->id,
+                            'privacy_notice_id' => $currentNotice->id,
+                        ],
+                        [
+                            'accepted_at' => now(),
+                            'ip_address' => $ipAddress ?? request()?->ip(),
+                        ],
+                    );
                 }
 
                 if ($role === 'student' && isset($data['photo'])) {

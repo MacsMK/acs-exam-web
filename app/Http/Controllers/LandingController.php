@@ -44,14 +44,10 @@ class LandingController extends Controller
             ->orderBy('monthly_price')
             ->get();
 
-        $privacyNotice = PrivacyNotice::whereNotNull('published_at')
-            ->latest('published_at')
-            ->first();
-
         return view('landing', [
             'packages' => $packages,
             'freemiumLimits' => SubscriptionLimitService::FREEMIUM_LIMITS,
-            'privacyNotice' => $privacyNotice,
+            'privacyNotice' => PrivacyNotice::current(),
         ]);
     }
 }
