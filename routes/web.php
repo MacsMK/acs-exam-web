@@ -21,6 +21,7 @@ use App\Http\Controllers\AdminOperationsController;
 use App\Http\Controllers\AdminTermsController;
 use App\Http\Controllers\AttemptController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EvaluationPeriodController;
@@ -59,14 +60,26 @@ Route::middleware('guest')->group(function (): void {
     Route::get('login', [LoginController::class, 'showLoginForm'])->name('auth.login.show');
     Route::post('login', [LoginController::class, 'login'])->middleware('throttle:10,1')->name('auth.login.store');
 
+    Route::get('olvide-contrasena', [PasswordResetController::class, 'showLinkRequestForm'])->name('password.request');
+    Route::post('olvide-contrasena', [PasswordResetController::class, 'sendResetLinkEmail'])
+        ->middleware('throttle:5,1')
+        ->name('password.email');
+    Route::get('restablecer-contrasena/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
+    Route::post('restablecer-contrasena', [PasswordResetController::class, 'reset'])
+        ->middleware('throttle:10,1')
+        ->name('password.update');
+
     Route::get('verificar-codigo/{user}', [LoginController::class, 'showTwoFactorForm'])->name('auth.verify-2fa.show');
     Route::post('verificar-codigo', [LoginController::class, 'verifyTwoFactor'])->middleware('throttle:10,1')->name('auth.verify-2fa.store');
     Route::post('verificar-codigo/reenviar', [LoginController::class, 'resendTwoFactor'])->middleware('throttle:10,1')->name('auth.verify-2fa.resend');
 });
 
 Route::middleware('auth')->group(function (): void {
+    Route::get('auth/session-status', [LoginController::class, 'sessionStatus'])->name('auth.session-status');
     Route::post('logout', [LoginController::class, 'logout'])->name('auth.logout');
+});
 
+Route::middleware(['auth', 'active.user'])->group(function (): void {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 
     // Imagen y PDF de las preguntas en almacenamiento privado (RF-BAN-012, RF-BAN-013, ACT-WEB-026)
@@ -251,7 +264,6 @@ Route::middleware('auth')->group(function (): void {
     });
 
     Route::middleware('role:super_admin')->prefix('admin')->name('admin.')->group(function (): void {
-        Route::get('estudiantes', [AdminOperationsController::class, 'students'])->name('students.index');
         Route::get('docentes/{teacher}/operaciones', [AdminOperationsController::class, 'teacher'])->whereNumber('teacher')->name('operations.teacher');
         Route::get('terminos', [AdminTermsController::class, 'index'])->name('terms.index');
         Route::post('terminos', [AdminTermsController::class, 'store'])->name('terms.store');
@@ -259,9 +271,6 @@ Route::middleware('auth')->group(function (): void {
         Route::post('docentes/{teacher}/toggle', [AdminTeacherController::class, 'toggleStatus'])
             ->whereNumber('teacher')
             ->name('teachers.toggle');
-        Route::post('docentes/{teacher}/assign', [AdminTeacherController::class, 'assignPackage'])
-            ->whereNumber('teacher')
-            ->name('teachers.assign');
         Route::get('docentes/{teacher}/verificacion/documento', [AdminTeacherController::class, 'document'])
             ->whereNumber('teacher')
             ->name('teachers.verification.document');

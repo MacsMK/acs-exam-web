@@ -42,7 +42,5 @@
             />
         </div>
     </div>
-
-    <x-subscription.commercial-contact :package="$package" :teacher="$teacher" :whatsapp-number="$whatsappNumber" />
 </div>
 @endsection

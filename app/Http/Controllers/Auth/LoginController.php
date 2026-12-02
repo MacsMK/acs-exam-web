@@ -22,6 +22,7 @@ use App\Http\Requests\VerifyTwoFactorRequest;
 use App\Models\User;
 use App\Services\AuthService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -128,5 +129,30 @@ class LoginController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('auth.login.show');
+    }
+
+    /**
+     * Verifica en tiempo real si la sesión autenticada continúa activa.
+     *
+     * @param Request $request Solicitud HTTP del navegador.
+     * @return JsonResponse
+     */
+    public function sessionStatus(Request $request): JsonResponse
+    {
+        $user = $request->user()?->fresh();
+
+        if ($user === null || $user->is_active) {
+            return response()->json(['active' => true]);
+        }
+
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return response()->json([
+            'active' => false,
+            'message' => 'Tu cuenta ha sido suspendida. Comunícate con el administrador.',
+            'redirect' => route('auth.login.show'),
+        ]);
     }
 }

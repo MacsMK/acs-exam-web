@@ -650,9 +650,9 @@
                 </x-form.group>
             </div>
 
-            {{-- Blindaje anti-copia --}}
+            {{-- Blindaje anti-copia (solo preguntas abiertas en creación) --}}
             @if ($mode === 'create')
-                <div class="rounded-xl border border-slate-200 bg-acode-surface/60 p-4 space-y-3">
+                <div x-show="type === 'open'" x-cloak class="rounded-xl border border-slate-200 bg-acode-surface/60 p-4 space-y-3">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
                             <div class="flex flex-wrap items-center gap-2">
@@ -900,6 +900,10 @@
                     },
 
                     get activeInitialParaphrases() {
+                        if (this.type !== 'open') {
+                            return [];
+                        }
+
                         return this.initialParaphrases
                             .map((item) => String(item.text ?? '').trim())
                             .filter((text) => text.length > 0)

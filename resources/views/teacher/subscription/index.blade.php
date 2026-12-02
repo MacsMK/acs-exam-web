@@ -141,7 +141,7 @@
                         @if ($canChoosePackage)
                             Para recuperar los límites de un plan, elige un paquete en el catálogo.
                         @else
-                            Abre WhatsApp comercial para consultar cómo reactivar tu plan.
+                            Comunícate con soporte técnico para consultar cómo reactivar tu plan.
                         @endif
                     </p>
                 @elseif ($isAwaitingRenewal)
@@ -388,17 +388,6 @@
                                 >
                                     Contratar este paquete<span class="sr-only">: {{ $pkg->name }} (pago en línea)</span>
                                 </x-button>
-                                <x-button
-                                    :href="'https://wa.me/' . $whatsappNumber . '?text=' . urlencode('Hola A-Code Solutions, me interesa contratar/renovar el paquete ' . $pkg->name . ' ($' . $pkg->monthly_price . ' MXN/mes) para mi cuenta docente:' . PHP_EOL . 'Nombre: ' . $teacher->full_name . PHP_EOL . 'Correo: ' . $teacher->email)"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    variant="secondary"
-                                    class="h-auto min-h-10 w-full py-2 text-center"
-                                    aria-describedby="subscription-whatsapp-description"
-                                >
-                                    <x-icon name="chat" class="w-4 h-4" />
-                                    Contratar vía WhatsApp<span class="sr-only">: {{ $pkg->name }}</span>
-                                </x-button>
                             @endif
                         </div>
                     @endif
@@ -408,26 +397,9 @@
                     class="col-span-full"
                     icon="document"
                     title="Sin paquetes disponibles"
-                    message="Puedes consultar la disponibilidad con WhatsApp comercial."
+                    message="Comunícate con soporte técnico para consultar la disponibilidad de paquetes."
                 />
             @endforelse
-        </div>
-
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <x-button
-                :href="$whatsappUrl"
-                target="_blank"
-                rel="noopener noreferrer"
-                :variant="$isSuspendedSubscription && ! $canChoosePackage ? 'primary' : 'secondary'"
-                aria-describedby="subscription-whatsapp-description"
-                class="h-auto min-h-10 py-2 text-center"
-            >
-                <x-icon name="chat" class="w-4 h-4" />
-                Abrir WhatsApp comercial
-            </x-button>
-            <p id="subscription-whatsapp-description" class="text-xs text-slate-700">
-                Se abre en otra pestaña con un mensaje preparado para enviar.
-            </p>
         </div>
     </section>
 

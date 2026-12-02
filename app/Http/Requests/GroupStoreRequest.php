@@ -20,7 +20,9 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Models\Group;
 use App\Support\GradebookCatalogContext;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -51,9 +53,42 @@ class GroupStoreRequest extends FormRequest
     /**
      * @return array<string, mixed>
      */
+    public static function fieldRulesFor(?int $teacherId, ?int $ignoreGroupId = null): array
+    {
+        return [
+            'name' => [
+                'required',
+                'string',
+                'max:120',
+                function (string $attribute, mixed $value, Closure $fail) use ($teacherId, $ignoreGroupId): void {
+                    if ($teacherId === null || ! is_string($value)) {
+                        return;
+                    }
+
+                    $normalized = mb_strtolower(trim($value));
+
+                    $exists = Group::query()
+                        ->where('teacher_id', $teacherId)
+                        ->when($ignoreGroupId !== null, fn ($query) => $query->whereKeyNot($ignoreGroupId))
+                        ->whereRaw('LOWER(TRIM(name)) = ?', [$normalized])
+                        ->exists();
+
+                    if ($exists) {
+                        $fail('Ya existe un grupo registrado con ese nombre');
+                    }
+                },
+            ],
+            'subject' => self::FIELD_RULES['subject'],
+            'description' => self::FIELD_RULES['description'],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
-        return self::FIELD_RULES + [
+        return self::fieldRulesFor($this->user()?->id) + [
             'creation_key' => ['sometimes', 'required', 'uuid'],
             'prepare_new_form' => ['sometimes', 'accepted'],
         ];

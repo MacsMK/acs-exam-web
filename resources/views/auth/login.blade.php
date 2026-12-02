@@ -60,6 +60,12 @@
                 Continuar
             </x-button>
         </div>
+
+        <div class="text-right">
+            <a href="{{ route('password.request') }}" class="text-xs font-semibold text-acode-tech hover:underline">
+                ¿Olvidaste tu contraseña?
+            </a>
+        </div>
     </form>
 
     <div class="mt-6 pt-4 border-t border-slate-100 text-center text-xs text-slate-500">

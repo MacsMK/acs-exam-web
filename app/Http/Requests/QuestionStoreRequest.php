@@ -89,6 +89,10 @@ class QuestionStoreRequest extends FormRequest
             $sanitized['save_and_new'] = $this->normalizeSaveAndNew($sanitized['save_and_new']);
         }
 
+        if (($sanitized['question_type'] ?? null) !== 'open') {
+            unset($sanitized['initial_paraphrases']);
+        }
+
         $this->replace($sanitized);
     }
 

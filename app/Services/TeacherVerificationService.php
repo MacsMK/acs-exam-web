@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Contracts\ProfessionalLicenseVerifierContract;
+use App\Events\TeacherAccountSuspended;
 use App\Models\AuditLog;
 use App\Models\SubscriptionPackage;
 use App\Models\TeacherInvitationCode;
@@ -1205,6 +1206,18 @@ class TeacherVerificationService
                 'ip_address' => $ipAddress,
                 'user_agent' => $this->truncateUserAgent($userAgent),
             ]);
+
+            if (! $lockedTeacher->is_active) {
+                $lockedTeacher->tokens()->delete();
+
+                DB::afterCommit(static function () use ($lockedTeacher): void {
+                    try {
+                        broadcast(new TeacherAccountSuspended($lockedTeacher->id));
+                    } catch (\Throwable) {
+                        // El polling de estado y el middleware active.user garantizan el bloqueo inmediato sin Reverb.
+                    }
+                });
+            }
 
             return $lockedTeacher;
         });

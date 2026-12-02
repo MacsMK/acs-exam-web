@@ -148,7 +148,12 @@
                         </div>
                     @endif
 
-                    @if ($errors->any())
+                    @if ($errors->has('account_suspended'))
+                        <div class="mb-4 rounded-xl border border-acode-danger/30 bg-acode-danger/10 text-acode-danger px-4 py-3 text-sm flex items-start gap-2" role="alert">
+                            <x-icon name="warning" class="w-4 h-4 shrink-0 mt-0.5" />
+                            <span class="font-medium">{{ $errors->first('account_suspended') }}</span>
+                        </div>
+                    @elseif ($errors->any())
                         <div class="mb-4 rounded-xl border border-acode-danger/30 bg-acode-danger/10 text-acode-danger px-4 py-3 text-sm">
                             <div class="flex items-center gap-1.5 font-semibold mb-1">
                                 <x-icon name="warning" class="w-4 h-4 shrink-0" />

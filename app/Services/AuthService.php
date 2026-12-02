@@ -25,11 +25,13 @@ namespace App\Services;
 use App\Models\PrivacyAcceptance;
 use App\Models\PrivacyNotice;
 use App\Models\User;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
@@ -238,7 +240,7 @@ class AuthService
 
         if (! $user->is_active) {
             throw ValidationException::withMessages([
-                'email' => ['Esta cuenta está suspendida. Contacta al administrador.'],
+                'account_suspended' => ['Tu cuenta está suspendida. Comunícate con el administrador.'],
             ]);
         }
 
@@ -279,7 +281,9 @@ class AuthService
             }
 
             if (! $current->is_active) {
-                throw ValidationException::withMessages(['email' => ['Esta cuenta está suspendida. Contacta al administrador.']]);
+                throw ValidationException::withMessages([
+                    'account_suspended' => ['Tu cuenta está suspendida. Comunícate con el administrador.'],
+                ]);
             }
 
             if ($resending) {
@@ -448,6 +452,69 @@ class AuthService
     public function logout(?User $user = null): void
     {
         Auth::guard('web')->logout();
+    }
+
+    /**
+     * Envía el enlace temporal de recuperación de contraseña al correo indicado
+     * si corresponde a una cuenta registrada, evitando revelar si el correo existe.
+     *
+     * @param string $email Correo electrónico institucional del usuario.
+     * @return string Mensaje de estado uniforme para la interfaz.
+     *
+     * @throws ValidationException Si se excede el límite de solicitudes (throttle).
+     */
+    public function sendPasswordResetLink(string $email): string
+    {
+        $normalizedEmail = Str::lower(trim($email));
+        $status = Password::broker()->sendResetLink(['email' => $normalizedEmail]);
+
+        if ($status === Password::RESET_THROTTLED) {
+            throw ValidationException::withMessages([
+                'email' => ['Por seguridad, espera un momento antes de solicitar otro enlace de recuperación.'],
+            ]);
+        }
+
+        return 'Si el correo electrónico está registrado en la plataforma, recibirás un enlace para restablecer tu contraseña.';
+    }
+
+    /**
+     * Restablece la contraseña de la cuenta validando el token temporal y
+     * revocando sesiones/tokens previos por seguridad.
+     *
+     * @param array{token: string, email: string, password: string, password_confirmation: string} $credentials
+     * @return void
+     *
+     * @throws ValidationException Si el token es inválido, expiró o el correo no corresponde.
+     */
+    public function resetPassword(array $credentials): void
+    {
+        $credentials['email'] = Str::lower(trim((string) $credentials['email']));
+
+        $status = Password::broker()->reset(
+            $credentials,
+            function (User $user, string $password): void {
+                $user->forceFill([
+                    'password' => Hash::make($password),
+                    'remember_token' => Str::random(60),
+                ])->save();
+
+                $user->tokens()->delete();
+
+                event(new PasswordReset($user));
+            }
+        );
+
+        if ($status !== Password::PASSWORD_RESET) {
+            $message = match ($status) {
+                Password::INVALID_TOKEN => 'El enlace de recuperación no es válido o ha expirado. Solicita uno nuevo.',
+                Password::INVALID_USER => 'No encontramos una cuenta asociada a ese correo electrónico.',
+                default => 'No fue posible restablecer la contraseña. Inténtalo de nuevo.',
+            };
+
+            throw ValidationException::withMessages([
+                'email' => [$message],
+            ]);
+        }
     }
 
     /**
