@@ -17,9 +17,11 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DeviceRegisterRequest;
+use App\Models\User;
 use App\Models\UserDevice;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 
 class DeviceController extends Controller
 {
@@ -30,10 +32,15 @@ class DeviceController extends Controller
             ? $data['platform']
             : 'android';
 
-        UserDevice::updateOrCreate(
-            ['user_id' => $request->user()->id, 'fcm_token' => $data['token']],
-            ['platform' => $platform, 'last_active_at' => now()],
-        );
+        DB::transaction(function () use ($request, $data, $platform): void {
+            // Bloquear la cuenta serializa dos registros simultáneos del mismo token y evita filas duplicadas.
+            User::query()->whereKey($request->user()->id)->lockForUpdate()->first();
+
+            UserDevice::updateOrCreate(
+                ['user_id' => $request->user()->id, 'fcm_token' => $data['token']],
+                ['platform' => $platform, 'last_active_at' => now()],
+            );
+        });
 
         return ApiResponse::success(null, 'Dispositivo registrado.');
     }

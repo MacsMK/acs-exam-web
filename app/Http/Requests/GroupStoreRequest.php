@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Http/Requests/GroupStoreRequest.php
  * Requerimiento:  RW-32 a RW-36
  * Autor:          Equipo 4 (A-Code Solutions)
- * Versión:        1.1.0
+ * Versión:        1.2.0
  * Fecha Creación: 26/10/2026
  * Descripción:    FormRequest de alta de grupo. Solo el docente dueño lo crea
  *                 (ADR-017).
@@ -24,6 +24,7 @@ use App\Models\Group;
 use App\Support\GradebookCatalogContext;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 
 /**
  * Alta de grupo (RW-32 a RW-36). Solo el docente dueño lo crea.
@@ -88,7 +89,7 @@ class GroupStoreRequest extends FormRequest
      */
     public function rules(): array
     {
-        return self::fieldRulesFor($this->user()?->id) + [
+        return self::fieldRulesFor($this->user()?->id, $this->replayedGroupId()) + [
             'creation_key' => ['sometimes', 'required', 'uuid'],
             'prepare_new_form' => ['sometimes', 'accepted'],
         ];
@@ -118,5 +119,27 @@ class GroupStoreRequest extends FormRequest
             'subject.max' => 'La materia no debe exceder los 120 caracteres',
             'description.max' => 'La descripción no debe exceder los 500 caracteres',
         ];
+    }
+
+    /**
+     * Grupo ya creado por este mismo formulario: el reenvío lo recupera en lugar de chocar con su propio nombre.
+     *
+     * @return int|null Identificador del grupo con la misma clave de alta.
+     */
+    private function replayedGroupId(): ?int
+    {
+        $key = $this->input('creation_key');
+        $teacherId = $this->user()?->id;
+
+        if ($teacherId === null || ! is_string($key) || ! Str::isUuid($key)) {
+            return null;
+        }
+
+        $groupId = Group::query()
+            ->where('teacher_id', $teacherId)
+            ->where('creation_key', hash('sha256', $key))
+            ->value('id');
+
+        return $groupId === null ? null : (int) $groupId;
     }
 }

@@ -832,6 +832,7 @@
         </script>
     @endif
 @endauth
+<x-submit-guard />
 @stack('scripts')
 </body>
 </html>

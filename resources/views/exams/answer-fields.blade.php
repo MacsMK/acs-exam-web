@@ -74,7 +74,6 @@
                 rows="10"
                 :mono="true"
                 data-starter="{{ $current['question']['starter_code'] }}"
-                @paste.prevent
                 onpaste="return false;"
                 placeholder="// Escribe tu solución aquí..."
             >{{ is_string($draft ?? null) ? $draft : $current['question']['starter_code'] }}</x-form.textarea>

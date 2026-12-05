@@ -129,11 +129,13 @@ class AttemptController extends Controller
         }
         $current = $this->attemptService->currentUnansweredQuestion($attempt);
 
-        abort_if(
-            $current === null || (int) $current['exam_question_id'] !== (int) $data['exam_question_id'],
-            409,
-            'La pregunta enviada no corresponde al reactivo activo en secuencia.',
-        );
+        if ($current === null || (int) $current['exam_question_id'] !== (int) $data['exam_question_id']) {
+            abort_if($request->expectsJson(), 409, 'La pregunta enviada no corresponde al reactivo activo en secuencia.');
+
+            // Un doble clic o el botón Atrás reenvían un reactivo ya respondido: no se guarda y el examen continúa.
+            return redirect()->route('attempts.show', $attempt)
+                ->with('status', 'La pregunta enviada ya no corresponde al reactivo activo. Continúa con el reactivo actual.');
+        }
 
         $answerPayload = $this->answerPayloadFrom($request);
 
