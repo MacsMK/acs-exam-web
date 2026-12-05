@@ -264,6 +264,7 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
     });
 
     Route::middleware('role:super_admin')->prefix('admin')->name('admin.')->group(function (): void {
+        Route::get('estudiantes', [AdminOperationsController::class, 'students'])->name('students.index');
         Route::get('docentes/{teacher}/operaciones', [AdminOperationsController::class, 'teacher'])->whereNumber('teacher')->name('operations.teacher');
         Route::get('terminos', [AdminTermsController::class, 'index'])->name('terms.index');
         Route::post('terminos', [AdminTermsController::class, 'store'])->name('terms.store');
@@ -271,6 +272,9 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
         Route::post('docentes/{teacher}/toggle', [AdminTeacherController::class, 'toggleStatus'])
             ->whereNumber('teacher')
             ->name('teachers.toggle');
+        Route::post('docentes/{teacher}/assign', [AdminTeacherController::class, 'assignPackage'])
+            ->whereNumber('teacher')
+            ->name('teachers.assign');
         Route::get('docentes/{teacher}/verificacion/documento', [AdminTeacherController::class, 'document'])
             ->whereNumber('teacher')
             ->name('teachers.verification.document');
