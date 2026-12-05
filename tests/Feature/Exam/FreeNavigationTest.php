@@ -62,7 +62,7 @@ class FreeNavigationTest extends TestCase
         $section = ExamSection::create(['exam_id' => $this->exam->id, 'title' => 'Sección de prueba',
             'question_type' => 'multiple_choice', 'requested_quantity' => 2, 'sort_order' => 0]);
         foreach ([0, 1] as $i) {
-            $item = MultipleChoiceItem::create(['options_payload' => [['index'=>0,'text'=>'A'],['index'=>1,'text'=>'B']],
+            $item = MultipleChoiceItem::create(['options_payload' => [['index' => 0,'text' => 'A'],['index' => 1,'text' => 'B']],
                 'correct_option_index' => 1]);
             $question = Question::create(['teacher_id' => $this->teacher->id, 'title' => 'Pregunta '.$i,
                 'stem' => 'Enunciado '.$i, 'question_type' => 'multiple_choice', 'default_points' => 50,
@@ -145,15 +145,15 @@ class FreeNavigationTest extends TestCase
     public function test_free_navigation_edits_persist_on_reconnect_and_expiry_only_finishes_once(): void
     {
         $attempt = $this->start(0);
-        $this->get(route('attempts.show', ['attempt' => $attempt, 'pregunta'=>1]))->assertOk()->assertSee('Enunciado 1');
+        $this->get(route('attempts.show', ['attempt' => $attempt, 'pregunta' => 1]))->assertOk()->assertSee('Enunciado 1');
         $this->save($attempt, 1, 0, 0)->assertOk()->assertJsonPath('revision', 1);
         $this->travel(30)->seconds();
         $this->save($attempt, 0, 1, 0)->assertOk();
         $this->save($attempt, 1, 1, 1)->assertOk()->assertJsonPath('revision', 2);
         $this->save($attempt, 1, 1, 1)->assertOk()->assertJsonPath('revision', 2);
         $this->save($attempt, 1, 0, 1)->assertConflict();
-        $this->get(route('attempts.show', ['attempt' => $attempt, 'pregunta'=>1]))->assertOk()
-            ->assertViewHas('draft', ['selected_option_index'=>1])->assertViewHas('current', fn ($q) => $q['remaining_seconds'] === 90);
+        $this->get(route('attempts.show', ['attempt' => $attempt, 'pregunta' => 1]))->assertOk()
+            ->assertViewHas('draft', ['selected_option_index' => 1])->assertViewHas('current', fn ($q) => $q['remaining_seconds'] === 90);
         $this->travel(90)->seconds();
         $this->artisan('exams:close-due-free')->assertSuccessful();
         $closed = $attempt->fresh();

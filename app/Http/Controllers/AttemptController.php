@@ -113,8 +113,13 @@ class AttemptController extends Controller
             $index = (int) ($data['next_index'] ?? 0);
             abort_unless(array_key_exists($index, $attempt->question_sequence_payload), 404);
             try {
-                $this->attemptService->saveFreeAnswer($attempt, (int) $data['exam_question_id'],
-                    $this->answerPayloadFrom($request), (int) ($data['revision'] ?? 0), $this->sessionHolder());
+                $this->attemptService->saveFreeAnswer(
+                    $attempt,
+                    (int) $data['exam_question_id'],
+                    $this->answerPayloadFrom($request),
+                    (int) ($data['revision'] ?? 0),
+                    $this->sessionHolder()
+                );
                 if ($request->boolean('finish_after_save')) {
                     $this->attemptService->submitFinal($attempt, $this->sessionHolder());
                     return to_route('attempts.result', $attempt);
@@ -258,8 +263,13 @@ class AttemptController extends Controller
 
         try {
             if ($attempt->free_close_at !== null) {
-                $revision = $this->attemptService->saveFreeAnswer($attempt, $request->integer('exam_question_id'),
-                    $this->answerPayloadFrom($request), $request->integer('revision'), $this->sessionHolder());
+                $revision = $this->attemptService->saveFreeAnswer(
+                    $attempt,
+                    $request->integer('exam_question_id'),
+                    $this->answerPayloadFrom($request),
+                    $request->integer('revision'),
+                    $this->sessionHolder()
+                );
                 return response()->json(['saved' => true, 'revision' => $revision]);
             }
             $savedAt = $this->attemptService->saveDraft(

@@ -28,7 +28,6 @@ use App\Models\ExamSection;
 use App\Models\Group;
 use App\Models\Question;
 use App\Models\Scopes\TenantTeacherScope;
-use App\Models\StudentAttempt;
 use App\Models\Subject;
 use App\Models\User;
 use App\Repositories\Contracts\ExamRepositoryInterface;

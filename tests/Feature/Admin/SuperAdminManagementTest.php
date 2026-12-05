@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Admin;
 
-use App\Models\PrivacyNotice;
 use App\Models\SubscriptionPackage;
 use App\Models\TeacherSubscription;
 use App\Models\TeacherVerification;

@@ -41,33 +41,53 @@ class QuestionBankSeeder extends Seeder
             'stem' => '¿A qué se refieren las siglas SaaS en el contexto de software?',
         ]);
 
-        $this->matching($teacher, 'Relaciona cada concepto de auditoría con su definición.',
+        $this->matching(
+            $teacher,
+            'Relaciona cada concepto de auditoría con su definición.',
             [['id' => 1, 'text' => 'Riesgo'], ['id' => 2, 'text' => 'Control interno']],
             [['id' => 'a', 'text' => 'Probabilidad de que ocurra un evento adverso'], ['id' => 'b', 'text' => 'Mecanismo para mitigar un riesgo']],
             [['left_id' => 1, 'right_id' => 'a'], ['left_id' => 2, 'right_id' => 'b']],
         );
 
-        $this->matching($teacher, 'Relaciona el rol con su responsabilidad.',
+        $this->matching(
+            $teacher,
+            'Relaciona el rol con su responsabilidad.',
             [['id' => 1, 'text' => 'Docente'], ['id' => 2, 'text' => 'Alumno']],
             [['id' => 'a', 'text' => 'Arma y publica exámenes'], ['id' => 'b', 'text' => 'Contesta el examen asignado']],
             [['left_id' => 1, 'right_id' => 'a'], ['left_id' => 2, 'right_id' => 'b']],
         );
 
-        $this->open($teacher, '¿Por qué es importante la auditoría de sistemas en una organización?',
-            'La auditoría de sistemas evalúa los controles, riesgos y cumplimiento de los sistemas de información para proteger los activos de la organización y asegurar la integridad de los datos.');
+        $this->open(
+            $teacher,
+            '¿Por qué es importante la auditoría de sistemas en una organización?',
+            'La auditoría de sistemas evalúa los controles, riesgos y cumplimiento de los sistemas de información para proteger los activos de la organización y asegurar la integridad de los datos.'
+        );
 
-        $this->open($teacher, 'Explica la diferencia entre un riesgo y una vulnerabilidad.',
-            'El riesgo es la probabilidad de que una amenaza explote una vulnerabilidad causando un impacto negativo; la vulnerabilidad es la debilidad en sí misma que puede ser explotada.');
+        $this->open(
+            $teacher,
+            'Explica la diferencia entre un riesgo y una vulnerabilidad.',
+            'El riesgo es la probabilidad de que una amenaza explote una vulnerabilidad causando un impacto negativo; la vulnerabilidad es la debilidad en sí misma que puede ser explotada.'
+        );
 
-        $this->code($teacher, 'Encuentra el error en la siguiente función de suma en PHP.', 'php', true,
+        $this->code(
+            $teacher,
+            'Encuentra el error en la siguiente función de suma en PHP.',
+            'php',
+            true,
             "function suma(\$a, \$b) {\n    return \$a - \$b;\n}",
             "function suma(\$a, \$b) {\n    return \$a + \$b;\n}",
-            'La función debe regresar la suma de los dos parámetros, no la resta.');
+            'La función debe regresar la suma de los dos parámetros, no la resta.'
+        );
 
-        $this->code($teacher, 'Escribe una función que regrese el factorial de un número entero positivo.', 'php', false,
+        $this->code(
+            $teacher,
+            'Escribe una función que regrese el factorial de un número entero positivo.',
+            'php',
+            false,
             null,
             "function factorial(int \$n): int {\n    return \$n <= 1 ? 1 : \$n * factorial(\$n - 1);\n}",
-            'Debe manejar correctamente el caso base (0 o 1) y ser recursiva o iterativa.');
+            'Debe manejar correctamente el caso base (0 o 1) y ser recursiva o iterativa.'
+        );
     }
 
     private function multipleChoice(User $teacher, string $stem, array $options, int $correctIndex): Question

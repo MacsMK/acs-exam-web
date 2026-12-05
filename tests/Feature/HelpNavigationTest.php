@@ -53,7 +53,7 @@ class HelpNavigationTest extends TestCase
             ->assertDontSeeText('Abrir Créditos de IA');
 
         $teacher->teacher_verification_status = TeacherVerification::STATUS_APPROVED;
-        $teacher->setRelation('teacherVerification', new TeacherVerification);
+        $teacher->setRelation('teacherVerification', new TeacherVerification());
         $teacher->setRelation('subscription', null);
 
         $this->get(route('help.index'))

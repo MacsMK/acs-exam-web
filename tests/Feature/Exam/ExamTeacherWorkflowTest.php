@@ -47,7 +47,6 @@ use Database\Seeders\SubscriptionPackageSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Broadcast;
-use Laravel\Sanctum\Sanctum;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Tests\Support\FakePushNotifier;
 use Tests\TestCase;
@@ -611,7 +610,7 @@ class ExamTeacherWorkflowTest extends TestCase
                 && $inv['by_type']['multiple_choice'] === 4
                 && $inv['by_type']['open'] === 1;
         });
-        $document = new \DOMDocument;
+        $document = new \DOMDocument();
         $document->loadHTML((string) $assembleInitial->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
         $quantityField = (new \DOMXPath($document))->query('//input[@name="requested_quantity"]')->item(0);
         $this->assertInstanceOf(\DOMElement::class, $quantityField);

@@ -52,7 +52,7 @@ class ComplianceSchemaUpgradeTest extends TestCase
         $group = Group::create(['teacher_id' => $teacher->id, 'name' => 'Registro anterior', 'access_folio' => 'LEGACY01']);
         $exam = Exam::create(['teacher_id' => $teacher->id, 'title' => 'Examen anterior', 'share_token' => 'legacy',
             'starts_at' => now(), 'ends_at' => now()->addHour()]);
-        $period = $group->evaluationPeriods()->create(['name'=>'Anterior','formula'=>'homework*1','starts_at'=>today(),'ends_at'=>today()]);
+        $period = $group->evaluationPeriods()->create(['name' => 'Anterior','formula' => 'homework*1','starts_at' => today(),'ends_at' => today()]);
         $student = User::factory()->create(['role' => 'student']);
         $period->studentGrades()->create(['student_id' => $student->id, 'homework_component' => 87.25, 'final_grade' => 87.25]);
         foreach ($migrations as $migration) {

@@ -189,7 +189,7 @@ final class TwoFactorDelivery
         }
 
         try {
-            $options = (new ConfigurationUrlParser)->parseConfiguration($options);
+            $options = (new ConfigurationUrlParser())->parseConfiguration($options);
         } catch (InvalidArgumentException) {
             return [];
         }

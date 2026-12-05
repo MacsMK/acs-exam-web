@@ -24,7 +24,6 @@ use App\Models\SubscriptionPackage;
 use App\Models\TeacherSubscription;
 use App\Models\User;
 use App\Services\GroupEnrollmentService;
-use App\Services\QuestionBankService;
 use App\Services\SubscriptionLimitService;
 use App\Services\TeacherSubscriptionService;
 use Database\Seeders\SubscriptionPackageSeeder;

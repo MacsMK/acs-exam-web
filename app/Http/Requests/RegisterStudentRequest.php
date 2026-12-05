@@ -38,7 +38,7 @@ class RegisterStudentRequest extends FormRequest
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'accepts_privacy_notice' => ['accepted'],
             // Fotografía opcional del estudiante: JPG o PNG de hasta 5 MB (RF-AUT-008)
-            'photo' => ['bail', 'nullable', 'file', 'mimes:jpg,jpeg,png', 'max:5120', new ReadableProfilePhoto],
+            'photo' => ['bail', 'nullable', 'file', 'mimes:jpg,jpeg,png', 'max:5120', new ReadableProfilePhoto()],
         ];
     }
 

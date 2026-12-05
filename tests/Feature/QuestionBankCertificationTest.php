@@ -21,7 +21,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Exceptions\SubscriptionLimitExceededException;
 use App\Models\Exam;
 use App\Models\ExamQuestion;
 use App\Models\ExamSection;
@@ -29,10 +28,8 @@ use App\Models\Group;
 use App\Models\MatchingItem;
 use App\Models\MultipleChoiceItem;
 use App\Models\Question;
-use App\Models\QuestionParaphrase;
 use App\Models\Scopes\TenantTeacherScope;
 use App\Models\StudentAnswer;
-use App\Models\StudentAttempt;
 use App\Models\Subject;
 use App\Models\SubscriptionPackage;
 use App\Models\TeacherSubscription;

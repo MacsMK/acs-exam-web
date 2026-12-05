@@ -104,8 +104,10 @@ class GradePlanComplianceTest extends TestCase
      */
     private function capture(EvaluationPeriod $period, array $fields): TestResponse
     {
-        return $this->post(route('groups.periods.gradebook.save', [$this->group, $period]),
-            ['grades' => [$fields + ['student_id' => $this->student->id]]]);
+        return $this->post(
+            route('groups.periods.gradebook.save', [$this->group, $period]),
+            ['grades' => [$fields + ['student_id' => $this->student->id]]]
+        );
     }
 
     /**
@@ -292,7 +294,7 @@ class GradePlanComplianceTest extends TestCase
         $this->postFinal(['scale' => '0-100', 'minimum' => '80.5'])->assertSessionHasErrors('minimum');
         $this->postFinal(['scale' => '0-100', 'minimum' => 80, 'periods' => [$this->first->id => 100]])->assertSessionHasNoErrors();
         $this->capture($this->first, ['homework_component' => '80.5'])->assertSessionHasErrors('grades.0.homework_component');
-        $this->plan($this->first, ['components' => ['exams'=>0,'homework'=>50,'project'=>50,'other'=>0]])->assertSessionHasNoErrors();
+        $this->plan($this->first, ['components' => ['exams' => 0,'homework' => 50,'project' => 50,'other' => 0]])->assertSessionHasNoErrors();
         $this->capture($this->first, ['homework_component' => 80, 'project_component' => 81])->assertSessionHasNoErrors();
         $results = app(GroupGradeResults::class)->calculate($this->group->fresh());
         $this->assertNull($results['finals'][$this->student->id]);

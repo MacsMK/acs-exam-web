@@ -135,131 +135,131 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
 
         Route::middleware('teacher.plan_onboarded')->group(function (): void {
             Route::resource('groups', GroupController::class)->only(['index', 'create', 'store', 'show', 'edit', 'update']);
-        Route::post('groups/{group}/cerrar', [GroupController::class, 'close'])->name('groups.close');
-        Route::post('groups/{group}/reabrir', [GroupController::class, 'reopen'])->name('groups.reopen');
-        Route::delete('groups/{group}/alumnos/{student}', [GroupController::class, 'removeStudent'])
-            ->whereNumber('student')
-            ->name('groups.students.remove');
-        Route::get('groups/{group}/periodos', [EvaluationPeriodController::class, 'index'])->name('groups.periods.index');
-        Route::post('groups/{group}/periodos', [EvaluationPeriodController::class, 'store'])->name('groups.periods.store');
-        Route::get('groups/{group}/periodos/{period}/editar', [EvaluationPeriodController::class, 'edit'])
-            ->whereNumber('period')->name('groups.periods.edit');
-        Route::patch('groups/{group}/periodos/{period}', [EvaluationPeriodController::class, 'update'])
-            ->whereNumber('period')->name('groups.periods.update');
-        Route::get('groups/{group}/plan-final', [GradePlanController::class, 'edit'])->name('groups.final-plan');
-        Route::post('groups/{group}/plan-final', [GradePlanController::class, 'update'])->name('groups.final-plan.update');
-        Route::get('groups/{group}/periodos/{period}/ponderaciones', [GradePlanController::class, 'edit'])->name('groups.periods.plan');
-        Route::post('groups/{group}/periodos/{period}/ponderaciones', [GradePlanController::class, 'update'])->name('groups.periods.plan.update');
-        Route::get('groups/{group}/periodos/{period}/sabana', [EvaluationPeriodController::class, 'gradebook'])->name('groups.periods.gradebook');
-        Route::post('groups/{group}/periodos/{period}/sabana', [EvaluationPeriodController::class, 'saveGradebook'])->name('groups.periods.gradebook.save');
-        Route::get('groups/{group}/periodos/{period}/sabana/export', [EvaluationPeriodController::class, 'exportGradebook'])->name('groups.periods.gradebook.export');
+            Route::post('groups/{group}/cerrar', [GroupController::class, 'close'])->name('groups.close');
+            Route::post('groups/{group}/reabrir', [GroupController::class, 'reopen'])->name('groups.reopen');
+            Route::delete('groups/{group}/alumnos/{student}', [GroupController::class, 'removeStudent'])
+                ->whereNumber('student')
+                ->name('groups.students.remove');
+            Route::get('groups/{group}/periodos', [EvaluationPeriodController::class, 'index'])->name('groups.periods.index');
+            Route::post('groups/{group}/periodos', [EvaluationPeriodController::class, 'store'])->name('groups.periods.store');
+            Route::get('groups/{group}/periodos/{period}/editar', [EvaluationPeriodController::class, 'edit'])
+                ->whereNumber('period')->name('groups.periods.edit');
+            Route::patch('groups/{group}/periodos/{period}', [EvaluationPeriodController::class, 'update'])
+                ->whereNumber('period')->name('groups.periods.update');
+            Route::get('groups/{group}/plan-final', [GradePlanController::class, 'edit'])->name('groups.final-plan');
+            Route::post('groups/{group}/plan-final', [GradePlanController::class, 'update'])->name('groups.final-plan.update');
+            Route::get('groups/{group}/periodos/{period}/ponderaciones', [GradePlanController::class, 'edit'])->name('groups.periods.plan');
+            Route::post('groups/{group}/periodos/{period}/ponderaciones', [GradePlanController::class, 'update'])->name('groups.periods.plan.update');
+            Route::get('groups/{group}/periodos/{period}/sabana', [EvaluationPeriodController::class, 'gradebook'])->name('groups.periods.gradebook');
+            Route::post('groups/{group}/periodos/{period}/sabana', [EvaluationPeriodController::class, 'saveGradebook'])->name('groups.periods.gradebook.save');
+            Route::get('groups/{group}/periodos/{period}/sabana/export', [EvaluationPeriodController::class, 'exportGradebook'])->name('groups.periods.gradebook.export');
 
-        Route::get('questions/template/csv', [QuestionController::class, 'downloadTemplate'])->name('questions.template.csv');
-        Route::get('questions/template/xlsx', [QuestionController::class, 'downloadExcelTemplate'])->name('questions.template.xlsx');
-        Route::post('questions/import/preview', [QuestionController::class, 'previewImport'])->name('questions.import.preview');
-        Route::post('questions/import', [QuestionController::class, 'import'])->name('questions.import');
-        Route::get('questions/batch/create', [QuestionController::class, 'batchCreate'])->name('questions.batch.create');
-        Route::post('questions/batch', [QuestionController::class, 'batchStore'])->name('questions.batch.store');
-        Route::post('questions/subjects/merge', [QuestionController::class, 'mergeSubjects'])->name('questions.subjects.merge');
-        Route::get('questions/subjects/suggestions', [QuestionController::class, 'suggestSubjects'])->name('questions.subjects.suggestions');
-        Route::post('questions/{question}/duplicate', [QuestionController::class, 'duplicate'])->name('questions.duplicate');
-        Route::post('questions/{question}/parafrasis', [QuestionController::class, 'storeParaphrase'])->name('questions.paraphrase.store');
-        Route::delete('questions/{question}/parafrasis/{paraphrase}', [QuestionController::class, 'destroyParaphrase'])
-            ->whereNumber('paraphrase')
-            ->name('questions.paraphrase.destroy');
-        Route::resource('questions', QuestionController::class);
+            Route::get('questions/template/csv', [QuestionController::class, 'downloadTemplate'])->name('questions.template.csv');
+            Route::get('questions/template/xlsx', [QuestionController::class, 'downloadExcelTemplate'])->name('questions.template.xlsx');
+            Route::post('questions/import/preview', [QuestionController::class, 'previewImport'])->name('questions.import.preview');
+            Route::post('questions/import', [QuestionController::class, 'import'])->name('questions.import');
+            Route::get('questions/batch/create', [QuestionController::class, 'batchCreate'])->name('questions.batch.create');
+            Route::post('questions/batch', [QuestionController::class, 'batchStore'])->name('questions.batch.store');
+            Route::post('questions/subjects/merge', [QuestionController::class, 'mergeSubjects'])->name('questions.subjects.merge');
+            Route::get('questions/subjects/suggestions', [QuestionController::class, 'suggestSubjects'])->name('questions.subjects.suggestions');
+            Route::post('questions/{question}/duplicate', [QuestionController::class, 'duplicate'])->name('questions.duplicate');
+            Route::post('questions/{question}/parafrasis', [QuestionController::class, 'storeParaphrase'])->name('questions.paraphrase.store');
+            Route::delete('questions/{question}/parafrasis/{paraphrase}', [QuestionController::class, 'destroyParaphrase'])
+                ->whereNumber('paraphrase')
+                ->name('questions.paraphrase.destroy');
+            Route::resource('questions', QuestionController::class);
 
-        Route::resource('exams', ExamController::class)
-            ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
-            ->whereNumber('exam');
-        Route::get('exams/{exam}/armar', [ExamController::class, 'assemble'])
-            ->whereNumber('exam')
-            ->name('exams.assemble');
-        Route::post('exams/{exam}/apartados', [ExamController::class, 'storeSection'])
-            ->whereNumber('exam')
-            ->name('exams.sections.store');
-        Route::put('exams/{exam}/apartados/{examSection}', [ExamController::class, 'updateSection'])
-            ->whereNumber(['exam', 'examSection'])
-            ->name('exams.sections.update');
-        Route::delete('exams/{exam}/apartados/{examSection}', [ExamController::class, 'destroySection'])
-            ->whereNumber(['exam', 'examSection'])
-            ->name('exams.sections.destroy');
-        Route::post('exams/{exam}/propuesta', [ExamController::class, 'generateSectionProposal'])
-            ->whereNumber('exam')
-            ->name('exams.proposals.generate');
-        Route::post('exams/{exam}/propuesta/aceptar', [ExamController::class, 'acceptSectionProposal'])
-            ->whereNumber('exam')
-            ->name('exams.proposals.accept');
-        Route::post('exams/{exam}/propuesta/descartar', [ExamController::class, 'discardSectionProposal'])
-            ->whereNumber('exam')
-            ->name('exams.proposals.discard');
-        Route::post('exams/{exam}/reactivos-manuales', [ExamController::class, 'storeManualQuestions'])
-            ->whereNumber('exam')
-            ->name('exams.questions.manual.store');
-        Route::post('exams/{exam}/reactivos/{examQuestion}/nuevo-sorteo', [ExamController::class, 'reshuffleQuestion'])
-            ->whereNumber(['exam', 'examQuestion'])
-            ->name('exams.questions.reshuffle');
-        // Modificar una pregunta solo para este examen (RF-EXA-005)
-        Route::get('exams/{exam}/reactivos/{examQuestion}/editar', [ExamController::class, 'editQuestion'])
-            ->whereNumber(['exam', 'examQuestion'])
-            ->name('exams.questions.edit');
-        Route::put('exams/{exam}/reactivos/{examQuestion}', [ExamController::class, 'updateQuestion'])
-            ->whereNumber(['exam', 'examQuestion'])
-            ->name('exams.questions.update');
-        Route::delete('exams/{exam}/reactivos/{examQuestion}', [ExamController::class, 'destroyQuestion'])
-            ->whereNumber(['exam', 'examQuestion'])
-            ->name('exams.questions.destroy');
-        Route::post('exams/{exam}/publicar', [ExamController::class, 'publish'])
-            ->whereNumber('exam')
-            ->name('exams.publish');
-        Route::post('exams/{exam}/despublicar', [ExamController::class, 'unpublish'])
-            ->whereNumber('exam')
-            ->name('exams.unpublish');
-        Route::post('exams/{exam}/cerrar', [ExamController::class, 'close'])
-            ->whereNumber('exam')
-            ->name('exams.close');
-        Route::patch('exams/{exam}/visibilidad-resultados', [ExamController::class, 'releaseResults'])
-            ->whereNumber('exam')
-            ->name('exams.results.release');
-        Route::get('exams/{exam}/configuracion', [ExamController::class, 'configuration'])
-            ->whereNumber('exam')
-            ->name('exams.configuration');
-        Route::put('exams/{exam}/configuracion', [ExamController::class, 'updateConfiguration'])
-            ->whereNumber('exam')
-            ->name('exams.configuration.update');
-        Route::get('exams/{exam}/revisar', [ExamController::class, 'review'])
-            ->whereNumber('exam')
-            ->name('exams.review');
-        Route::get('exams/{exam}/monitoreo', [ExamMonitorController::class, 'show'])
-            ->whereNumber('exam')
-            ->name('exams.monitor');
-        Route::get('exams/{exam}/revision', [TeacherReviewController::class, 'index'])
-            ->whereNumber('exam')
-            ->name('exams.revision.index');
-        Route::get('exams/{exam}/revision/{attempt}', [TeacherReviewController::class, 'show'])
-            ->whereNumber(['exam', 'attempt'])
-            ->name('exams.revision.show');
-        Route::post('exams/{exam}/revision/{attempt}', [TeacherReviewController::class, 'update'])
-            ->whereNumber(['exam', 'attempt'])
-            ->name('exams.revision.update');
-        Route::post('exams/{exam}/revision/{attempt}/reaplicacion', [TeacherReviewController::class, 'authorizeReapplication'])
-            ->whereNumber(['exam', 'attempt'])
-            ->name('exams.revision.reapply');
-        Route::post('exams/{exam}/revision/{attempt}/respuestas/{answer}/evaluar-ia', [TeacherReviewController::class, 'evaluateWithAi'])
-            ->whereNumber(['exam', 'attempt', 'answer'])
-            ->middleware('throttle:30,1')
-            ->name('exams.revision.evaluate-ai');
-        Route::post('exams/{exam}/revision/{attempt}/evaluar-ia-lote', [TeacherReviewController::class, 'evaluateAttemptWithAi'])
-            ->whereNumber(['exam', 'attempt'])
-            ->middleware('throttle:10,1')
-            ->name('exams.revision.evaluate-ai-batch');
+            Route::resource('exams', ExamController::class)
+                ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
+                ->whereNumber('exam');
+            Route::get('exams/{exam}/armar', [ExamController::class, 'assemble'])
+                ->whereNumber('exam')
+                ->name('exams.assemble');
+            Route::post('exams/{exam}/apartados', [ExamController::class, 'storeSection'])
+                ->whereNumber('exam')
+                ->name('exams.sections.store');
+            Route::put('exams/{exam}/apartados/{examSection}', [ExamController::class, 'updateSection'])
+                ->whereNumber(['exam', 'examSection'])
+                ->name('exams.sections.update');
+            Route::delete('exams/{exam}/apartados/{examSection}', [ExamController::class, 'destroySection'])
+                ->whereNumber(['exam', 'examSection'])
+                ->name('exams.sections.destroy');
+            Route::post('exams/{exam}/propuesta', [ExamController::class, 'generateSectionProposal'])
+                ->whereNumber('exam')
+                ->name('exams.proposals.generate');
+            Route::post('exams/{exam}/propuesta/aceptar', [ExamController::class, 'acceptSectionProposal'])
+                ->whereNumber('exam')
+                ->name('exams.proposals.accept');
+            Route::post('exams/{exam}/propuesta/descartar', [ExamController::class, 'discardSectionProposal'])
+                ->whereNumber('exam')
+                ->name('exams.proposals.discard');
+            Route::post('exams/{exam}/reactivos-manuales', [ExamController::class, 'storeManualQuestions'])
+                ->whereNumber('exam')
+                ->name('exams.questions.manual.store');
+            Route::post('exams/{exam}/reactivos/{examQuestion}/nuevo-sorteo', [ExamController::class, 'reshuffleQuestion'])
+                ->whereNumber(['exam', 'examQuestion'])
+                ->name('exams.questions.reshuffle');
+            // Modificar una pregunta solo para este examen (RF-EXA-005)
+            Route::get('exams/{exam}/reactivos/{examQuestion}/editar', [ExamController::class, 'editQuestion'])
+                ->whereNumber(['exam', 'examQuestion'])
+                ->name('exams.questions.edit');
+            Route::put('exams/{exam}/reactivos/{examQuestion}', [ExamController::class, 'updateQuestion'])
+                ->whereNumber(['exam', 'examQuestion'])
+                ->name('exams.questions.update');
+            Route::delete('exams/{exam}/reactivos/{examQuestion}', [ExamController::class, 'destroyQuestion'])
+                ->whereNumber(['exam', 'examQuestion'])
+                ->name('exams.questions.destroy');
+            Route::post('exams/{exam}/publicar', [ExamController::class, 'publish'])
+                ->whereNumber('exam')
+                ->name('exams.publish');
+            Route::post('exams/{exam}/despublicar', [ExamController::class, 'unpublish'])
+                ->whereNumber('exam')
+                ->name('exams.unpublish');
+            Route::post('exams/{exam}/cerrar', [ExamController::class, 'close'])
+                ->whereNumber('exam')
+                ->name('exams.close');
+            Route::patch('exams/{exam}/visibilidad-resultados', [ExamController::class, 'releaseResults'])
+                ->whereNumber('exam')
+                ->name('exams.results.release');
+            Route::get('exams/{exam}/configuracion', [ExamController::class, 'configuration'])
+                ->whereNumber('exam')
+                ->name('exams.configuration');
+            Route::put('exams/{exam}/configuracion', [ExamController::class, 'updateConfiguration'])
+                ->whereNumber('exam')
+                ->name('exams.configuration.update');
+            Route::get('exams/{exam}/revisar', [ExamController::class, 'review'])
+                ->whereNumber('exam')
+                ->name('exams.review');
+            Route::get('exams/{exam}/monitoreo', [ExamMonitorController::class, 'show'])
+                ->whereNumber('exam')
+                ->name('exams.monitor');
+            Route::get('exams/{exam}/revision', [TeacherReviewController::class, 'index'])
+                ->whereNumber('exam')
+                ->name('exams.revision.index');
+            Route::get('exams/{exam}/revision/{attempt}', [TeacherReviewController::class, 'show'])
+                ->whereNumber(['exam', 'attempt'])
+                ->name('exams.revision.show');
+            Route::post('exams/{exam}/revision/{attempt}', [TeacherReviewController::class, 'update'])
+                ->whereNumber(['exam', 'attempt'])
+                ->name('exams.revision.update');
+            Route::post('exams/{exam}/revision/{attempt}/reaplicacion', [TeacherReviewController::class, 'authorizeReapplication'])
+                ->whereNumber(['exam', 'attempt'])
+                ->name('exams.revision.reapply');
+            Route::post('exams/{exam}/revision/{attempt}/respuestas/{answer}/evaluar-ia', [TeacherReviewController::class, 'evaluateWithAi'])
+                ->whereNumber(['exam', 'attempt', 'answer'])
+                ->middleware('throttle:30,1')
+                ->name('exams.revision.evaluate-ai');
+            Route::post('exams/{exam}/revision/{attempt}/evaluar-ia-lote', [TeacherReviewController::class, 'evaluateAttemptWithAi'])
+                ->whereNumber(['exam', 'attempt'])
+                ->middleware('throttle:10,1')
+                ->name('exams.revision.evaluate-ai-batch');
 
-        // Módulos funcionales docentes (sustituyen coming-soon)
-        Route::get('docente/revision', [TeacherReviewController::class, 'globalIndex'])->name('teacher.reviews.index');
-        Route::get('docente/calificaciones', [EvaluationPeriodController::class, 'hub'])->name('teacher.gradebook.hub');
-        Route::get('docente/creditos-ia', [TeacherAiCreditsController::class, 'index'])->name('teacher.ai-credits.index');
-        Route::get('perfil', [TeacherProfileController::class, 'show'])->name('teacher.profile.index');
-        Route::put('perfil', [TeacherProfileController::class, 'update'])->name('teacher.profile.update');
+            // Módulos funcionales docentes (sustituyen coming-soon)
+            Route::get('docente/revision', [TeacherReviewController::class, 'globalIndex'])->name('teacher.reviews.index');
+            Route::get('docente/calificaciones', [EvaluationPeriodController::class, 'hub'])->name('teacher.gradebook.hub');
+            Route::get('docente/creditos-ia', [TeacherAiCreditsController::class, 'index'])->name('teacher.ai-credits.index');
+            Route::get('perfil', [TeacherProfileController::class, 'show'])->name('teacher.profile.index');
+            Route::put('perfil', [TeacherProfileController::class, 'update'])->name('teacher.profile.update');
         });
     });
 

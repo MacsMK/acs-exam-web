@@ -502,8 +502,12 @@ class AttemptService
                 throw new DomainException('La respuesta cambió. Recarga la pregunta para ver la versión guardada.');
             }
             $stem = $this->resolvedStemData($question, $locked);
-            $graded = $this->gradeAnswer($question->question->question_type, $question->question->questionable,
-                $payload, (float) $question->points_weight);
+            $graded = $this->gradeAnswer(
+                $question->question->question_type,
+                $question->question->questionable,
+                $payload,
+                (float) $question->points_weight
+            );
             $answer->fill($graded + ['answer_payload' => $payload, 'answered_at' => now(), 'free_revision' => $revision + 1,
                 'question_paraphrase_id' => $question->question->paraphrases->contains('id', $stem['paraphrase_id']) ? $stem['paraphrase_id'] : null,
                 'served_stem_snapshot' => $stem['stem']])->save();

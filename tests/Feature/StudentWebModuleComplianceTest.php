@@ -26,7 +26,6 @@ use App\Models\StudentAttempt;
 use App\Models\StudentPeriodGrade;
 use App\Models\EvaluationPeriod;
 use App\Models\User;
-use App\Services\AttemptService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

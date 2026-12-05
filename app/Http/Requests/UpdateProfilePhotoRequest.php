@@ -35,7 +35,7 @@ class UpdateProfilePhotoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'photo' => ['bail', 'required', 'file', 'mimes:jpg,jpeg,png', 'max:5120', new ReadableProfilePhoto],
+            'photo' => ['bail', 'required', 'file', 'mimes:jpg,jpeg,png', 'max:5120', new ReadableProfilePhoto()],
         ];
     }
 
