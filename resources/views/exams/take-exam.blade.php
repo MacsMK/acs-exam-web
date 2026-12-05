@@ -107,9 +107,9 @@
                 <div class="pt-4 flex flex-wrap items-center justify-between gap-3">
                     {{-- RF-EXA-041: «guardada» solo tras la confirmación del servidor --}}
                     <p class="order-2 text-xs font-medium" role="status" aria-live="polite">
-                        <span x-show="saveState === 'saved'" style="display: none" class="text-acode-accent">✓ Respuesta guardada</span>
-                        <span x-show="saveState === 'pending' || saveState === 'saving'" style="display: none" class="text-slate-500">Guardando…</span>
-                        <span x-show="saveState === 'error'" style="display: none" class="text-acode-danger">No se pudo guardar; se reintentará automáticamente</span>
+                        <span x-show="saveState === 'saved'" x-cloak class="text-acode-accent">✓ Respuesta guardada</span>
+                        <span x-show="saveState === 'pending' || saveState === 'saving'" x-cloak class="text-slate-500">Guardando…</span>
+                        <span x-show="saveState === 'error'" x-cloak class="text-acode-danger">No se pudo guardar; se reintentará automáticamente</span>
                     </p>
                     <x-button type="submit" variant="primary" size="md" class="order-1">
                         <x-icon name="check" class="w-4 h-4" />
