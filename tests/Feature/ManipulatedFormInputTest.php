@@ -1,0 +1,136 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        ManipulatedFormInputTest.php
+ * Ubicación:      tests/Feature/ManipulatedFormInputTest.php
+ * Requerimiento:  RNF-SEG-010, RF-ADM-015
+ * Autor:          Meneses Mendoza Elizabeth (A-Code Solutions)
+ * Versión:        1.0.0
+ * Fecha Creación: 05/12/2026
+ * Descripción:    Verifica que los formularios respondan con sus mensajes de
+ *                 validación, y no con un error 500, cuando un campo se envía
+ *                 manipulado como arreglo; que la publicación de términos
+ *                 muestre sus mensajes en español, y que la respuesta 400
+ *                 tenga página institucional.
+ * ============================================================================
+ */
+
+namespace Tests\Feature;
+
+use App\Models\SubscriptionPackage;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class ManipulatedFormInputTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /**
+     * Arma un formulario con todos sus campos manipulados como arreglo.
+     *
+     * @param list<string> $fields Nombres de los campos.
+     * @return array<string, list<string>>
+     */
+    private function arrayFields(array $fields): array
+    {
+        return array_fill_keys($fields, ['x']);
+    }
+
+    /**
+     * Los formularios públicos regresan con mensajes en lugar de un error 500.
+     *
+     * @return void
+     */
+    public function test_public_forms_handle_array_fields(): void
+    {
+        $forms = [
+            '/login' => ['email', 'password'],
+            '/register/docente' => [
+                'first_name', 'last_name', 'email', 'phone', 'password', 'password_confirmation',
+                'institution_name', 'professional_license', 'invitation_code', 'privacy_notice_id',
+                'accepts_privacy_notice',
+            ],
+            '/register/alumno' => [
+                'first_name', 'last_name', 'email', 'phone', 'password', 'password_confirmation',
+                'privacy_notice_id', 'accepts_privacy_notice',
+            ],
+            '/olvide-contrasena' => ['email'],
+        ];
+
+        foreach ($forms as $uri => $fields) {
+            $this->from($uri)->post($uri, $this->arrayFields($fields))->assertRedirect($uri);
+            $this->get($uri)->assertOk();
+        }
+    }
+
+    /**
+     * Los formularios del superadministrador regresan con mensajes en lugar de un error 500.
+     *
+     * @return void
+     */
+    public function test_admin_forms_handle_array_fields(): void
+    {
+        $this->seed();
+        $admin = User::where('email', 'admin@acode-solutions.test')->firstOrFail();
+
+        $forms = [
+            '/admin/terminos' => ['version', 'effective_at', 'content'],
+            '/admin/invitaciones' => ['institution_name', 'max_uses', 'expires_at', 'custom_prefix', 'description'],
+        ];
+
+        foreach ($forms as $uri => $fields) {
+            $this->actingAs($admin)->from($uri)->post($uri, $this->arrayFields($fields))->assertRedirect($uri);
+            $this->actingAs($admin)->get($uri)->assertOk();
+        }
+    }
+
+    /**
+     * La publicación de términos muestra sus mensajes en español.
+     *
+     * @return void
+     */
+    public function test_terms_validation_messages_are_in_spanish(): void
+    {
+        $this->seed();
+        $admin = User::where('email', 'admin@acode-solutions.test')->firstOrFail();
+
+        $this->actingAs($admin)->from('/admin/terminos')->post('/admin/terminos', [])
+            ->assertSessionHasErrors([
+                'version' => 'El campo versión es obligatorio',
+                'effective_at' => 'El campo entrada en vigor es obligatorio',
+                'content' => 'El campo texto de los términos es obligatorio',
+            ]);
+
+        $this->actingAs($admin)->get('/admin/terminos')
+            ->assertOk()
+            ->assertDontSee('validation.');
+    }
+
+    /**
+     * Asignar un paquete a una cuenta que no es docente muestra la página institucional 400.
+     *
+     * @return void
+     */
+    public function test_bad_request_uses_institutional_page(): void
+    {
+        $this->seed();
+        $admin = User::where('email', 'admin@acode-solutions.test')->firstOrFail();
+        $student = User::factory()->create();
+        $packageId = SubscriptionPackage::query()->value('id');
+
+        $this->actingAs($admin)
+            ->post("/admin/docentes/{$student->id}/assign", [
+                'subscription_package_id' => $packageId,
+                'payment_status' => 'paid',
+            ])
+            ->assertStatus(400)
+            ->assertSee('Solicitud no válida');
+    }
+}

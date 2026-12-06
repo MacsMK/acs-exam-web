@@ -46,4 +46,26 @@ class PublishTermsRequest extends FormRequest
             'effective_at' => ['required', 'date_format:Y-m-d,Y-m-d\TH:i', 'unique:acs_terms_versions,effective_at'],
         ];
     }
+
+    /**
+     * Define los mensajes de validación en español.
+     *
+     * @return array<string, string> Mensajes por campo y regla.
+     */
+    public function messages(): array
+    {
+        return [
+            'version.required' => 'El campo versión es obligatorio',
+            'version.string' => 'El campo versión no tiene un formato válido',
+            'version.max' => 'El campo versión no debe exceder los 60 caracteres',
+            'version.unique' => 'La versión ya está registrada',
+
+            'content.required' => 'El campo texto de los términos es obligatorio',
+            'content.string' => 'El campo texto de los términos no tiene un formato válido',
+
+            'effective_at.required' => 'El campo entrada en vigor es obligatorio',
+            'effective_at.date_format' => 'La fecha de entrada en vigor no tiene un formato válido',
+            'effective_at.unique' => 'Ya existe una versión con esa fecha de entrada en vigor',
+        ];
+    }
 }
