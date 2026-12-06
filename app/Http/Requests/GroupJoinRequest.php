@@ -61,10 +61,14 @@ class GroupJoinRequest extends FormRequest
     {
         return [
             'folio.required_without_all' => 'El campo folio de acceso es obligatorio',
+            'folio.string' => 'El folio de acceso no tiene un formato válido',
             'folio.max' => 'El folio de acceso no debe exceder los 12 caracteres',
             'access_folio.required_without_all' => 'El campo folio de acceso es obligatorio',
+            'access_folio.string' => 'El folio de acceso no tiene un formato válido',
             'access_folio.max' => 'El folio de acceso no debe exceder los 12 caracteres',
             'qr_payload.required_without_all' => 'El campo código QR es obligatorio',
+            'qr_payload.string' => 'El código QR no tiene un formato válido',
+            'qr_payload.max' => 'El código QR no debe exceder los 255 caracteres',
         ];
     }
 

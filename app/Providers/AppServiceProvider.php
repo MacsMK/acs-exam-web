@@ -17,7 +17,8 @@ declare(strict_types=1);
  *                 verificador enchufable de cédula SEP) y repositorios Eloquent,
  *                 configura el modelo institucional de tokens Sanctum y activa
  *                 la prevención estricta de lazy loading fuera de producción
- *                 y el escape seguro de las impresiones de Blade (SafeEcho).
+ *                 el escape seguro de las impresiones de Blade (SafeEcho) y
+ *                 los patrones numéricos de los identificadores de las rutas.
  * ============================================================================
  */
 
@@ -45,6 +46,7 @@ use App\Services\Verification\ManualProfessionalLicenseVerifier;
 use App\Support\SafeEcho;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Sanctum\Sanctum;
@@ -122,6 +124,16 @@ class AppServiceProvider extends ServiceProvider
         // Un campo enviado como arreglo en una petición manipulada regresa en
         // old() como arreglo; {{ }} lo imprime vacío en lugar de un error 500.
         Blade::setEchoFormat(SafeEcho::class.'::escape(%s)');
+
+        // Los identificadores de las rutas son numéricos y caben en BIGINT: un
+        // valor como «abc» o de más de 18 dígitos responde 404 en lugar de
+        // llegar a PostgreSQL como bigint inválido (error 500).
+        foreach ([
+            'answer', 'attempt', 'exam', 'examQuestion', 'examSection', 'group', 'invitationCode',
+            'package', 'paraphrase', 'period', 'question', 'student', 'teacher', 'user',
+        ] as $parameter) {
+            Route::pattern($parameter, '[0-9]{1,18}');
+        }
 
         if ($url = config('app.url')) {
             URL::forceRootUrl($url);
