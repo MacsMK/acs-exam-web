@@ -408,24 +408,27 @@
 
                         {{-- Acciones normativas --}}
                         <div class="px-4 py-3 bg-acode-surface/40 border-t border-slate-100 rounded-b-xl flex flex-wrap items-center justify-between gap-2">
-                            <x-button
-                                type="button"
-                                variant="neutral"
-                                size="sm"
-                                title="Agregar paráfrasis anti-copia"
-                                aria-label="{{ $paraphrasesLabel }}. Agregar paráfrasis a «{{ $question->title }}»"
-                                :data-paraphrase="json_encode([
-                                    'id' => $question->id,
-                                    'title' => $question->title,
-                                    'stem' => $question->stem,
-                                    'actionUrl' => route('questions.paraphrase.store', $question),
-                                ])"
-                                @click="openParaphraseModal(JSON.parse($el.dataset.paraphrase), $event.currentTarget)"
-                            >
-                                <x-icon name="add" class="w-3.5 h-3.5 text-acode-tech" />
-                                {{ $paraphrasesLabel }}
-                            </x-button>
-                            <div class="flex flex-wrap items-center gap-1.5">
+                            {{-- La paráfrasis anti-copia solo aplica a preguntas abiertas (DE-03 ACU-008). --}}
+                            @if ($question->question_type === 'open')
+                                <x-button
+                                    type="button"
+                                    variant="neutral"
+                                    size="sm"
+                                    title="Agregar paráfrasis anti-copia"
+                                    aria-label="{{ $paraphrasesLabel }}. Agregar paráfrasis a «{{ $question->title }}»"
+                                    :data-paraphrase="json_encode([
+                                        'id' => $question->id,
+                                        'title' => $question->title,
+                                        'stem' => $question->stem,
+                                        'actionUrl' => route('questions.paraphrase.store', $question),
+                                    ])"
+                                    @click="openParaphraseModal(JSON.parse($el.dataset.paraphrase), $event.currentTarget)"
+                                >
+                                    <x-icon name="add" class="w-3.5 h-3.5 text-acode-tech" />
+                                    {{ $paraphrasesLabel }}
+                                </x-button>
+                            @endif
+                            <div class="flex flex-wrap items-center gap-1.5 ml-auto">
                                 <x-button :href="route('questions.edit', $question)" variant="secondary" size="sm" aria-label="Editar «{{ $question->title }}»">
                                     Editar
                                 </x-button>
@@ -503,24 +506,28 @@
                                 </x-badge>
                             </x-table.td>
                             <x-table.td align="center">
-                                <x-button
-                                    type="button"
-                                    variant="neutral"
-                                    size="sm"
-                                    title="Agregar paráfrasis anti-copia"
-                                    aria-label="{{ $paraphrasesLabel }}. Agregar paráfrasis a «{{ $question->title }}»"
-                                    class="whitespace-nowrap"
-                                    :data-paraphrase="json_encode([
-                                        'id' => $question->id,
-                                        'title' => $question->title,
-                                        'stem' => $question->stem,
-                                        'actionUrl' => route('questions.paraphrase.store', $question),
-                                    ])"
-                                    @click="openParaphraseModal(JSON.parse($el.dataset.paraphrase), $event.currentTarget)"
-                                >
-                                    <x-icon name="add" class="w-3.5 h-3.5 text-acode-tech" />
-                                    {{ $paraphrasesLabel }}
-                                </x-button>
+                                @if ($question->question_type === 'open')
+                                    <x-button
+                                        type="button"
+                                        variant="neutral"
+                                        size="sm"
+                                        title="Agregar paráfrasis anti-copia"
+                                        aria-label="{{ $paraphrasesLabel }}. Agregar paráfrasis a «{{ $question->title }}»"
+                                        class="whitespace-nowrap"
+                                        :data-paraphrase="json_encode([
+                                            'id' => $question->id,
+                                            'title' => $question->title,
+                                            'stem' => $question->stem,
+                                            'actionUrl' => route('questions.paraphrase.store', $question),
+                                        ])"
+                                        @click="openParaphraseModal(JSON.parse($el.dataset.paraphrase), $event.currentTarget)"
+                                    >
+                                        <x-icon name="add" class="w-3.5 h-3.5 text-acode-tech" />
+                                        {{ $paraphrasesLabel }}
+                                    </x-button>
+                                @else
+                                    <span class="text-sm text-slate-600">No aplica</span>
+                                @endif
                             </x-table.td>
                             <x-table.td align="center" class="tabular-nums text-sm whitespace-nowrap">
                                 <span class="font-semibold text-acode-primary">{{ \App\Support\AcademicNumber::forInput($question->default_points) }} pts</span>

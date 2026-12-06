@@ -266,7 +266,8 @@
             </x-card>
         </div>
 
-        {{-- Panel de Paráfrasis Anti-Copia (RF-BAN-010) --}}
+        {{-- Panel de Paráfrasis Anti-Copia (RF-BAN-010); solo en preguntas abiertas (DE-03 ACU-008) --}}
+        @if ($question->question_type === 'open')
         <x-card>
             <div
                 class="space-y-4"
@@ -434,6 +435,7 @@
                 </div>
             </div>
         </x-card>
+        @endif
 
         {{-- Trazabilidad de Versionado Copy-on-Write --}}
         @if ($question->parent || $question->children->isNotEmpty())

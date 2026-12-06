@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Services/QuestionBankService.php
  * Requerimiento:  RF-BAN-001..015
  * Autor:          Equipo 4 (A-Code Solutions)
- * Versión:        2.3.0
+ * Versión:        2.4.0
  * Fecha Creación: 27/10/2026
  * Descripción:    Servicio transaccional del Banco de Reactivos: gestión de
  *                 las 4 variantes polimórficas con IDs opacos en matching
@@ -20,6 +20,8 @@ declare(strict_types=1);
  *                 acs_subjects, paráfrasis anti-copia, captura rápida en
  *                 lote, plantillas CSV/XLSX protegidas contra CWE-1236 e
  *                 importación dry-run atómica.
+ *                 v2.4.0: la paráfrasis anti-copia solo se registra en
+ *                 preguntas abiertas (DE-03 ACU-008).
  * ============================================================================
  */
 
@@ -519,6 +521,12 @@ class QuestionBankService
             abort(403, 'No tiene autorización para agregar paráfrasis a este reactivo.');
         }
 
+        if ($question->question_type !== 'open') {
+            throw ValidationException::withMessages([
+                'stem' => ['La paráfrasis anti-copia solo se registra en preguntas abiertas.'],
+            ]);
+        }
+
         $cleanStem = Subject::cleanDisplayName($stem);
         if ($cleanStem === null || mb_strlen($cleanStem, 'UTF-8') < 3 || mb_strlen($cleanStem, 'UTF-8') > 500) {
             throw ValidationException::withMessages([
@@ -853,7 +861,7 @@ class QuestionBankService
             $questionable
         );
 
-        $initialParaphrases = $data['initial_paraphrases'] ?? null;
+        $initialParaphrases = $question->question_type === 'open' ? ($data['initial_paraphrases'] ?? null) : null;
         if (is_array($initialParaphrases) && $initialParaphrases !== []) {
             $seen = [$this->normalizeComparableText((string) $question->stem) => true];
             $insertedAny = false;
