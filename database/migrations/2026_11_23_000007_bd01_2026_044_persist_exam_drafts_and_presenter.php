@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Ubicación: database/migrations
  * Folio BD-01: BD01-2026-044
  * Requerimiento: RF-EXA-024, RF-EXA-040, RF-EXA-046 y RF-EXA-049
- * Autor: Codex (implementación local)
+ * Autor: Carranza Ortiz Armando Balam
  * Versión: 1.0.0
  * Fecha Creación: 23/11/2026
  * Descripción: Persiste el borrador confirmado y la sesión presentadora del intento.

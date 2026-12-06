@@ -10,7 +10,7 @@ declare(strict_types=1);
  * Archivo:        OperationalComplianceTest.php
  * Ubicación:      tests/Feature/Admin/OperationalComplianceTest.php
  * Requerimiento:  RF-ADM-002, 010 a 012 y 015
- * Autor:          Codex (implementación local)
+ * Autor:          Carranza Ortiz Armando Balam
  * Versión:        1.0.0
  * Fecha Creación: 23/11/2026
  * Descripción:    Verifica el directorio, las consultas operativas y la publicación de términos.

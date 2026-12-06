@@ -10,7 +10,7 @@ declare(strict_types=1);
  * Archivo:        AdminTermsController.php
  * Ubicación:      app/Http/Controllers/AdminTermsController.php
  * Requerimiento:  RF-ADM-015
- * Autor:          Codex (implementación local)
+ * Autor:          Carranza Ortiz Armando Balam
  * Versión:        1.0.0
  * Fecha Creación: 23/11/2026
  * Descripción:    Permite publicar y consultar versiones de los términos institucionales.

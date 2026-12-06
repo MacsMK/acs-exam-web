@@ -10,7 +10,7 @@ declare(strict_types=1);
  * Archivo:        TermsVersion.php
  * Ubicación:      app/Models/TermsVersion.php
  * Requerimiento:  RF-ADM-015
- * Autor:          Codex (implementación local)
+ * Autor:          Carranza Ortiz Armando Balam
  * Versión:        1.0.0
  * Fecha Creación: 23/11/2026
  * Descripción:    Conserva las versiones publicadas y resuelve el texto vigente.

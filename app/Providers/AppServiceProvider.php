@@ -9,14 +9,16 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        AppServiceProvider.php
  * Ubicación:      app/Providers/AppServiceProvider.php
- * Requerimiento:  MPW-V3 §2.3, ADR-002, ADR-016, ADR-030, ADR-057
+ * Requerimiento:  RNF-TEC-001, RNF-SEG-003, ADR-002, ADR-016, ADR-030,
+ *                 ADR-057
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        2.0.0
  * Fecha Creación: 26/10/2026
  * Descripción:    Registra bindings de contratos de servicios (IA, Push FCM,
- *                 verificador enchufable de cédula SEP) y repositorios Eloquent,
- *                 configura el modelo institucional de tokens Sanctum y activa
- *                 la prevención estricta de lazy loading fuera de producción.
+ *                 verificador enchufable de cédula SEP) y repositorios
+ *                 Eloquent, configura el modelo institucional de tokens
+ *                 Sanctum y activa la prevención estricta de lazy loading
+ *                 fuera de producción.
  * ============================================================================
  */
 

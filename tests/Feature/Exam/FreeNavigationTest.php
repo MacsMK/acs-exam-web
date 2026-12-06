@@ -10,7 +10,7 @@ declare(strict_types=1);
  * Archivo:        FreeNavigationTest.php
  * Ubicación:      tests/Feature/Exam/FreeNavigationTest.php
  * Requerimiento:  RF-EXA-012, 014, 033 y 043
- * Autor:          Codex (implementación local)
+ * Autor:          Carranza Ortiz Armando Balam
  * Versión:        1.0.0
  * Fecha Creación: 23/11/2026
  * Descripción:    Contrasta navegación, edición, entrega y vencimiento bajo políticas de prueba.

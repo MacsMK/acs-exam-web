@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        GradeCalculatorService.php
  * Ubicación:      app/Services/GradeCalculatorService.php
- * Requerimiento:  RF-CAL-021, RF-EVA-011
+ * Requerimiento:  RF-CAL-011, RF-CAL-014, RF-CAL-017, RF-CAL-020, RF-EVA-011
  * Autor:          Calvo Sandoval Miguel Alexander
  * Versión:        1.0.0
  * Fecha Creación: 26/10/2026

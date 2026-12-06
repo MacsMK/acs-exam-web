@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        EvaluationPeriodUpdateRequest.php
  * Ubicación:      app/Http/Requests/EvaluationPeriodUpdateRequest.php
- * Requerimiento:  RF-CAL-001
+ * Requerimiento:  RF-CAL-001, RF-CAL-003..006, RF-CAL-024
  * Autor:          Carranza Ortiz Armando Balam
  * Versión:        1.0.0
  * Fecha Creación: 24/11/2026

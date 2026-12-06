@@ -10,7 +10,7 @@ declare(strict_types=1);
  * Archivo:        GradePlanComplianceTest.php
  * Ubicación:      tests/Feature/GradePlanComplianceTest.php
  * Requerimiento:  RF-CAL-006 a 008, 010 y 011, 013, 015, 016 y 018 a 020, 023 a 025 y 028, RF-REP-008 y 017
- * Autor:          Codex (implementación local)
+ * Autor:          Carranza Ortiz Armando Balam
  * Versión:        1.0.0
  * Fecha Creación: 23/11/2026
  * Descripción:    Verifica configuración, correcciones, resultados y avisos con datos sintéticos.

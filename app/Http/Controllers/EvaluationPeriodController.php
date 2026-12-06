@@ -9,8 +9,9 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        EvaluationPeriodController.php
  * Ubicación:      app/Http/Controllers/EvaluationPeriodController.php
- * Requerimiento:  RF-CAL-001..005, RF-CAL-009, RF-CAL-012, RF-CAL-017,
- *                 RF-CAL-021, RF-CAL-027, RF-REP-014, RF-REP-015, RNF-SEG-004
+ * Requerimiento:  RF-CAL-001..006, RF-CAL-009, RF-CAL-012, RF-CAL-013,
+ *                 RF-CAL-021, RF-CAL-022, RF-CAL-027, RF-REP-014, RF-REP-015,
+ *                 RNF-SEG-004
  * Autor:          Carranza Ortiz Armando Balam
  * Versión:        1.0.0
  * Fecha Creación: 08/11/2026

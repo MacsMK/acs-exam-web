@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      database/migrations/2026_11_23_000003_bd01_2026_040_add_grading_configuration.php
  * Requerimiento:  RF-CAL-006 a 008, 010 y 011, 013, 015, 016 y 018 a 020, 023 a 025 y 028, RF-REP-008 y 017
  * Folio BD-01:    BD01-2026-040
- * Autor:          Codex (implementación local)
+ * Autor:          Carranza Ortiz Armando Balam
  * Versión:        1.0.0
  * Fecha Creación: 23/11/2026
  * Descripción:    Agrega la configuración de calificaciones, dependencias y avisos.

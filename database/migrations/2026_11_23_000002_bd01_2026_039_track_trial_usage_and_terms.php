@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      database/migrations/2026_11_23_000002_bd01_2026_039_track_trial_usage_and_terms.php
  * Requerimiento:  RF-ADM-011 y 015
  * Folio BD-01:    BD01-2026-039
- * Autor:          Codex (implementación local)
+ * Autor:          Carranza Ortiz Armando Balam
  * Versión:        1.0.0
  * Fecha Creación: 23/11/2026
  * Descripción:    Registra consumo del beneficio por cuenta y vigencias de los términos.

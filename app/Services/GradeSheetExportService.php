@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        GradeSheetExportService.php
  * Ubicación:      app/Services/GradeSheetExportService.php
- * Requerimiento:  RF-REP-014, RF-REP-015, RF-CAL-021
+ * Requerimiento:  RF-REP-014, RF-REP-015, RF-CAL-027
  * Autor:          Equipo de Ingeniería (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 08/11/2026

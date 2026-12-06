@@ -9,16 +9,16 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        SetSecurityHeaders.php
  * Ubicación:      app/Http/Middleware/SetSecurityHeaders.php
- * Requerimiento:  ACT-WEB-067 (encabezados de seguridad HTTP)
+ * Requerimiento:  RNF-SEG-003, RNF-SEG-008
  * Autor:          Calvo Sandoval Miguel Alexander (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 05/12/2026
- * Descripción:    Agrega a cada respuesta los encabezados que impiden
- *                 mostrar la plataforma dentro de un sitio ajeno
- *                 (clickjacking), interpretar un archivo con un tipo
- *                 distinto al declarado y enviar la URL completa a sitios
- *                 externos. El visor de comprobantes del administrador
- *                 sigue funcionando porque pertenece al mismo origen.
+ * Descripción:    Agrega a cada respuesta los encabezados que impiden mostrar
+ *                 la plataforma dentro de un sitio ajeno (clickjacking),
+ *                 interpretar un archivo con un tipo distinto al declarado y
+ *                 enviar la URL completa a sitios externos. El visor de
+ *                 comprobantes del administrador sigue funcionando porque
+ *                 pertenece al mismo origen.
  * ============================================================================
  */
 

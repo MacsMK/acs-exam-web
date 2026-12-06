@@ -10,7 +10,7 @@ declare(strict_types=1);
  * Archivo:        ComplianceSchemaUpgradeTest.php
  * Ubicación:      tests/Feature/ComplianceSchemaUpgradeTest.php
  * Requerimiento:  RF-ADM-011 y 015, RF-CAL-010, RF-EXA-012
- * Autor:          Codex (implementación local)
+ * Autor:          Carranza Ortiz Armando Balam
  * Versión:        1.0.0
  * Fecha Creación: 23/11/2026
  * Descripción:    Comprueba la compatibilidad de las migraciones con registros anteriores.

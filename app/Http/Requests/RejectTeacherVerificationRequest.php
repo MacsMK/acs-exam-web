@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        RejectTeacherVerificationRequest.php
  * Ubicación:      app/Http/Requests/RejectTeacherVerificationRequest.php
- * Requerimiento:  RF-ADM-001..018, ADR-057
+ * Requerimiento:  RF-ADM-019, ADR-057
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 18/11/2026

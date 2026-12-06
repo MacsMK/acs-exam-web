@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        AssignTeacherPackageRequest.php
  * Ubicación:      app/Http/Requests/AssignTeacherPackageRequest.php
- * Requerimiento:  RF-ADM-001..018, RF-SUS-004
+ * Requerimiento:  RF-ADM-006, RF-SUS-004
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 18/11/2026

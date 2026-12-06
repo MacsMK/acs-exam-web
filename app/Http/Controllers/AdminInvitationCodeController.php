@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        AdminInvitationCodeController.php
  * Ubicación:      app/Http/Controllers/AdminInvitationCodeController.php
- * Requerimiento:  RF-ADM-001..018, RF-AUT-001, ADR-057
+ * Requerimiento:  RF-ADM-020, RF-AUT-001, ADR-057
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.1.0
  * Fecha Creación: 18/11/2026

@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        TeacherVerification.php
  * Ubicación:      app/Models/TeacherVerification.php
- * Requerimiento:  RF-AUT-001, RF-ADM-001..018, RNF-PRI-002, ADR-057
+ * Requerimiento:  RF-ADM-019, RF-AUT-001, RNF-PRI-002, ADR-057
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 17/11/2026

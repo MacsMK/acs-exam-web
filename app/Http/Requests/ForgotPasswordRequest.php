@@ -9,12 +9,13 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        ForgotPasswordRequest.php
  * Ubicación:      app/Http/Requests/ForgotPasswordRequest.php
- * Requerimiento:  RF-AUT (Recuperación de contraseña web), ADR-017
+ * Requerimiento:  RF-AUT-016
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 01/12/2026
  * Descripción:    Valida la solicitud de enlace de restablecimiento de
- *                 contraseña por correo electrónico (MPW-V3 §8.11 / Tabla 18).
+ *                 contraseña por correo electrónico (MPW-V3 §8.11 / Tabla
+ *                 18).
  * ============================================================================
  */
 

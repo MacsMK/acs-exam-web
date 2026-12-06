@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        GradebookSaveRequest.php
  * Ubicación:      app/Http/Requests/GradebookSaveRequest.php
- * Requerimiento:  RF-CAL-009, RF-CAL-012, RF-CAL-021
+ * Requerimiento:  RF-CAL-009, RF-CAL-012, RF-CAL-013, RF-CAL-022
  * Autor:          Carranza Ortiz Armando Balam
  * Versión:        1.0.0
  * Fecha Creación: 08/11/2026

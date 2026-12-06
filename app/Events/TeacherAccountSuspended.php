@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        TeacherAccountSuspended.php
  * Ubicación:      app/Events/TeacherAccountSuspended.php
- * Requerimiento:  RF-ADM-001, ADR-042
+ * Requerimiento:  RF-ADM-003, ADR-042
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 27/11/2026

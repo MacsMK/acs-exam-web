@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        TeacherInvitationCode.php
  * Ubicación:      app/Models/TeacherInvitationCode.php
- * Requerimiento:  RF-AUT-001, RF-ADM-001..018, ADR-057
+ * Requerimiento:  RF-ADM-020, RF-AUT-001, ADR-057
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 17/11/2026

@@ -8,7 +8,7 @@ declare(strict_types=1);
  * Archivo: TwoFactorDelivery.php
  * Ubicación: app/Services/TwoFactorDelivery.php
  * Requerimiento: RF-AUT-003, RF-AUT-004, WEB-AUT-001
- * Autor: Codex (implementación local)
+ * Autor: Carranza Ortiz Armando Balam
  * Versión: 1.0.0
  * Fecha Creación: 23/11/2026
  * Descripción: Distingue la entrega por correo de la demostración local.

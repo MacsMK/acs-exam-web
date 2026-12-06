@@ -9,7 +9,8 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        AdminTeacherController.php
  * Ubicación:      app/Http/Controllers/AdminTeacherController.php
- * Requerimiento:  RF-ADM-001..018, RF-SUS-004, ADR-057
+ * Requerimiento:  RF-ADM-001, RF-ADM-003..006, RF-ADM-019, RF-SUS-004,
+ *                 ADR-057
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        2.1.0
  * Fecha Creación: 09/11/2026

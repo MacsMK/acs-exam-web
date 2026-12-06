@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        GradebookCatalogContext.php
  * Ubicación:      app/Support/GradebookCatalogContext.php
- * Requerimiento:  RF-CAL-001, RF-CAL-009
+ * Requerimiento:  RF-CAL-002, RF-CAL-027
  * Autor:          Carranza Ortiz Armando Balam
  * Versión:        1.0.0
  * Fecha Creación: 24/11/2026

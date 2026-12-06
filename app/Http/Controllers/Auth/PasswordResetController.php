@@ -6,12 +6,17 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     PasswordResetController.php
- * Ubicación:   app/Http/Controllers/Auth/PasswordResetController.php
- * Descripción: Controlador delgado (Skinny Controller) para solicitud de
- *              enlace de recuperación y restablecimiento de contraseña web.
- *              Delega la validación a FormRequests (ADR-017) y la lógica al
- *              servicio AuthService.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        PasswordResetController.php
+ * Ubicación:      app/Http/Controllers/Auth/PasswordResetController.php
+ * Requerimiento:  RF-AUT-016
+ * Autor:          Mejía Espinosa Uriel
+ * Versión:        1.0.0
+ * Fecha Creación: 01/12/2026
+ * Descripción:    Controlador delgado (Skinny Controller) para solicitud de
+ *                 enlace de recuperación y restablecimiento de contraseña
+ *                 web. Delega la validación a FormRequests (ADR-017) y la
+ *                 lógica al servicio AuthService.
  * ============================================================================
  */
 

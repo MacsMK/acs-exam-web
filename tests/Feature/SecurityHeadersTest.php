@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        SecurityHeadersTest.php
  * Ubicación:      tests/Feature/SecurityHeadersTest.php
- * Requerimiento:  ACT-WEB-067 (encabezados de seguridad HTTP)
+ * Requerimiento:  RNF-SEG-003, RNF-SEG-008
  * Autor:          Calvo Sandoval Miguel Alexander (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 05/12/2026

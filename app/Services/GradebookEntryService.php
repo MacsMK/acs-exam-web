@@ -10,7 +10,7 @@ declare(strict_types=1);
  * Archivo:        GradebookEntryService.php
  * Ubicación:      app/Services/GradebookEntryService.php
  * Requerimiento:  RF-CAL-013, RF-CAL-023, RF-REP-017
- * Autor:          Codex (implementación local)
+ * Autor:          Carranza Ortiz Armando Balam
  * Versión:        1.0.0
  * Fecha Creación: 23/11/2026
  * Descripción:    Guarda las capturas, motivos de corrección y avisos asociados a una sábana.

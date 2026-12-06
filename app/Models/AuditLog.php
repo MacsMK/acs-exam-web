@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        AuditLog.php
  * Ubicación:      app/Models/AuditLog.php
- * Requerimiento:  RF-EVA-013, RF-EXA-024, RF-ADM-001..018
+ * Requerimiento:  RF-ADM-017, RF-CAL-023, RF-EVA-013
  * Autor:          Calvo Sandoval Miguel Alexander
  * Versión:        1.0.0
  * Fecha Creación: 26/10/2026

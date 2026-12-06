@@ -8,7 +8,7 @@ declare(strict_types=1);
  * Archivo: EvaluationPrivacyFilter.php
  * Ubicación: app/Services/Ai/EvaluationPrivacyFilter.php
  * Requerimiento: RNF-PRI-001, WEB-RNF-003
- * Autor: Codex (implementación local)
+ * Autor: Carranza Ortiz Armando Balam
  * Versión: 1.0.0
  * Fecha Creación: 23/11/2026
  * Descripción: Minimiza identificadores de la copia que se envía al evaluador externo.
