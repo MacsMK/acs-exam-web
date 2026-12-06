@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      tests/Feature/DoubleSubmitProtectionTest.php
  * Requerimiento:  RNF-CON-003, RF-AUT-001, RF-AUT-002, RF-GRU-001, RF-EXA-031
  * Autor:          Calvo Sandoval Miguel Alexander (A-Code Solutions)
- * Versión:        1.0.0
+ * Versión:        1.1.0
  * Fecha Creación: 05/12/2026
  * Descripción:    Verifica que un envío repetido (doble clic, botón Atrás o
  *                 dos peticiones simultáneas) no rompa la página: el registro
@@ -19,6 +19,9 @@ declare(strict_types=1);
  *                 reenvío de una respuesta del examen web regresa al reactivo
  *                 vigente, las páginas 409, 419 y 429 se muestran en español
  *                 y los layouts cargan la protección contra doble envío.
+ *                 v1.1.0: el alta repetida de un examen no crea un segundo
+ *                 registro y espera al envío idéntico en curso; las acciones
+ *                 de alternar y las validaciones fallidas no se repiten.
  * ============================================================================
  */
 
@@ -32,8 +35,11 @@ use App\Models\MultipleChoiceItem;
 use App\Models\Question;
 use App\Models\StudentAttempt;
 use App\Models\User;
+use App\Http\Middleware\PreventConcurrentDuplicateSubmissions;
 use App\Services\AuthService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
@@ -136,6 +142,87 @@ class DoubleSubmitProtectionTest extends TestCase
 
         $teacher = $this->createUser('teacher');
         $this->actingAs($teacher)->get(route('dashboard'))->assertSee('window.acodeSubmitGuard', false);
+    }
+
+    /**
+     * El mismo formulario de alta enviado dos veces seguidas crea un solo examen
+     * y el segundo envío llega al mismo destino con un aviso.
+     *
+     * @return void
+     */
+    public function test_repeated_exam_creation_is_applied_once(): void
+    {
+        $this->seed();
+        $teacher = User::where('email', 'docente.demo@acode-solutions.test')->firstOrFail();
+        $before = Exam::query()->count();
+
+        $first = $this->actingAs($teacher)->post(route('exams.store'), $this->examPayload('Examen repetido'));
+        $second = $this->actingAs($teacher)->post(route('exams.store'), $this->examPayload('Examen repetido'));
+
+        $first->assertRedirect();
+        $second->assertRedirect($first->headers->get('Location'))
+            ->assertSessionHas('status', PreventConcurrentDuplicateSubmissions::DUPLICATE_MESSAGE);
+        $this->assertSame($before + 1, Exam::query()->count());
+    }
+
+    /**
+     * Mientras un envío idéntico sigue en proceso, el repetido no se ejecuta.
+     *
+     * @return void
+     */
+    public function test_identical_submission_in_progress_is_not_processed_twice(): void
+    {
+        $this->seed();
+        $teacher = User::where('email', 'docente.demo@acode-solutions.test')->firstOrFail();
+        $payload = $this->examPayload('Examen en curso');
+
+        $inFlight = Request::create('/exams', 'POST', $payload);
+        $inFlight->setUserResolver(fn (): User => $teacher);
+        $lock = Cache::store('array')->lock('form-submission:' . PreventConcurrentDuplicateSubmissions::fingerprint($inFlight) . ':lock', 30);
+        $this->assertTrue($lock->get());
+
+        $before = Exam::query()->count();
+        $this->actingAs($teacher)->post(route('exams.store'), $payload)
+            ->assertRedirect()
+            ->assertSessionHas('status', PreventConcurrentDuplicateSubmissions::DUPLICATE_MESSAGE);
+        $this->assertSame($before, Exam::query()->count());
+
+        $lock->release();
+    }
+
+    /**
+     * Una validación fallida no se recuerda: el segundo envío vuelve a mostrar sus errores.
+     *
+     * @return void
+     */
+    public function test_failed_validation_is_evaluated_again(): void
+    {
+        $this->seed();
+        $teacher = User::where('email', 'docente.demo@acode-solutions.test')->firstOrFail();
+
+        foreach ([1, 2] as $attempt) {
+            $this->actingAs($teacher)->post(route('exams.store'), $this->examPayload(''))
+                ->assertSessionHasErrors('title');
+        }
+    }
+
+    /**
+     * Datos válidos para el alta de un examen.
+     *
+     * @param string $title Título del examen.
+     * @return array<string, int|string> Campos del formulario.
+     */
+    private function examPayload(string $title): array
+    {
+        return [
+            'title' => $title,
+            'description' => 'Prueba de envío repetido',
+            'starts_at' => now()->addDay()->format('Y-m-d\\TH:i'),
+            'ends_at' => now()->addDay()->addHours(2)->format('Y-m-d\\TH:i'),
+            'grading_scale' => '0-10',
+            'result_visibility_mode' => 'final_score',
+            'max_allowed_incidents' => 3,
+        ];
     }
 
     /**
