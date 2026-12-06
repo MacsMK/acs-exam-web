@@ -102,6 +102,30 @@ class EvaluationPeriod extends Model
     }
 
     /**
+     * Expresa la fórmula con los nombres de los rubros y sus porcentajes, por
+     * ejemplo «Exámenes 50 % + Tareas 25 %». Una fórmula histórica escrita a
+     * mano se devuelve tal cual; sin fórmula se usa «Estándar».
+     *
+     * @return string
+     */
+    public function readableFormula(): string
+    {
+        $labels = ['exams' => 'Exámenes', 'homework' => 'Tareas', 'project' => 'Proyecto', 'other' => 'Otros rubros'];
+        $weights = array_filter($this->parsed_weights, static fn (float $weight): bool => $weight > 0);
+
+        if ($weights === []) {
+            return $this->formula ?? 'Estándar';
+        }
+
+        $terms = [];
+        foreach ($weights as $component => $weight) {
+            $terms[] = $labels[$component].' '.rtrim(rtrim(number_format($weight, 2, '.', ''), '0'), '.').' %';
+        }
+
+        return implode(' + ', $terms);
+    }
+
+    /**
      * Comprueba que la fórmula histórica tenga una nota por cada rubro con peso.
      *
      * @param array<string, string|float|int|null> $components Notas capturadas por rubro.

@@ -97,7 +97,7 @@
 
                             @if ($grade?->final_grade !== null)
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <span class="font-mono text-sm font-semibold text-acode-primary">{{ $group->formatGrade($grade->final_grade, 1) }}</span>
+                                    <span class="font-mono text-sm font-semibold text-acode-primary">{{ $group->formatGrade($grade->final_grade, 2) }}</span>
                                     @if ($group->passing_score !== null)
                                         @php($isPassing = (float) $grade->final_grade >= (float) $group->passing_score)
                                         <x-badge :variant="$isPassing ? 'accent' : 'danger'" :class="$isPassing ? '' : '!text-acode-danger-dark'">

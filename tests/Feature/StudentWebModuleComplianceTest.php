@@ -402,6 +402,43 @@ class StudentWebModuleComplianceTest extends TestCase
         $response->assertForbidden();
     }
 
+    /**
+     * El alumno ve la calificación del periodo con los mismos decimales que el
+     * docente y la fórmula con los nombres de los rubros.
+     *
+     * @return void
+     */
+    public function test_student_sees_period_grade_like_teacher_and_readable_formula(): void
+    {
+        $period = EvaluationPeriod::create([
+            'group_id' => $this->group->id,
+            'name' => 'Primer parcial',
+            'formula' => 'exams*0.5+homework*0.25+project*0.15+other*0.1',
+            'starts_at' => now()->subMonth(),
+            'ends_at' => now()->addMonth(),
+        ]);
+
+        StudentPeriodGrade::create([
+            'evaluation_period_id' => $period->id,
+            'student_id' => $this->student->id,
+            'exams_component' => 95.0,
+            'homework_component' => 90.0,
+            'project_component' => 85.0,
+            'other_component' => 100.0,
+            'final_grade' => 92.75,
+        ]);
+
+        $this->actingAs($this->student)->get(route('student.grades.index'))
+            ->assertOk()
+            ->assertSee('92.75');
+
+        $this->actingAs($this->student)->get(route('student.grades.show', $this->group))
+            ->assertOk()
+            ->assertSee('92.75')
+            ->assertSee('Exámenes 50 % + Tareas 25 % + Proyecto 15 % + Otros rubros 10 %')
+            ->assertDontSee('exams*0.5');
+    }
+
     private function createUser(string $role): User
     {
         return User::create([
