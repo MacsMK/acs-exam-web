@@ -12,13 +12,15 @@ declare(strict_types=1);
  * Requerimiento:  RNF-TEC-001, RNF-SEG-003, ADR-002, ADR-016, ADR-030,
  *                 ADR-057
  * Autor:          Equipo 4 (A-Code Solutions)
- * Versión:        2.0.0
+ * Versión:        2.1.0
  * Fecha Creación: 26/10/2026
  * Descripción:    Registra bindings de contratos de servicios (IA, Push FCM,
  *                 verificador enchufable de cédula SEP) y repositorios
  *                 Eloquent, configura el modelo institucional de tokens
- *                 Sanctum y activa la prevención estricta de lazy loading
- *                 fuera de producción.
+ *                 Sanctum, activa la prevención estricta de lazy loading
+ *                 fuera de producción, el escape seguro de las impresiones de
+ *                 Blade (SafeEcho) y los patrones numéricos de los
+ *                 identificadores de las rutas.
  * ============================================================================
  */
 
@@ -43,7 +45,10 @@ use App\Services\Payment\SimulatedPaymentGateway;
 use App\Services\Push\FcmPushNotifier;
 use App\Services\Push\NullPushNotifier;
 use App\Services\Verification\ManualProfessionalLicenseVerifier;
+use App\Support\SafeEcho;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Sanctum\Sanctum;
@@ -117,6 +122,20 @@ class AppServiceProvider extends ServiceProvider
         // modelo, que ya apunta a la tabla con el prefijo institucional
         // (acs_personal_access_tokens, migración BD01-2026-024).
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
+
+        // Un campo enviado como arreglo en una petición manipulada regresa en
+        // old() como arreglo; {{ }} lo imprime vacío en lugar de un error 500.
+        Blade::setEchoFormat(SafeEcho::class.'::escape(%s)');
+
+        // Los identificadores de las rutas son numéricos y caben en BIGINT: un
+        // valor como «abc» o de más de 18 dígitos responde 404 en lugar de
+        // llegar a PostgreSQL como bigint inválido (error 500).
+        foreach ([
+            'answer', 'attempt', 'exam', 'examQuestion', 'examSection', 'group', 'invitationCode',
+            'package', 'paraphrase', 'period', 'question', 'student', 'teacher', 'user',
+        ] as $parameter) {
+            Route::pattern($parameter, '[0-9]{1,18}');
+        }
 
         if ($url = config('app.url')) {
             URL::forceRootUrl($url);

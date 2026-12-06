@@ -53,7 +53,11 @@ class VerifyTwoFactorRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'user_id.integer' => 'El usuario no tiene un formato válido',
             'user_id.exists' => 'La opción seleccionada en usuario no es válida',
+            'email.string' => 'El correo electrónico no tiene un formato válido',
+            'email.email' => 'El correo electrónico no tiene un formato válido',
+            'email.max' => 'El correo electrónico no debe exceder los 255 caracteres',
             'code.required' => 'El campo código de verificación es obligatorio',
             'code.digits' => 'El código de verificación debe contener 6 dígitos',
         ];

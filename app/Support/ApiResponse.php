@@ -30,9 +30,12 @@ use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
 final class ApiResponse
@@ -101,6 +104,26 @@ final class ApiResponse
 
         if ($e instanceof DomainException) {
             return self::error($e->getMessage() !== '' ? $e->getMessage() : 'Conflicto con las reglas de negocio del recurso.', 409);
+        }
+
+        // Las excepciones del enrutador y del limitador traen mensajes en inglés
+        // («The route ... could not be found.», «Too Many Attempts.») o el
+        // nombre interno del modelo («No query results for model ...»); los
+        // mensajes propios en español de abort(404, ...) se conservan.
+        if ($e instanceof NotFoundHttpException
+            && ($e->getMessage() === ''
+                || str_starts_with($e->getMessage(), 'The route ')
+                || $e->getPrevious() instanceof ModelNotFoundException)
+        ) {
+            return self::error('Recurso no encontrado.', 404);
+        }
+
+        if ($e instanceof MethodNotAllowedHttpException) {
+            return self::error('Método no permitido para este recurso.', 405);
+        }
+
+        if ($e instanceof ThrottleRequestsException) {
+            return self::error('Demasiadas solicitudes. Espera un momento e inténtalo de nuevo.', 429);
         }
 
         if ($e instanceof HttpExceptionInterface) {

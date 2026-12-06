@@ -466,21 +466,17 @@ class AuthService
      * Envía el enlace temporal de recuperación de contraseña al correo indicado
      * si corresponde a una cuenta registrada, evitando revelar si el correo existe.
      *
+     * El límite de reenvío del broker (RESET_THROTTLED) solo ocurre con cuentas
+     * registradas; responder distinto en ese caso revelaría que el correo
+     * existe, por lo que se devuelve el mismo mensaje sin reenviar el enlace.
+     *
      * @param string $email Correo electrónico institucional del usuario.
      * @return string Mensaje de estado uniforme para la interfaz.
-     *
-     * @throws ValidationException Si se excede el límite de solicitudes (throttle).
      */
     public function sendPasswordResetLink(string $email): string
     {
         $normalizedEmail = Str::lower(trim($email));
-        $status = Password::broker()->sendResetLink(['email' => $normalizedEmail]);
-
-        if ($status === Password::RESET_THROTTLED) {
-            throw ValidationException::withMessages([
-                'email' => ['Por seguridad, espera un momento antes de solicitar otro enlace de recuperación.'],
-            ]);
-        }
+        Password::broker()->sendResetLink(['email' => $normalizedEmail]);
 
         return 'Si el correo electrónico está registrado en la plataforma, recibirás un enlace para restablecer tu contraseña.';
     }

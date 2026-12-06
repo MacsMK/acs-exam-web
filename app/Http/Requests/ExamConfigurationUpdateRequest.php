@@ -126,7 +126,7 @@ class ExamConfigurationUpdateRequest extends FormRequest
 
             // 2. Impedir cambio de escala si ya existen intentos registrados
             if ($exam->studentAttempts()->exists()
-                && (string) $this->input('grading_scale') !== (string) $exam->grading_scale
+                && (is_scalar($this->input('grading_scale')) && (string) $this->input('grading_scale') !== (string) $exam->grading_scale)
             ) {
                 $validator->errors()->add(
                     'grading_scale',

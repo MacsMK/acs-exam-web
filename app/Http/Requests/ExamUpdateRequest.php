@@ -91,7 +91,7 @@ class ExamUpdateRequest extends FormRequest
             $this->validateExamWindowChanges($validator, $exam);
 
             if ($exam->is_published) {
-                if ((string) $this->input('grading_scale') !== (string) $exam->grading_scale) {
+                if ((is_scalar($this->input('grading_scale')) && (string) $this->input('grading_scale') !== (string) $exam->grading_scale)) {
                     $validator->errors()->add(
                         'grading_scale',
                         'No puedes cambiar la escala de calificación de un examen publicado'
@@ -109,7 +109,7 @@ class ExamUpdateRequest extends FormRequest
             }
 
             if ($exam->studentAttempts()->exists()
-                && (string) $this->input('grading_scale') !== (string) $exam->grading_scale
+                && (is_scalar($this->input('grading_scale')) && (string) $this->input('grading_scale') !== (string) $exam->grading_scale)
             ) {
                 $validator->errors()->add(
                     'grading_scale',
