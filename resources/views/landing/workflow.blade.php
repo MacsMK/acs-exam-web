@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: landing/workflow.blade.php (MPW-V3 §8.1.2) --}}
 <section id="como-funciona" class="workflow-section section-space" aria-labelledby="workflow-title">
     <div class="wrap workflow-layout">
         <div>

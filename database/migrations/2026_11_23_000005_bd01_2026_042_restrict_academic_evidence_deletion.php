@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      database/migrations/
  * Requerimiento:  RF-GRU-015, MBD-030, WEB-MBD-002
  * Folio BD-01:    BD01-2026-042
- * Autor:          Codex (implementación local)
+ * Autor:          Carranza Ortiz Armando Balam
  * Versión:        1.0.0
  * Fecha Creación: 23/11/2026
  * Descripción:    Protege intentos y respuestas del borrado implícito en cascada.

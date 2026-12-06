@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Componente: x-summary-item (MPW-V3 §7.3) --}}
 @props([
     'label' => null,
     'value' => null,

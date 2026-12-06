@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        QuestionStoreRequest.php
  * Ubicación:      app/Http/Requests/QuestionStoreRequest.php
- * Requerimiento:  RF-BAN (Banco de Preguntas Polimórfico, MPW-V3 §6.3, Tabla 7 y Tabla 18)
+ * Requerimiento:  RF-BAN-001..005, RF-BAN-012, RF-BAN-013
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        2.1.0
  * Fecha Creación: 26/10/2026
@@ -87,6 +87,10 @@ class QuestionStoreRequest extends FormRequest
 
         if (array_key_exists('save_and_new', $sanitized)) {
             $sanitized['save_and_new'] = $this->normalizeSaveAndNew($sanitized['save_and_new']);
+        }
+
+        if (($sanitized['question_type'] ?? null) !== 'open') {
+            unset($sanitized['initial_paraphrases']);
         }
 
         $this->replace($sanitized);

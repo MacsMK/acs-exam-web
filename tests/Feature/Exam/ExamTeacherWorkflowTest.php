@@ -47,7 +47,6 @@ use Database\Seeders\SubscriptionPackageSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Broadcast;
-use Laravel\Sanctum\Sanctum;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Tests\Support\FakePushNotifier;
 use Tests\TestCase;
@@ -611,7 +610,7 @@ class ExamTeacherWorkflowTest extends TestCase
                 && $inv['by_type']['multiple_choice'] === 4
                 && $inv['by_type']['open'] === 1;
         });
-        $document = new \DOMDocument;
+        $document = new \DOMDocument();
         $document->loadHTML((string) $assembleInitial->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
         $quantityField = (new \DOMXPath($document))->query('//input[@name="requested_quantity"]')->item(0);
         $this->assertInstanceOf(\DOMElement::class, $quantityField);
@@ -916,9 +915,30 @@ class ExamTeacherWorkflowTest extends TestCase
         $q2 = $this->createMultipleChoiceQuestion($teacher, 'P2');
         $q3 = $this->createMultipleChoiceQuestion($teacher, 'P3');
 
-        $eq1 = ExamQuestion::create(['exam_id' => $exam->id, 'exam_section_id' => $section->id, 'question_id' => $q1->id, 'time_limit_seconds' => 60, 'points_weight' => 30, 'sort_order' => 0]);
-        $eq2 = ExamQuestion::create(['exam_id' => $exam->id, 'exam_section_id' => $section->id, 'question_id' => $q2->id, 'time_limit_seconds' => 60, 'points_weight' => 30, 'sort_order' => 1]);
-        $eq3 = ExamQuestion::create(['exam_id' => $exam->id, 'exam_section_id' => $section->id, 'question_id' => $q3->id, 'time_limit_seconds' => 60, 'points_weight' => 40, 'sort_order' => 2]);
+        $eq1 = ExamQuestion::create([
+            'exam_id' => $exam->id,
+            'exam_section_id' => $section->id,
+            'question_id' => $q1->id,
+            'time_limit_seconds' => 60,
+            'points_weight' => 30,
+            'sort_order' => 0,
+        ]);
+        $eq2 = ExamQuestion::create([
+            'exam_id' => $exam->id,
+            'exam_section_id' => $section->id,
+            'question_id' => $q2->id,
+            'time_limit_seconds' => 60,
+            'points_weight' => 30,
+            'sort_order' => 1,
+        ]);
+        $eq3 = ExamQuestion::create([
+            'exam_id' => $exam->id,
+            'exam_section_id' => $section->id,
+            'question_id' => $q3->id,
+            'time_limit_seconds' => 60,
+            'points_weight' => 40,
+            'sort_order' => 2,
+        ]);
 
         // Rechazar suma != 100.00.
         $this->actingAs($teacher)->putJson(route('exams.configuration.update', $exam), [
@@ -961,7 +981,8 @@ class ExamTeacherWorkflowTest extends TestCase
         /** @var AttemptService $attemptService */
         $attemptService = $this->app->make(AttemptService::class);
 
-        // Intento A (submitFinal directo): 85.00 puntos objetivos + 0.00 abierta sin AI pendiente? Para submitFinal directo usamos examen puramente objetivo 85 + 15.
+        // Intento A (submitFinal directo): 85.00 puntos objetivos + 0.00 abierta sin AI pendiente? Para submitFinal
+        // directo usamos examen puramente objetivo 85 + 15.
         $examObjOnly10 = $this->createPublishedObjectiveExam($teacher, $group, '0-10', 85.0, 15.0);
         [$obj85, $obj15] = $examObjOnly10->examQuestions()->orderBy('sort_order')->get()->all();
 
@@ -1058,9 +1079,28 @@ class ExamTeacherWorkflowTest extends TestCase
             ->assertJsonValidationErrors(['publish']);
 
         // Agregar sección 1 con peso 100, pero dejar otra sección vacía.
-        $s1 = ExamSection::create(['exam_id' => $exam->id, 'title' => 'S1', 'question_type' => 'multiple_choice', 'requested_quantity' => 1, 'sort_order' => 0]);
-        $sEmpty = ExamSection::create(['exam_id' => $exam->id, 'title' => 'S Vacía', 'question_type' => 'multiple_choice', 'requested_quantity' => 0, 'sort_order' => 1]);
-        $eq = ExamQuestion::create(['exam_id' => $exam->id, 'exam_section_id' => $s1->id, 'question_id' => $q->id, 'time_limit_seconds' => 60, 'points_weight' => 90.0, 'sort_order' => 0]);
+        $s1 = ExamSection::create([
+            'exam_id' => $exam->id,
+            'title' => 'S1',
+            'question_type' => 'multiple_choice',
+            'requested_quantity' => 1,
+            'sort_order' => 0,
+        ]);
+        $sEmpty = ExamSection::create([
+            'exam_id' => $exam->id,
+            'title' => 'S Vacía',
+            'question_type' => 'multiple_choice',
+            'requested_quantity' => 0,
+            'sort_order' => 1,
+        ]);
+        $eq = ExamQuestion::create([
+            'exam_id' => $exam->id,
+            'exam_section_id' => $s1->id,
+            'question_id' => $q->id,
+            'time_limit_seconds' => 60,
+            'points_weight' => 90.0,
+            'sort_order' => 0,
+        ]);
 
         // Falla por sección vacía, peso 90, sin grupo abierto y ventana expirada.
         $this->get(route('exams.review', $exam))->assertRedirect(route('exams.assemble', $exam));
@@ -1214,8 +1254,20 @@ class ExamTeacherWorkflowTest extends TestCase
             'ends_at' => now()->addHour(),
         ], [$group->id]);
 
-        $sMc = ExamSection::create(['exam_id' => $exam->id, 'title' => 'MC', 'question_type' => 'multiple_choice', 'requested_quantity' => 1, 'sort_order' => 0]);
-        $sMatch = ExamSection::create(['exam_id' => $exam->id, 'title' => 'Match', 'question_type' => 'matching', 'requested_quantity' => 1, 'sort_order' => 1]);
+        $sMc = ExamSection::create([
+            'exam_id' => $exam->id,
+            'title' => 'MC',
+            'question_type' => 'multiple_choice',
+            'requested_quantity' => 1,
+            'sort_order' => 0,
+        ]);
+        $sMatch = ExamSection::create([
+            'exam_id' => $exam->id,
+            'title' => 'Match',
+            'question_type' => 'matching',
+            'requested_quantity' => 1,
+            'sort_order' => 1,
+        ]);
         $sOpen = ExamSection::create(['exam_id' => $exam->id, 'title' => 'Open', 'question_type' => 'open', 'requested_quantity' => 1, 'sort_order' => 2]);
         $sCode = ExamSection::create(['exam_id' => $exam->id, 'title' => 'Code', 'question_type' => 'code', 'requested_quantity' => 1, 'sort_order' => 3]);
 
@@ -1224,10 +1276,38 @@ class ExamTeacherWorkflowTest extends TestCase
         $qOpen = $this->createOpenQuestion($teacher, 'Qual Open');
         $qCode = $this->createCodeQuestion($teacher, 'Qual Code');
 
-        $eqMc = ExamQuestion::create(['exam_id' => $exam->id, 'exam_section_id' => $sMc->id, 'question_id' => $qMc->id, 'time_limit_seconds' => 60, 'points_weight' => 25.0, 'sort_order' => 0]);
-        $eqMatch = ExamQuestion::create(['exam_id' => $exam->id, 'exam_section_id' => $sMatch->id, 'question_id' => $qMatch->id, 'time_limit_seconds' => 60, 'points_weight' => 25.0, 'sort_order' => 0]);
-        $eqOpen = ExamQuestion::create(['exam_id' => $exam->id, 'exam_section_id' => $sOpen->id, 'question_id' => $qOpen->id, 'time_limit_seconds' => 120, 'points_weight' => 25.0, 'sort_order' => 0]);
-        $eqCode = ExamQuestion::create(['exam_id' => $exam->id, 'exam_section_id' => $sCode->id, 'question_id' => $qCode->id, 'time_limit_seconds' => 120, 'points_weight' => 25.0, 'sort_order' => 0]);
+        $eqMc = ExamQuestion::create([
+            'exam_id' => $exam->id,
+            'exam_section_id' => $sMc->id,
+            'question_id' => $qMc->id,
+            'time_limit_seconds' => 60,
+            'points_weight' => 25.0,
+            'sort_order' => 0,
+        ]);
+        $eqMatch = ExamQuestion::create([
+            'exam_id' => $exam->id,
+            'exam_section_id' => $sMatch->id,
+            'question_id' => $qMatch->id,
+            'time_limit_seconds' => 60,
+            'points_weight' => 25.0,
+            'sort_order' => 0,
+        ]);
+        $eqOpen = ExamQuestion::create([
+            'exam_id' => $exam->id,
+            'exam_section_id' => $sOpen->id,
+            'question_id' => $qOpen->id,
+            'time_limit_seconds' => 120,
+            'points_weight' => 25.0,
+            'sort_order' => 0,
+        ]);
+        $eqCode = ExamQuestion::create([
+            'exam_id' => $exam->id,
+            'exam_section_id' => $sCode->id,
+            'question_id' => $qCode->id,
+            'time_limit_seconds' => 120,
+            'points_weight' => 25.0,
+            'sort_order' => 0,
+        ]);
 
         $attempt = StudentAttempt::create([
             'exam_id' => $exam->id,
@@ -1720,14 +1800,34 @@ class ExamTeacherWorkflowTest extends TestCase
             'ends_at' => now()->addHours(2),
         ], [$group->id]);
 
-        $s1 = ExamSection::create(['exam_id' => $exam->id, 'title' => 'MC', 'question_type' => 'multiple_choice', 'requested_quantity' => 1, 'sort_order' => 0]);
+        $s1 = ExamSection::create([
+            'exam_id' => $exam->id,
+            'title' => 'MC',
+            'question_type' => 'multiple_choice',
+            'requested_quantity' => 1,
+            'sort_order' => 0,
+        ]);
         $s2 = ExamSection::create(['exam_id' => $exam->id, 'title' => 'Abierta', 'question_type' => 'open', 'requested_quantity' => 1, 'sort_order' => 1]);
 
         $qMc = $this->createMultipleChoiceQuestion($teacher, 'Mixto MC');
         $qOpen = $this->createOpenQuestion($teacher, 'Mixto Open');
 
-        ExamQuestion::create(['exam_id' => $exam->id, 'exam_section_id' => $s1->id, 'question_id' => $qMc->id, 'time_limit_seconds' => 60, 'points_weight' => $objWeight, 'sort_order' => 0]);
-        ExamQuestion::create(['exam_id' => $exam->id, 'exam_section_id' => $s2->id, 'question_id' => $qOpen->id, 'time_limit_seconds' => 120, 'points_weight' => $openWeight, 'sort_order' => 0]);
+        ExamQuestion::create([
+            'exam_id' => $exam->id,
+            'exam_section_id' => $s1->id,
+            'question_id' => $qMc->id,
+            'time_limit_seconds' => 60,
+            'points_weight' => $objWeight,
+            'sort_order' => 0,
+        ]);
+        ExamQuestion::create([
+            'exam_id' => $exam->id,
+            'exam_section_id' => $s2->id,
+            'question_id' => $qOpen->id,
+            'time_limit_seconds' => 120,
+            'points_weight' => $openWeight,
+            'sort_order' => 0,
+        ]);
 
         return $exam;
     }

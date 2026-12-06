@@ -6,11 +6,12 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        UpdateProfilePhotoRequest.php
  * Ubicación:      app/Http/Requests/UpdateProfilePhotoRequest.php
- * Requerimiento:  RF-AUT-014 (Actualización de la fotografía de perfil)
- * Actividad:      ACT-WEB-054
+ * Requerimiento:  RF-AUT-014
  * Autor:          Meneses Mendoza Elizabeth (A-Code Solutions)
+ * Versión:        1.0.0
  * Fecha Creación: 19/11/2026
  * Descripción:    Valida la nueva fotografía del estudiante: JPG o PNG de
  *                 hasta 5 MB, con mensajes conforme a MPW-V3 Tabla 18.
@@ -19,6 +20,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Rules\ReadableProfilePhoto;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateProfilePhotoRequest extends FormRequest
@@ -29,12 +31,12 @@ class UpdateProfilePhotoRequest extends FormRequest
     }
 
     /**
-     * @return array<string, array<int, string>>
+     * @return array<string, array<int, mixed>>
      */
     public function rules(): array
     {
         return [
-            'photo' => ['required', 'file', 'mimes:jpg,jpeg,png', 'max:5120'],
+            'photo' => ['bail', 'required', 'file', 'mimes:jpg,jpeg,png', 'max:5120', new ReadableProfilePhoto()],
         ];
     }
 

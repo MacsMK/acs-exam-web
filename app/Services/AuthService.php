@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Services/AuthService.php
  * Requerimiento:  RF-AUT-001..011, RF-PRI-001, ADR-031, ADR-035, ADR-057
  * Autor:          Equipo 4 (A-Code Solutions)
- * Versión:        2.1.0
+ * Versión:        2.2.0
  * Fecha Creación: 26/10/2026
  * Descripción:    Servicio transaccional compartido entre el panel web y la
  *                 API móvil v1 para registro de docentes y alumnos, acreditación
@@ -25,12 +25,14 @@ namespace App\Services;
 use App\Models\PrivacyAcceptance;
 use App\Models\PrivacyNotice;
 use App\Models\User;
+use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
@@ -68,6 +70,7 @@ class AuthService
     public function __construct(
         private readonly TeacherVerificationService $teacherVerificationService,
         private readonly TwoFactorDelivery $twoFactorDelivery,
+        private readonly ProfilePhotoService $profilePhotos,
     ) {
     }
 
@@ -78,12 +81,7 @@ class AuthService
      */
     public function currentPrivacyNotice(): ?PrivacyNotice
     {
-        return PrivacyNotice::query()
-            ->whereNotNull('published_at')
-            ->where('published_at', '<=', now())
-            ->orderByDesc('published_at')
-            ->orderByDesc('id')
-            ->first();
+        return PrivacyNotice::current();
     }
 
     /**
@@ -123,43 +121,9 @@ class AuthService
             ]);
         }
 
-        $storedDocumentPath = null;
+        $data['accepts_privacy_notice'] = true;
 
-        try {
-            return DB::transaction(function () use (
-                $data,
-                $role,
-                $notice,
-                $ipAddress,
-                $verificationDocument,
-                $userAgent,
-                &$storedDocumentPath,
-            ): User {
-                $user = $this->register(
-                    Arr::except($data, ['accepts_privacy_notice', 'privacy_accepted']),
-                    $role,
-                    $verificationDocument,
-                    $ipAddress,
-                    $userAgent,
-                );
-
-                if ($role === 'teacher') {
-                    $storedDocumentPath = $user->teacherVerification()->value('document_path');
-                }
-
-                PrivacyAcceptance::create([
-                    'user_id' => $user->id,
-                    'privacy_notice_id' => $notice->id,
-                    'accepted_at' => now(),
-                    'ip_address' => $ipAddress,
-                ]);
-
-                return $user;
-            });
-        } catch (Throwable $e) {
-            $this->teacherVerificationService->purgeDocumentPath($storedDocumentPath);
-            throw $e;
-        }
+        return $this->register($data, $role, $verificationDocument, $ipAddress, $userAgent, $notice);
     }
 
     /**
@@ -173,9 +137,10 @@ class AuthService
      * @param UploadedFile|null $verificationDocument Comprobante documental para registro docente sin código.
      * @param string|null $ipAddress Dirección IP del solicitante.
      * @param string|null $userAgent User-Agent del solicitante.
+     * @param PrivacyNotice|null $acceptedNotice Aviso mostrado y validado en el formulario web.
      * @return User Cuenta creada.
      *
-     * @throws ValidationException Si la acreditación docente falla en validación de negocio.
+     * @throws ValidationException Si la acreditación docente falla en validación de negocio o el correo ya existe.
      * @throws Throwable Si ocurre un error en persistencia o envío 2FA.
      */
     public function register(
@@ -184,6 +149,7 @@ class AuthService
         ?UploadedFile $verificationDocument = null,
         ?string $ipAddress = null,
         ?string $userAgent = null,
+        ?PrivacyNotice $acceptedNotice = null,
     ): User {
         $storedDocumentPath = null;
 
@@ -194,6 +160,7 @@ class AuthService
                 $verificationDocument,
                 $ipAddress,
                 $userAgent,
+                $acceptedNotice,
                 &$storedDocumentPath,
             ): User {
                 $user = User::create([
@@ -219,25 +186,40 @@ class AuthService
 
                 $privacyAccepted = (bool) ($data['accepts_privacy_notice'] ?? $data['privacy_accepted'] ?? false);
                 if ($privacyAccepted) {
-                    $currentNotice = PrivacyNotice::latest('published_at')->first();
-                    if ($currentNotice !== null) {
-                        PrivacyAcceptance::updateOrCreate(
-                            [
-                                'user_id' => $user->id,
-                                'privacy_notice_id' => $currentNotice->id,
-                            ],
-                            [
-                                'accepted_at' => now(),
-                                'ip_address' => $ipAddress ?? request()?->ip(),
-                            ],
-                        );
+                    $currentNotice = $acceptedNotice ?? $this->currentPrivacyNotice();
+                    if ($currentNotice === null) {
+                        throw ValidationException::withMessages([
+                            'accepts_privacy_notice' => ['No hay un aviso de privacidad vigente. Intenta registrarte más tarde.'],
+                        ]);
                     }
+
+                    PrivacyAcceptance::updateOrCreate(
+                        [
+                            'user_id' => $user->id,
+                            'privacy_notice_id' => $currentNotice->id,
+                        ],
+                        [
+                            'accepted_at' => now(),
+                            'ip_address' => $ipAddress ?? request()?->ip(),
+                        ],
+                    );
+                }
+
+                if ($role === 'student' && isset($data['photo'])) {
+                    $this->profilePhotos->store($user, $data['photo']);
                 }
 
                 $this->issueTwoFactorCode($user);
 
                 return $user;
             });
+        } catch (UniqueConstraintViolationException) {
+            // Dos envíos simultáneos con el mismo correo pasan la validación; el segundo responde como duplicado.
+            $this->teacherVerificationService->purgeDocumentPath($storedDocumentPath);
+
+            throw ValidationException::withMessages([
+                'email' => ['Este correo electrónico ya está registrado'],
+            ]);
         } catch (Throwable $e) {
             $this->teacherVerificationService->purgeDocumentPath($storedDocumentPath);
             throw $e;
@@ -266,7 +248,7 @@ class AuthService
 
         if (! $user->is_active) {
             throw ValidationException::withMessages([
-                'email' => ['Esta cuenta está suspendida. Contacta al administrador.'],
+                'account_suspended' => ['Tu cuenta está suspendida. Comunícate con el administrador.'],
             ]);
         }
 
@@ -307,7 +289,9 @@ class AuthService
             }
 
             if (! $current->is_active) {
-                throw ValidationException::withMessages(['email' => ['Esta cuenta está suspendida. Contacta al administrador.']]);
+                throw ValidationException::withMessages([
+                    'account_suspended' => ['Tu cuenta está suspendida. Comunícate con el administrador.'],
+                ]);
             }
 
             if ($resending) {
@@ -476,6 +460,65 @@ class AuthService
     public function logout(?User $user = null): void
     {
         Auth::guard('web')->logout();
+    }
+
+    /**
+     * Envía el enlace temporal de recuperación de contraseña al correo indicado
+     * si corresponde a una cuenta registrada, evitando revelar si el correo existe.
+     *
+     * El límite de reenvío del broker (RESET_THROTTLED) solo ocurre con cuentas
+     * registradas; responder distinto en ese caso revelaría que el correo
+     * existe, por lo que se devuelve el mismo mensaje sin reenviar el enlace.
+     *
+     * @param string $email Correo electrónico institucional del usuario.
+     * @return string Mensaje de estado uniforme para la interfaz.
+     */
+    public function sendPasswordResetLink(string $email): string
+    {
+        $normalizedEmail = Str::lower(trim($email));
+        Password::broker()->sendResetLink(['email' => $normalizedEmail]);
+
+        return 'Si el correo electrónico está registrado en la plataforma, recibirás un enlace para restablecer tu contraseña.';
+    }
+
+    /**
+     * Restablece la contraseña de la cuenta validando el token temporal y
+     * revocando sesiones/tokens previos por seguridad.
+     *
+     * @param array{token: string, email: string, password: string, password_confirmation: string} $credentials
+     * @return void
+     *
+     * @throws ValidationException Si el token es inválido, expiró o el correo no corresponde.
+     */
+    public function resetPassword(array $credentials): void
+    {
+        $credentials['email'] = Str::lower(trim((string) $credentials['email']));
+
+        $status = Password::broker()->reset(
+            $credentials,
+            function (User $user, string $password): void {
+                $user->forceFill([
+                    'password' => Hash::make($password),
+                    'remember_token' => Str::random(60),
+                ])->save();
+
+                $user->tokens()->delete();
+
+                event(new PasswordReset($user));
+            }
+        );
+
+        if ($status !== Password::PASSWORD_RESET) {
+            $message = match ($status) {
+                Password::INVALID_TOKEN => 'El enlace de recuperación no es válido o ha expirado. Solicita uno nuevo.',
+                Password::INVALID_USER => 'No encontramos una cuenta asociada a ese correo electrónico.',
+                default => 'No fue posible restablecer la contraseña. Inténtalo de nuevo.',
+            };
+
+            throw ValidationException::withMessages([
+                'email' => [$message],
+            ]);
+        }
     }
 
     /**

@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: teacher/coming-soon.blade.php (MPW-V3 §7.1) --}}
 @extends('layouts.app')
 
 @section('title', $title)

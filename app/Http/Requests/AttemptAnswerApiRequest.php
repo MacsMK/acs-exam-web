@@ -6,11 +6,17 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     AttemptAnswerApiRequest.php
- * Ubicación:   app/Http/Requests/AttemptAnswerApiRequest.php
- * Descripción: Validación de respuesta por reactivo desde la API móvil v1
- *              con blindaje contra producto cartesiano en matching [CRÍTICA-03]
- *              (api.v1.exams.answers, MPM-V3 Tabla 12, MPW-V3 §6.3).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        AttemptAnswerApiRequest.php
+ * Ubicación:      app/Http/Requests/AttemptAnswerApiRequest.php
+ * Requerimiento:  RF-EXA-032, RF-EXA-035..038
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 27/10/2026
+ * Descripción:    Validación de respuesta por reactivo desde la API móvil v1
+ *                 con blindaje contra producto cartesiano en matching
+ *                 [CRÍTICA-03] (api.v1.exams.answers, MPM-V3 Tabla 12, MPW-V3
+ *                 §6.3).
  * ============================================================================
  */
 

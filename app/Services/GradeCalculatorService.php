@@ -6,11 +6,17 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     GradeCalculatorService.php
- * Ubicación:   app/Services/GradeCalculatorService.php
- * Descripción: Aplica la fórmula matemática de un periodo de evaluación
- *              (acs_evaluation_periods.formula) y normaliza la calificación
- *              de un examen base-100 hacia escala 0-10 u 0-100 (ADR-056).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        GradeCalculatorService.php
+ * Ubicación:      app/Services/GradeCalculatorService.php
+ * Requerimiento:  RF-CAL-011, RF-CAL-014, RF-CAL-017, RF-CAL-020, RF-EVA-011
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 26/10/2026
+ * Descripción:    Aplica la fórmula matemática de un periodo de evaluación
+ *                 (acs_evaluation_periods.formula) y normaliza la
+ *                 calificación de un examen base-100 hacia escala 0-10 u
+ *                 0-100 (ADR-056).
  * ============================================================================
  */
 

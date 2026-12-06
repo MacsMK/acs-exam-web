@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        OpenItem.php
  * Ubicación:      app/Models/OpenItem.php
- * Requerimiento:  RF-BAN (Banco de Preguntas Polimórfico, Variante 3)
+ * Requerimiento:  RF-BAN-003
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.1.0
  * Fecha Creación: 26/10/2026

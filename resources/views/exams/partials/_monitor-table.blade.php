@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: exams/partials/_monitor-table.blade.php (MPW-V3 §7.6, §8.4, RF-REP-016) --}}
 <p class="mb-2 text-xs text-slate-700 xl:hidden">Desplaza la tabla para ver todas las columnas.</p>
 <x-table zebra="slate" scroll-label="Tabla de estudiantes" table-class="min-w-[56rem] table-fixed sm:table-auto">
     <x-slot:columns>

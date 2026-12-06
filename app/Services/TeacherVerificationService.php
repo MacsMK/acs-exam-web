@@ -9,23 +9,25 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        TeacherVerificationService.php
  * Ubicación:      app/Services/TeacherVerificationService.php
- * Requerimiento:  RF-AUT-001, RW-03, RW-05, ADR-057 (Verificación Híbrida de
- *                 Identidad Docente y Purga Automática LFPDPPP)
+ * Requerimiento:  RF-ADM-001, RF-ADM-003, RF-ADM-004, RF-ADM-019, RF-ADM-020,
+ *                 RF-AUT-001, RNF-PRI-002, ADR-057
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        2.0.0
  * Fecha Creación: 18/11/2026
  * Descripción:    Servicio transaccional que centraliza la acreditación
- *                 híbrida de docentes: canje atómico de códigos institucionales,
- *                 recepción privada de comprobantes, reenvío tras rechazo,
- *                 streaming privado endurecido, dictamen administrativo con
- *                 purga física y de metadatos conforme a LFPDPPP, gestión de
- *                 códigos, consultas administrativas y bitácora de auditoría.
+ *                 híbrida de docentes: canje atómico de códigos
+ *                 institucionales, recepción privada de comprobantes, reenvío
+ *                 tras rechazo, streaming privado endurecido, dictamen
+ *                 administrativo con purga física y de metadatos conforme a
+ *                 LFPDPPP, gestión de códigos, consultas administrativas y
+ *                 bitácora de auditoría.
  * ============================================================================
  */
 
 namespace App\Services;
 
 use App\Contracts\ProfessionalLicenseVerifierContract;
+use App\Events\TeacherAccountSuspended;
 use App\Models\AuditLog;
 use App\Models\SubscriptionPackage;
 use App\Models\TeacherInvitationCode;
@@ -954,7 +956,8 @@ class TeacherVerificationService
             .$expirationText
             ."\nPuedes registrarte con acreditación inmediata abriendo directamente este enlace:\n"
             ."{$registrationUrl}\n\n"
-            ."Si prefieres ingresarlo manualmente en /register/docente, selecciona \"¿Tienes un código de invitación institucional?\" e introduce el código indicado.\n",
+            ."Si prefieres ingresarlo manualmente en /register/docente, selecciona \"¿Tienes un código de invitación "
+                . "institucional?\" e introduce el código indicado.\n",
             static function ($message) use ($normalizedEmail, $invitationCode): void {
                 $message->to($normalizedEmail)
                     ->subject("Invitación docente ({$invitationCode->institution_name}) - A-Code Solutions");
@@ -1205,6 +1208,18 @@ class TeacherVerificationService
                 'ip_address' => $ipAddress,
                 'user_agent' => $this->truncateUserAgent($userAgent),
             ]);
+
+            if (! $lockedTeacher->is_active) {
+                $lockedTeacher->tokens()->delete();
+
+                DB::afterCommit(static function () use ($lockedTeacher): void {
+                    try {
+                        broadcast(new TeacherAccountSuspended($lockedTeacher->id));
+                    } catch (\Throwable) {
+                        // El polling de estado y el middleware active.user garantizan el bloqueo inmediato sin Reverb.
+                    }
+                });
+            }
 
             return $lockedTeacher;
         });

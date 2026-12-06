@@ -20,7 +20,7 @@
     </label>
     <x-button type="submit" variant="primary">Guardar e ir</x-button>
     <button type="submit" name="finish_after_save" value="1" class="text-acode-danger">Finalizar examen</button>
-    <a href="{{ request()->fullUrl() }}" x-show="message && failed">Volver a cargar la respuesta guardada</a>
+    <a href="{{ request()->fullUrl() }}" @click="goToExamQuestion($el.href, $event)" x-show="message && failed">Volver a cargar la respuesta guardada</a>
 </form>
 <form method="post" action="{{ route('attempts.finish', $attempt) }}" id="free-timeout-finish">@csrf</form>
 
@@ -88,18 +88,18 @@ function freeAnswerForm(endpoint, revision, seconds) {
                 return;
             }
             if (finish) {
-                document.getElementById('free-timeout-finish').submit();
+                submitExamForm(document.getElementById('free-timeout-finish'));
             } else {
                 const target = new URL(window.location.href);
                 target.searchParams.set('pregunta', this.$el.elements.next_index.value);
-                window.location.assign(target);
+                goToExamQuestion(target);
             }
         },
         async expire() {
             this.expired = true;
             clearInterval(this.timer);
             await this.flush();
-            document.getElementById('free-timeout-finish').submit();
+            submitExamForm(document.getElementById('free-timeout-finish'));
         },
     };
 }

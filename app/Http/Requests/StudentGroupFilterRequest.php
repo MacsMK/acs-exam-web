@@ -6,13 +6,18 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     StudentGroupFilterRequest.php
- * Ubicación:   app/Http/Requests/StudentGroupFilterRequest.php
- * Descripción: Filtro opcional por grupo de api.v1.exams.index y
- *              api.v1.grades.index (ADR-061, MPM-V3 Tabla 12). Lo usa el
- *              detalle del grupo del alumno en la app (RF-GRU-010,
- *              RF-EXA-026). Un grupo ajeno al alumno no es un error: el
- *              listado simplemente sale vacío.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        StudentGroupFilterRequest.php
+ * Ubicación:      app/Http/Requests/StudentGroupFilterRequest.php
+ * Requerimiento:  RF-EXA-026, RF-GRU-010
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 20/11/2026
+ * Descripción:    Filtro opcional por grupo de api.v1.exams.index y
+ *                 api.v1.grades.index (ADR-061, MPM-V3 Tabla 12). Lo usa el
+ *                 detalle del grupo del alumno en la app (RF-GRU-010,
+ *                 RF-EXA-026). Un grupo ajeno al alumno no es un error: el
+ *                 listado simplemente sale vacío.
  * ============================================================================
  */
 

@@ -448,7 +448,9 @@ A partir del Sprint 2 y Sprint 3, las decisiones de arquitectura se gestionan me
   - [ADR-057](adrs/ADR-057_Verificacion_Identidad_Docente_Hibrida_y_Purga_LFPDPPP.md): Verificación Híbrida de Identidad Docente (Código Institucional + Revisión Documental Privada), Contrato Enchufable SEP, Compuerta `EnsureTeacherIsVerified` y Purga Automática LFPDPPP (`Dictamen C`).
   - [ADR-058](adrs/ADR-058_Pasarela_Pago_Simulada_Onboarding_Docente_y_Transacciones.md): Pasarela de Pago Simulada Dual (Tarjeta Luhn + SPEI Instantáneo sin PAN/CVV), Onboarding Post-Verificación con Prueba Gratuita (`EnsureTeacherPlanOnboarded`) y Transacciones SaaS (`Dictamen C`).
 
-Consulta el [Catálogo Maestro de ADRs en `docs/adrs/README.md`](adrs/README.md) para el detalle técnico completo de cada decisión.
+## Auditoría funcional local de noviembre de 2026
+
+Los ADR-062 a ADR-067 documentan el aislamiento de las pruebas y las decisiones de los commits `637810f` y `8693a75`. Los ADR-068 a ADR-070 registran los cambios de privacidad, segundo factor y pruebas de Reverb que ya estaban en la copia local al iniciar esa auditoría. El catálogo identifica el estado de cada decisión al cierre. [Catálogo de la auditoría funcional local](adrs/README.md#auditoría-funcional-local-y-correcciones-de-noviembre-de-2026)
 
 ---
 

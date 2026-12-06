@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: legal/privacy-notice.blade.php (MPW-V3 §8.6.1, RF-AUT-011) --}}
 @extends(auth()->check() ? 'layouts.app' : 'layouts.guest')
 
 @section('title', 'Aviso de Privacidad')

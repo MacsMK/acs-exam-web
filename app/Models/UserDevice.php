@@ -6,9 +6,14 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     UserDevice.php
- * Ubicación:   app/Models/UserDevice.php
- * Descripción: Modelo Eloquent de acs_user_devices (token FCM).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        UserDevice.php
+ * Ubicación:      app/Models/UserDevice.php
+ * Requerimiento:  RF-EXA-054
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 26/10/2026
+ * Descripción:    Modelo Eloquent de acs_user_devices (token FCM).
  * ============================================================================
  */
 

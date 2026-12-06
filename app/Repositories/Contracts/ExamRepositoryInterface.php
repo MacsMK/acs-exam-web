@@ -9,13 +9,14 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        ExamRepositoryInterface.php
  * Ubicación:      app/Repositories/Contracts/ExamRepositoryInterface.php
- * Requerimiento:  RF-EXA (Armado y Aplicación de Exámenes, MPW-V3 §2.4 y §6.7)
+ * Requerimiento:  RF-EXA-001..024
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.1.0
  * Fecha Creación: 28/10/2026
  * Descripción:    Contrato del repositorio de exámenes para desacoplar las
  *                 operaciones de persistencia, KPIs, armado, monitoreo y
- *                 recoteje de la lógica de negocio en controladores y servicios.
+ *                 recoteje de la lógica de negocio en controladores y
+ *                 servicios.
  * ============================================================================
  */
 

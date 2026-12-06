@@ -38,9 +38,15 @@ class LandingPageTest extends TestCase
             ->assertSeeText('Analizamos, diseñamos, transformamos')
             ->assertSeeText('Créditos de IA ilimitados')
             ->assertViewHas('freemiumLimits', SubscriptionLimitService::FREEMIUM_LIMITS)
-            ->assertSeeText(SubscriptionLimitService::FREEMIUM_MAX_CUMULATIVE_GROUPS . ' grupo y ' . SubscriptionLimitService::FREEMIUM_MAX_CUMULATIVE_EXAMS . ' examen en total')
+            ->assertSeeText(
+                SubscriptionLimitService::FREEMIUM_MAX_CUMULATIVE_GROUPS . ' grupo y '
+                . SubscriptionLimitService::FREEMIUM_MAX_CUMULATIVE_EXAMS . ' examen en total'
+            )
             ->assertSeeText(SubscriptionLimitService::FREEMIUM_MAX_STUDENTS_PER_GROUP . ' alumnos por grupo')
-            ->assertSeeText(SubscriptionLimitService::FREEMIUM_MAX_QUESTIONS . ' reactivos y ' . SubscriptionLimitService::FREEMIUM_MAX_AI_EVALUATIONS . ' créditos de IA')
+            ->assertSeeText(
+                SubscriptionLimitService::FREEMIUM_MAX_QUESTIONS . ' reactivos y '
+                . SubscriptionLimitService::FREEMIUM_MAX_AI_EVALUATIONS . ' créditos de IA'
+            )
             ->assertSee(route('auth.register.teacher.show'));
 
         foreach (SubscriptionPackage::orderBy('monthly_price')->get() as $package) {

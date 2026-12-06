@@ -21,7 +21,6 @@ namespace Tests\Feature\Security;
 
 use App\Models\Exam;
 use App\Models\Group;
-use App\Models\Question;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

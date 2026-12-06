@@ -765,6 +765,74 @@
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="{{ asset('js/alerts.js') }}"></script>
+@auth
+    @if (auth()->user()->role === 'teacher')
+        <script>
+            (function () {
+                const statusUrl = @js(route('auth.session-status'));
+                const loginUrl = @js(route('auth.login.show'));
+                let suspensionAlertShown = false;
+
+                const showSuspensionNotice = (message, redirectUrl) => {
+                    if (suspensionAlertShown) {
+                        return;
+                    }
+                    suspensionAlertShown = true;
+                    const text = message || 'Tu cuenta ha sido suspendida. Comunícate con el administrador.';
+                    const target = redirectUrl || loginUrl;
+
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Cuenta suspendida',
+                            text: text,
+                            confirmButtonText: 'Aceptar',
+                            confirmButtonColor: '#142B4A',
+                            allowOutsideClick: false,
+                            allowEscapeKey: false,
+                        }).then(() => {
+                            window.location.assign(target);
+                        });
+                        return;
+                    }
+
+                    window.location.assign(target);
+                };
+
+                const checkAccountStatus = async () => {
+                    if (suspensionAlertShown) {
+                        return;
+                    }
+                    try {
+                        const response = await fetch(statusUrl, {
+                            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                            credentials: 'same-origin',
+                            cache: 'no-store',
+                        });
+                        if (!response.ok) {
+                            return;
+                        }
+                        const data = await response.json();
+                        if (data && data.active === false) {
+                            showSuspensionNotice(data.message, data.redirect);
+                        }
+                    } catch (_) {
+                        // Sin acción si hay desconexión temporal de red
+                    }
+                };
+
+                setInterval(checkAccountStatus, 5000);
+                window.addEventListener('focus', checkAccountStatus);
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'visible') {
+                        checkAccountStatus();
+                    }
+                });
+            })();
+        </script>
+    @endif
+@endauth
+<x-submit-guard />
 @stack('scripts')
 </body>
 </html>

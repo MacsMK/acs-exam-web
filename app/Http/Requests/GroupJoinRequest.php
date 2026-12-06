@@ -6,10 +6,16 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     GroupJoinRequest.php
- * Ubicación:   app/Http/Requests/GroupJoinRequest.php
- * Descripción: Validación unificada para unirse a un grupo por folio o código
- *              QR (Web: access_folio; API móvil v1: folio | qr_payload).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        GroupJoinRequest.php
+ * Ubicación:      app/Http/Requests/GroupJoinRequest.php
+ * Requerimiento:  RF-GRU-007..009
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 27/10/2026
+ * Descripción:    Validación unificada para unirse a un grupo por folio o
+ *                 código QR (Web: access_folio; API móvil v1: folio |
+ *                 qr_payload).
  * ============================================================================
  */
 
@@ -55,10 +61,14 @@ class GroupJoinRequest extends FormRequest
     {
         return [
             'folio.required_without_all' => 'El campo folio de acceso es obligatorio',
+            'folio.string' => 'El folio de acceso no tiene un formato válido',
             'folio.max' => 'El folio de acceso no debe exceder los 12 caracteres',
             'access_folio.required_without_all' => 'El campo folio de acceso es obligatorio',
+            'access_folio.string' => 'El folio de acceso no tiene un formato válido',
             'access_folio.max' => 'El folio de acceso no debe exceder los 12 caracteres',
             'qr_payload.required_without_all' => 'El campo código QR es obligatorio',
+            'qr_payload.string' => 'El código QR no tiene un formato válido',
+            'qr_payload.max' => 'El código QR no debe exceder los 255 caracteres',
         ];
     }
 

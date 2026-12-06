@@ -9,9 +9,10 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        ExamMonitorController.php
  * Ubicación:      app/Http/Controllers/ExamMonitorController.php
- * Requerimiento:  RW-12, RW-16, RNF-SEG-004 (Monitoreo Docente WebSockets Reverb)
+ * Requerimiento:  RF-EXA-024, RF-EXA-052, RF-REP-016, RNF-SEG-004
  * Autor:          Equipo de Ingeniería (A-Code Solutions)
  * Versión:        1.2.0
+ * Fecha Creación: 08/11/2026
  * Descripción:    Controlador web delgado para el tablero de monitoreo y
  *                 supervisión en vivo de exámenes activos con Laravel Reverb.
  * ============================================================================

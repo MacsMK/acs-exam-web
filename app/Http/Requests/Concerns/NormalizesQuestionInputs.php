@@ -9,13 +9,14 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        NormalizesQuestionInputs.php
  * Ubicación:      app/Http/Requests/Concerns/NormalizesQuestionInputs.php
- * Requerimiento:  RF-BAN (Banco de Preguntas Polimórfico, MPW-V3 §6.3, Tabla 18)
+ * Requerimiento:  RF-BAN-001..004, RF-BAN-012, RF-BAN-013, RNF-SEG-007
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.2.0
  * Fecha Creación: 12/11/2026
  * Descripción:    Trait compartido para saneamiento Unicode de entradas de
  *                 reactivos, reglas polimórficas unificadas, validación de
- *                 paridad en matching y mensajes normativos Tabla 17 en español.
+ *                 paridad en matching y mensajes normativos Tabla 17 en
+ *                 español.
  * ============================================================================
  */
 

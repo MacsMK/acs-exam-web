@@ -9,9 +9,10 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        ExamAttemptStarted.php
  * Ubicación:      app/Events/ExamAttemptStarted.php
- * Requerimiento:  RW-12, RW-16, RNF-CON-001 (WebSockets Laravel Reverb)
+ * Requerimiento:  RF-EXA-029, RF-REP-016, RNF-CON-001, ADR-019
  * Autor:          Equipo de Ingeniería (A-Code Solutions)
  * Versión:        1.0.0
+ * Fecha Creación: 08/11/2026
  * Descripción:    Evento transmitido en tiempo real al docente cuando un
  *                 estudiante inicia su intento de examen.
  * ============================================================================

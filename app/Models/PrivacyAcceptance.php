@@ -9,17 +9,15 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        PrivacyAcceptance.php
  * Ubicación:      app/Models/PrivacyAcceptance.php
- * Requerimiento:  RF-AUT (confirmar código específico en DE-01 con Eli;
- *                 ver Formato BD-01 folio BD01-2026-003)
+ * Requerimiento:  RF-AUT-011
  * Autor:          Equipo de Base de Datos (A-Code Solutions)
  * Versión:        1.1.0
  * Fecha Creación: 26/10/2026
  * Descripción:    Modelo Eloquent de acs_privacy_acceptances (ficha BD-02 de
- *                 acs_privacy_acceptances). Registra que un usuario aceptó una versión
- *                 específica del aviso de privacidad
- *                 (api.v1.privacy.accept, MPM-V3 §6.6.3).
- *                 CAMBIO v1.1.0: se agrega ip_address (ver migración
- *                 BD01-2026-003 v1.1.0).
+ *                 acs_privacy_acceptances). Registra que un usuario aceptó
+ *                 una versión específica del aviso de privacidad
+ *                 (api.v1.privacy.accept, MPM-V3 §6.6.3). CAMBIO v1.1.0: se
+ *                 agrega ip_address (ver migración BD01-2026-003 v1.1.0).
  * ============================================================================
  */
 

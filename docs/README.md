@@ -13,9 +13,9 @@ ni el historial del chat.
    controladores, middleware, vistas Blade y el sistema de diseño
    `acode-*` con los valores exactos.
 4. **[04_DECISIONES_ADR.md](04_DECISIONES_ADR.md)** y carpeta **[adrs/](adrs/README.md)** —
-   registro de las decisiones de arquitectura (ADR-001 al ADR-031, sin el
-   número ADR-015), desviaciones justificadas respecto a los manuales y
-   refactorización de seguridad, repositorios y paridad móvil.
+   registro histórico y catálogo de decisiones de arquitectura, con su estado,
+   justificación y referencias al código. Incluye los ADR-062 a ADR-070 de la
+   auditoría funcional local y sus antecedentes.
 
 Para levantar el proyecto localmente (con o sin Docker), credenciales de
 demo y flujo sugerido de demostración, ver el `README.md` en la raíz del

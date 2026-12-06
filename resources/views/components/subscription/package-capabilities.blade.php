@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Componente: x-subscription.package-capabilities (MPW-V3 §7.3, RF-SUS-001, RF-SUS-007) --}}
 @props(['package'])
 
 <ul {{ $attributes->class(['space-y-2.5 text-sm text-slate-700']) }}>

@@ -9,16 +9,15 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        Group.php
  * Ubicación:      app/Models/Group.php
- * Requerimiento:  RF-GRU (confirmar código específico en DE-01 con Eli;
- *                 ver Formato BD-01 folio BD01-2026-006)
+ * Requerimiento:  RF-GRU-001..021
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.3.0
  * Fecha Creación: 26/10/2026
  * Descripción:    Modelo Eloquent de acs_groups: grupo de alumnos
- *                 administrado por un docente, identificable por un folio
- *                 de acceso corto (access_folio), con aislamiento por
- *                 docente (MPW-V3 §6.6) y generador acotado de folio
- *                 único (MPW-V3 §5.2.1).
+ *                 administrado por un docente, identificable por un folio de
+ *                 acceso corto (access_folio), con aislamiento por docente
+ *                 (MPW-V3 §6.6) y generador acotado de folio único (MPW-V3
+ *                 §5.2.1).
  * ============================================================================
  */
 
@@ -88,10 +87,13 @@ class Group extends Model
         'name',
         'subject',
         'description',
+        'creation_key',
         'access_folio',
         'is_closed',
         'closed_at',
     ];
+
+    protected $hidden = ['creation_key', 'edit_version'];
 
     /**
      * Conversión de atributos.
@@ -101,6 +103,7 @@ class Group extends Model
     protected function casts(): array
     {
         return [
+            'edit_version' => 'integer',
             'is_closed' => 'boolean',
             'closed_at' => 'datetime',
         ];

@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Admin;
 
-use App\Models\PrivacyNotice;
 use App\Models\SubscriptionPackage;
 use App\Models\TeacherSubscription;
+use App\Models\TeacherVerification;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class SuperAdminManagementTest extends TestCase
@@ -119,6 +122,50 @@ class SuperAdminManagementTest extends TestCase
         $indexResponse2 = $this->actingAs($this->admin)->get(route('admin.teachers.index'));
         $indexResponse2->assertOk();
         $indexResponse2->assertSee('Pagado');
+    }
+
+    public function test_teacher_management_forms_return_to_filtered_list_and_confirm_after_document_preview(): void
+    {
+        Storage::fake('local');
+        $this->teacher->forceFill(['teacher_verification_status' => TeacherVerification::STATUS_PENDING])->save();
+        $documentPath = UploadedFile::fake()->image('credencial.png')
+            ->storeAs("teacher-verifications/{$this->teacher->id}", 'credencial.png', 'local');
+        $this->teacher->teacherVerification()->create([
+            'institution_name' => 'Plantel de prueba',
+            'status' => TeacherVerification::STATUS_PENDING,
+            'verification_method' => TeacherVerification::METHOD_DOCUMENT_REVIEW,
+            'document_path' => $documentPath,
+            'document_mime_type' => 'image/png',
+            'submitted_at' => now(),
+        ]);
+
+        $filters = ['search' => $this->teacher->email, 'verification' => 'pending'];
+        $listUrl = route('admin.teachers.index', $filters);
+        $parameters = ['teacher' => $this->teacher, ...$filters];
+        $toggleUrl = route('admin.teachers.toggle', $parameters);
+        $assignUrl = route('admin.teachers.assign', $parameters);
+        $documentUrl = route('admin.teachers.verification.document', $this->teacher);
+        $this->actingAs($this->admin)->withCookie(config('session.cookie'), Str::random(40));
+
+        $actions = [
+            [$toggleUrl, [], "La cuenta del docente {$this->teacher->full_name} ha sido suspendida exitosamente."],
+            [$toggleUrl, [], "La cuenta del docente {$this->teacher->full_name} ha sido reactivada exitosamente."],
+            [$assignUrl, ['subscription_package_id' => $this->package->id, 'payment_status' => 'paid'],
+                "Paquete de suscripción actualizado exitosamente para {$this->teacher->full_name}."],
+        ];
+        foreach ($actions as [$url, $data, $message]) {
+            $this->get($listUrl)->assertOk()->assertSee('action="'.e($url).'"', false);
+            $this->get($documentUrl)->assertOk()->assertHeader('Content-Type', 'image/png');
+            $this->assertSame($documentUrl, session()->previousUrl());
+
+            $response = $this->post($url, $data)
+                ->assertRedirect($listUrl)
+                ->assertSessionHas('status', $message);
+            $this->followRedirects($response)->assertOk()->assertSeeText($message);
+        }
+        $this->assertTrue($this->teacher->fresh()->is_active);
+        $this->assertSame($this->package->id, $this->teacher->fresh()->subscription->subscription_package_id);
+        Storage::disk('local')->assertExists($documentPath);
     }
 
     public function test_super_admin_cannot_assign_invalid_payment_status(): void

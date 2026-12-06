@@ -389,7 +389,7 @@ class AiEvaluationService
             $similarityScore = max(0.0, min(100.0, round((float) ($result['similarity_score'] ?? 0.0), 2)));
             $meetsGoal = (bool) ($result['meets_goal'] ?? ($similarityScore >= 60.0));
             $feedback = (string) ($result['feedback'] ?? 'Evaluación semántica generada por IA.');
-        $suggestedPoints = StudentAnswer::pointsForAiSimilarity($similarityScore, (float) $examQuestion->points_weight);
+            $suggestedPoints = StudentAnswer::pointsForAiSimilarity($similarityScore, (float) $examQuestion->points_weight);
 
             $updateAttributes = [
                 'ai_similarity_score' => $similarityScore,

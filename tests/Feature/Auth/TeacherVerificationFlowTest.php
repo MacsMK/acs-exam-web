@@ -438,11 +438,14 @@ class TeacherVerificationFlowTest extends TestCase
         // TeacherVerificationService::sendDecisionEmail() envía vía Mail::raw().
         $this->flushArrayMailTransport();
 
-        $approveResponse = $this->actingAs($superAdmin)
-            ->post(route('admin.teachers.verification.approve', $pendingTeacher));
-
-        $approveResponse->assertRedirect();
-        $approveResponse->assertSessionHas('status');
+        $filters = ['search' => $pendingTeacher->email, 'verification' => 'pending'];
+        $listUrl = route('admin.teachers.index', $filters);
+        $review = $this->previewTeacherVerification($superAdmin, $listUrl);
+        $message = "La identidad docente de {$pendingTeacher->full_name} fue aprobada y su comprobante fue purgado conforme a la LFPDPPP.";
+        $response = $this->post($review['approveUrl'])
+            ->assertRedirect($listUrl)
+            ->assertSessionHas('status', $message);
+        $this->followRedirects($response)->assertOk()->assertSeeText($message);
 
         $pendingTeacher->refresh();
         $verification->refresh();
@@ -541,12 +544,13 @@ class TeacherVerificationFlowTest extends TestCase
         $reason = 'El comprobante adjunto se encuentra ilegible y carece de vigencia institucional.';
         $this->flushArrayMailTransport();
 
-        $this->actingAs($superAdmin)
-            ->post(route('admin.teachers.verification.reject', $teacher), [
-                'rejection_reason' => $reason,
-            ])
-            ->assertRedirect()
-            ->assertSessionHas('status');
+        $listUrl = route('admin.teachers.index', ['search' => $teacher->email, 'status' => 'active', 'verification' => 'pending']);
+        $review = $this->previewTeacherVerification($superAdmin, $listUrl);
+        $message = "La solicitud docente de {$teacher->full_name} fue rechazada, notificada por correo y su comprobante fue purgado.";
+        $response = $this->post($review['rejectUrl'], ['rejection_reason' => $reason])
+            ->assertRedirect($listUrl)
+            ->assertSessionHas('status', $message);
+        $this->followRedirects($response)->assertOk()->assertSeeText($message);
 
         $teacher->refresh();
         $verification->refresh();
@@ -730,7 +734,7 @@ class TeacherVerificationFlowTest extends TestCase
         Storage::fake('local');
         Mail::fake();
 
-        $this->assertNotContains('teacher_verification_status', (new User)->getFillable());
+        $this->assertNotContains('teacher_verification_status', (new User())->getFillable());
 
         $response = $this->post(route('auth.register.teacher.store'), $this->openRegistrationPayload([
             'email' => 'intento.mass.assignment@example.test',
@@ -751,6 +755,22 @@ class TeacherVerificationFlowTest extends TestCase
         $this->actingAs($user)
             ->get('/groups')
             ->assertRedirect(route('teacher.verification.status'));
+    }
+
+    private function previewTeacherVerification(User $superAdmin, string $listUrl): array
+    {
+        $this->actingAs($superAdmin)->withCookie(config('session.cookie'), Str::random(40));
+        $list = $this->get($listUrl)->assertOk();
+        $document = new \DOMDocument();
+        $document->loadHTML($list->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+        $button = (new \DOMXPath($document))->query('//button[@data-review]')->item(0);
+        $this->assertInstanceOf(\DOMElement::class, $button);
+        $review = json_decode($button->getAttribute('data-review'), true, flags: JSON_THROW_ON_ERROR);
+
+        $this->get($review['documentUrl'])->assertOk();
+        $this->assertSame($review['documentUrl'], session()->previousUrl());
+
+        return $review;
     }
 
     /**

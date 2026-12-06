@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Models\Group;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -39,7 +40,12 @@ class GroupUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        return (new GroupStoreRequest())->rules();
+        $group = $this->route('group');
+        $ignoreId = $group instanceof Group ? $group->id : null;
+
+        return GroupStoreRequest::fieldRulesFor($this->user()?->id, $ignoreId) + [
+            'edit_version' => ['sometimes', 'required', 'integer', 'min:0'],
+        ];
     }
 
     /**

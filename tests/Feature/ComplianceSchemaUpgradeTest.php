@@ -10,7 +10,7 @@ declare(strict_types=1);
  * Archivo:        ComplianceSchemaUpgradeTest.php
  * Ubicación:      tests/Feature/ComplianceSchemaUpgradeTest.php
  * Requerimiento:  RF-ADM-011 y 015, RF-CAL-010, RF-EXA-012
- * Autor:          Codex (implementación local)
+ * Autor:          Carranza Ortiz Armando Balam
  * Versión:        1.0.0
  * Fecha Creación: 23/11/2026
  * Descripción:    Comprueba la compatibilidad de las migraciones con registros anteriores.
@@ -52,7 +52,7 @@ class ComplianceSchemaUpgradeTest extends TestCase
         $group = Group::create(['teacher_id' => $teacher->id, 'name' => 'Registro anterior', 'access_folio' => 'LEGACY01']);
         $exam = Exam::create(['teacher_id' => $teacher->id, 'title' => 'Examen anterior', 'share_token' => 'legacy',
             'starts_at' => now(), 'ends_at' => now()->addHour()]);
-        $period = $group->evaluationPeriods()->create(['name'=>'Anterior','formula'=>'homework*1','starts_at'=>today(),'ends_at'=>today()]);
+        $period = $group->evaluationPeriods()->create(['name' => 'Anterior','formula' => 'homework*1','starts_at' => today(),'ends_at' => today()]);
         $student = User::factory()->create(['role' => 'student']);
         $period->studentGrades()->create(['student_id' => $student->id, 'homework_component' => 87.25, 'final_grade' => 87.25]);
         foreach ($migrations as $migration) {

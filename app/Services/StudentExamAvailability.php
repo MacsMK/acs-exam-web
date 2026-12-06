@@ -2,6 +2,23 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        StudentExamAvailability.php
+ * Ubicación:      app/Services/StudentExamAvailability.php
+ * Requerimiento:  RF-EXA-026, RF-EXA-027, RF-EXA-050, RF-EXA-051
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 24/11/2026
+ * Descripción:    Calcula, para el estudiante, los exámenes asignados a sus
+ *                 grupos con su estado de disponibilidad, intentos usados y
+ *                 plazo vigente del intento en curso.
+ * ============================================================================
+ */
+
 namespace App\Services;
 
 use App\Models\Exam;

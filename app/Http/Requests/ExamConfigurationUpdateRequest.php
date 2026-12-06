@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        ExamConfigurationUpdateRequest.php
  * Ubicación:      app/Http/Requests/ExamConfigurationUpdateRequest.php
- * Requerimiento:  RW-17..20, RW-25, MPW-V3 §6.3, Tabla 7
+ * Requerimiento:  RF-EXA-009..019
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.2.0
  * Fecha Creación: 09/11/2026
@@ -126,7 +126,7 @@ class ExamConfigurationUpdateRequest extends FormRequest
 
             // 2. Impedir cambio de escala si ya existen intentos registrados
             if ($exam->studentAttempts()->exists()
-                && (string) $this->input('grading_scale') !== (string) $exam->grading_scale
+                && (is_scalar($this->input('grading_scale')) && (string) $this->input('grading_scale') !== (string) $exam->grading_scale)
             ) {
                 $validator->errors()->add(
                     'grading_scale',

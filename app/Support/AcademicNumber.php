@@ -2,6 +2,23 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        AcademicNumber.php
+ * Ubicación:      app/Support/AcademicNumber.php
+ * Requerimiento:  RF-EXA-009, RF-EVA-006, RF-CAL-004, RF-CAL-009
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 24/11/2026
+ * Descripción:    Reglas de validación y normalización de los números
+ *                 académicos que captura el docente (puntos, ponderaciones y
+ *                 calificaciones): enteros o decimales con hasta dos cifras.
+ * ============================================================================
+ */
+
 namespace App\Support;
 
 final class AcademicNumber

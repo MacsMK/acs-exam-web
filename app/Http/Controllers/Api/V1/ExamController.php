@@ -6,19 +6,24 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     ExamController.php
- * Ubicación:   app/Http/Controllers/Api/V1/ExamController.php
- * Descripción: api.v1.exams.index y api.v1.exams.progress (MPM-V3 Tabla
- *              12). La aplicación del examen en sí (take/answers/
- *              incidents) vive en AttemptController — este controlador
- *              solo lista y reporta avance, nunca cambia estado de
- *              intento. Para el alumno, cada examen incluye el docente, su
- *              grupo con la materia, las fechas de apertura y límite, el
- *              número de preguntas y el estado de su intento, y el listado
- *              se puede limitar a un grupo con ?group= (ADR-061).
- *              ACT-WEB-032 (RF-EXA-052): el estado y los intentos se toman
- *              del intento más reciente; una reaplicación autorizada y aún
- *              no iniciada suma un intento permitido.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        ExamController.php
+ * Ubicación:      app/Http/Controllers/Api/V1/ExamController.php
+ * Requerimiento:  RF-EXA-007, RF-EXA-026, RF-EXA-052, RF-GRU-019, RF-REP-009
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 26/10/2026
+ * Descripción:    api.v1.exams.index y api.v1.exams.progress (MPM-V3 Tabla
+ *                 12). La aplicación del examen en sí (take/answers/
+ *                 incidents) vive en AttemptController — este controlador
+ *                 solo lista y reporta avance, nunca cambia estado de
+ *                 intento. Para el alumno, cada examen incluye el docente, su
+ *                 grupo con la materia, las fechas de apertura y límite, el
+ *                 número de preguntas y el estado de su intento, y el listado
+ *                 se puede limitar a un grupo con ?group= (ADR-061).
+ *                 ACT-WEB-032 (RF-EXA-052): el estado y los intentos se toman
+ *                 del intento más reciente; una reaplicación autorizada y aún
+ *                 no iniciada suma un intento permitido.
  * ============================================================================
  */
 

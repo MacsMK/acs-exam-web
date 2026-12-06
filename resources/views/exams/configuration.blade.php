@@ -224,15 +224,27 @@
                         </x-section-header>
 
                         <div class="px-4 pt-4 sm:px-6">
-                            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                            <div
+                                class="rounded-xl border p-3.5 transition-colors"
+                                :class="!isWeightValid ? 'border-acode-warning bg-acode-warning/20' : 'border-acode-accent/40 bg-acode-accent/10'"
+                            >
                                 <div class="flex flex-wrap items-center justify-between gap-2 text-acode-primary">
                                     <span class="text-sm font-semibold">Suma total asignada</span>
                                     <span class="font-mono text-sm font-bold" x-text="`${(weightCents / 100).toFixed(2)} / 100.00 pts`">
                                         {{ number_format($initialPoints, 2, '.', '') }} / 100.00 pts
                                     </span>
                                 </div>
-                                <p id="weights-status" class="mt-1 text-xs font-medium text-slate-700" role="status" x-text="weightStatus"></p>
-                                <p class="text-xs text-slate-700" role="status" x-text="distributionStatus"></p>
+                                <p
+                                    id="weights-status"
+                                    class="mt-1.5 flex items-center gap-1.5 text-xs font-semibold"
+                                    :class="!isWeightValid ? 'text-acode-warning-dark' : 'text-acode-accent-dark'"
+                                    role="status"
+                                >
+                                    <x-icon name="warning" class="h-4 w-4 shrink-0 text-acode-warning-dark" x-show="!isWeightValid" />
+                                    <x-icon name="success" class="h-4 w-4 shrink-0 text-acode-accent-dark" x-show="isWeightValid" x-cloak />
+                                    <span x-text="weightStatus"></span>
+                                </p>
+                                <p class="mt-0.5 text-xs text-slate-700" role="status" x-text="distributionStatus"></p>
                                 @error('questions')
                                     <p class="mt-1 text-xs font-medium text-acode-danger-dark">{{ $message }}</p>
                                 @enderror

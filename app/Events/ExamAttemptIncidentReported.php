@@ -9,9 +9,10 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        ExamAttemptIncidentReported.php
  * Ubicación:      app/Events/ExamAttemptIncidentReported.php
- * Requerimiento:  RW-12, RW-16, ADR-019 (WebSockets Laravel Reverb)
+ * Requerimiento:  RF-EXA-024, RF-REP-016, RNF-SEG-011, ADR-019
  * Autor:          Equipo de Ingeniería (A-Code Solutions)
  * Versión:        1.0.0
+ * Fecha Creación: 08/11/2026
  * Descripción:    Evento transmitido en tiempo real al docente cuando se
  *                 detecta un incidente de sospecha anti-trampa en un intento.
  * ============================================================================

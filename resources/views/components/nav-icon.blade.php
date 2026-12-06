@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Componente: x-nav-icon (MPW-V3 §7.3, §8.12) --}}
 @props(['name'])
 
 @php

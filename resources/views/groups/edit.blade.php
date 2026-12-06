@@ -13,6 +13,10 @@
 @section('title', 'Editar grupo')
 
 @section('content')
+@php
+    $legacyDraft = $errors->any() && session()->hasOldInput() && !session()->hasOldInput('edit_version');
+    $conflict = $errors->has('edit_version') || $legacyDraft;
+@endphp
 <div class="space-y-6">
 
     <x-page-header
@@ -34,6 +38,20 @@
     </x-page-header>
 
     <x-card>
+        @if ($conflict)
+            <section class="mb-5 rounded-xl border border-acode-accent/30 p-4" aria-labelledby="submitted-group-values">
+                <h2 id="submitted-group-values" class="font-semibold">Datos de tu envío anterior</h2>
+                <p class="mt-1 text-sm">El formulario de abajo muestra los valores vigentes. Copia en él los cambios que quieras conservar.</p>
+                <dl class="mt-3 space-y-2 text-sm">
+                    @foreach (['name' => 'Nombre', 'subject' => 'Materia', 'description' => 'Descripción'] as $field => $label)
+                        <div>
+                            <dt class="font-semibold">{{ $label }}</dt>
+                            <dd class="whitespace-pre-wrap break-words">{{ is_string(old($field)) ? old($field) : 'Sin valor de texto' }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+            </section>
+        @endif
         <form
             id="edit-group-form"
             method="POST"
@@ -42,13 +60,14 @@
         >
             @csrf
             @method('PUT')
+            <input type="hidden" name="edit_version" value="{{ $conflict ? $group->edit_version : old('edit_version', $group->edit_version) }}">
 
             <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <x-form.group name="name" label="Nombre del grupo" required>
                     <x-form.input
                         name="name"
                         size="md"
-                        value="{{ old('name', $group->name) }}"
+                        value="{{ $conflict ? $group->name : old('name', $group->name) }}"
                         required
                         maxlength="120"
                         aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}"
@@ -59,7 +78,7 @@
                     <x-form.input
                         name="subject"
                         size="md"
-                        value="{{ old('subject', $group->subject) }}"
+                        value="{{ $conflict ? $group->subject : old('subject', $group->subject) }}"
                         maxlength="120"
                         aria-invalid="{{ $errors->has('subject') ? 'true' : 'false' }}"
                     />
@@ -72,7 +91,7 @@
                     rows="3"
                     maxlength="500"
                     aria-invalid="{{ $errors->has('description') ? 'true' : 'false' }}"
-                >{{ old('description', $group->description) }}</x-form.textarea>
+                >{{ $conflict ? $group->description : old('description', $group->description) }}</x-form.textarea>
             </x-form.group>
 
             <div class="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-5">

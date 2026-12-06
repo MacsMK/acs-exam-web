@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: exams/partials/_student-exam-card.blade.php (MPW-V3 §7.3, RF-EXA-026) --}}
 @php
     $exam = $row['exam'];
     $showDescription = $showDescription ?? true;

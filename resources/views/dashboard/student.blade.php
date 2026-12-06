@@ -1,4 +1,5 @@
-{{-- Panel del Estudiante · MPW-V3 §§5.2.2, 7.3, 7.8.2, 8.4 --}}
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: dashboard/student.blade.php (MPW-V3 §§5.2.2, 7.3, 7.8.2, 8.4) --}}
+{{-- Panel del Estudiante. --}}
 @extends('layouts.app')
 
 @section('title', 'Panel del Estudiante')

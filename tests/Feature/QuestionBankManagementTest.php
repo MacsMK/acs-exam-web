@@ -639,10 +639,16 @@ class QuestionBankManagementTest extends TestCase
         // 9.2 Importación por lotes de las 4 variantes polimórficas vía archivo CSV
         $csvContent = implode("\n", [
             'tipo,titulo,enunciado,materia,puntos,tiempo_segundos,opciones_o_definiciones,respuesta_correcta_o_solucion,instrucciones_o_rubrica',
-            'multiple_choice,CSV Reactivo MC,¿Cuál es el protocolo de transporte orientado a conexión?,Redes,2.50,60,TCP|UDP|IP|ICMP,0,Seleccione una sola opción.',
-            'matching,CSV Reactivo Relacion,Relacione conceptos de redes con sus capas del modelo OSI,Redes,3.00,120,Router=Capa 3 Red|Switch=Capa 2 Enlace|HTTP=Capa 7 Aplicacion,,Relacione todos los pares.',
-            'open,CSV Reactivo Abierto,Explique detalladamente la técnica de Three-Way Handshake en TCP,Redes,4.00,180,,El handshake establece la conexión TCP mediante el intercambio SYN, SYN-ACK y ACK.,Mencione SYN, SYN-ACK y ACK.',
-            'code,CSV Reactivo Codigo,Función de cálculo de máscara de red en Python,Redes,5.00,240,python,"def calcular_mascara():\n    return 24",Implemente la función solicitada.',
+            'multiple_choice,CSV Reactivo MC,¿Cuál es el protocolo de transporte orientado a '
+                . 'conexión?,Redes,2.50,60,TCP|UDP|IP|ICMP,0,Seleccione una sola opción.',
+            'matching,CSV Reactivo Relacion,Relacione conceptos de redes con sus capas del modelo '
+                . 'OSI,Redes,3.00,120,Router=Capa 3 Red|Switch=Capa 2 Enlace|HTTP=Capa 7 Aplicacion,,Relacione todos '
+                . 'los pares.',
+            'open,CSV Reactivo Abierto,Explique detalladamente la técnica de Three-Way Handshake en '
+                . 'TCP,Redes,4.00,180,,El handshake establece la conexión TCP mediante el intercambio SYN, SYN-ACK y '
+                . 'ACK.,Mencione SYN, SYN-ACK y ACK.',
+            'code,CSV Reactivo Codigo,Función de cálculo de máscara de red en Python,Redes,5.00,240,python,"def '
+                . 'calcular_mascara():\n    return 24",Implemente la función solicitada.',
         ]);
 
         $uploadedFile = UploadedFile::fake()->createWithContent('reactivos_importacion_lote.csv', $csvContent);

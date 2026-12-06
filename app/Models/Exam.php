@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        Exam.php
  * Ubicación:      app/Models/Exam.php
- * Requerimiento:  RF-EXA (Armado y Aplicación de Exámenes, RW-12 a RW-24)
+ * Requerimiento:  RF-EXA-006..024
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.4.0
  * Fecha Creación: 26/10/2026
@@ -365,7 +365,8 @@ class Exam extends Model
     private function foldAccentsSqlExpression(string $column, string $driver): string
     {
         if ($driver === 'pgsql') {
-            return "translate(lower(COALESCE({$column}, '')), 'áéíóúàèìòùäëïöüâêîôûãõñçÁÉÍÓÚÀÈÌÒÙÄËÏÖÜÂÊÎÔÛÃÕÑÇ', 'aeiouaeiouaeiouaeiouaoncaeiouaeiouaeiouaeiouaonc')";
+            return "translate(lower(COALESCE({$column}, '')), 'áéíóúàèìòùäëïöüâêîôûãõñçÁÉÍÓÚÀÈÌÒÙÄËÏÖÜÂÊÎÔÛÃÕÑÇ', "
+                . "'aeiouaeiouaeiouaeiouaoncaeiouaeiouaeiouaeiouaonc')";
         }
 
         $expr = "LOWER(COALESCE({$column}, ''))";

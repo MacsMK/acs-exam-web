@@ -1,4 +1,5 @@
-{{-- Selección bloqueante de plan y pago simulado en dos pasos (ADR-060, MPW-V3 §§7 y 8). --}}
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: dashboard/partials/_plan-onboarding-overlay.blade.php (MPW-V3 §8.6, RF-SUS-002) --}}
+{{-- Selección bloqueante de plan y pago simulado en dos pasos. --}}
 @php
     $onboardingTeacher = $onboardingOverlay['teacher'];
     $onboardingPackages = $onboardingOverlay['packages'];

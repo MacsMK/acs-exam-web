@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: landing/capabilities.blade.php (MPW-V3 §8.1.2) --}}
 <section class="capabilities section-space" id="capacidades" aria-labelledby="capacidades-titulo">
     <div class="wrap">
         <h2 class="section-title" id="capacidades-titulo">Del reactivo a la calificación.</h2>

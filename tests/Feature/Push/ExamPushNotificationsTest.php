@@ -212,7 +212,8 @@ class ExamPushNotificationsTest extends TestCase
 
     public function test_a_failing_push_service_never_breaks_publishing_or_starting_an_exam(): void
     {
-        $this->app->instance(PushNotifierContract::class, new class implements PushNotifierContract {
+        $this->app->instance(PushNotifierContract::class, new class implements PushNotifierContract
+        {
             public function sendToUsers(array $userIds, PushMessage $message): int
             {
                 throw new RuntimeException('Firebase no responde');

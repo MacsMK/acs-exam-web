@@ -9,9 +9,10 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        ExamAttemptSubmitted.php
  * Ubicación:      app/Events/ExamAttemptSubmitted.php
- * Requerimiento:  RW-12, RW-16, RF-EVA-010 (WebSockets Laravel Reverb)
+ * Requerimiento:  RF-EXA-045, RF-EVA-010, RF-REP-016, ADR-019
  * Autor:          Equipo de Ingeniería (A-Code Solutions)
  * Versión:        1.0.0
+ * Fecha Creación: 08/11/2026
  * Descripción:    Evento transmitido en tiempo real al docente cuando un
  *                 alumno entrega su examen o concluye su tiempo.
  * ============================================================================

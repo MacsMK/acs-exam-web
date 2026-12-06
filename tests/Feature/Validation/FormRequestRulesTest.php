@@ -35,7 +35,6 @@ use App\Http\Requests\GroupStoreRequest;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\QuestionBatchStoreRequest;
 use App\Http\Requests\QuestionParaphraseStoreRequest;
-use App\Http\Requests\QuestionStoreRequest;
 use App\Http\Requests\QuestionUpdateRequest;
 use App\Http\Requests\RegisterStudentRequest;
 use App\Http\Requests\RegisterTeacherRequest;
@@ -198,7 +197,7 @@ class FormRequestRulesTest extends TestCase
     public function test_register_student_rules(array $overrides, ?string $errorField): void
     {
         $this->assertRule(
-            new RegisterStudentRequest,
+            new RegisterStudentRequest(),
             $this->merge(self::studentBase(), $overrides),
             $errorField,
         );
@@ -209,7 +208,7 @@ class FormRequestRulesTest extends TestCase
         User::factory()->create(['email' => 'repetido@alumnos.acode-solutions.test']);
 
         $this->assertRule(
-            new RegisterStudentRequest,
+            new RegisterStudentRequest(),
             $this->merge(self::studentBase(), ['email' => 'repetido@alumnos.acode-solutions.test']),
             'email',
         );
@@ -290,7 +289,7 @@ class FormRequestRulesTest extends TestCase
     public function test_register_teacher_rules(array $overrides, ?string $errorField): void
     {
         $this->assertRule(
-            new RegisterTeacherRequest,
+            new RegisterTeacherRequest(),
             $this->merge(self::teacherBase(), $overrides),
             $errorField,
         );
@@ -298,7 +297,7 @@ class FormRequestRulesTest extends TestCase
 
     public function test_register_teacher_validates_document_mime_types_and_5mb_limit(): void
     {
-        $request = new RegisterTeacherRequest;
+        $request = new RegisterTeacherRequest();
 
         // Formatos y tamaños permitidos (PDF <= 5120 KB, JPG, PNG)
         $this->assertRule(
@@ -387,7 +386,7 @@ class FormRequestRulesTest extends TestCase
     public function test_login_rules(array $overrides, ?string $errorField): void
     {
         $this->assertRule(
-            new LoginRequest,
+            new LoginRequest(),
             $this->merge(['email' => 'ana@alumnos.acode-solutions.test', 'password' => 'Demo1234'], $overrides),
             $errorField,
         );
@@ -422,21 +421,21 @@ class FormRequestRulesTest extends TestCase
     #[DataProvider('twoFactorCodes')]
     public function test_two_factor_code_rules(mixed $code, ?string $errorField): void
     {
-        $this->assertRule(new VerifyTwoFactorRequest, ['code' => $code], $errorField);
+        $this->assertRule(new VerifyTwoFactorRequest(), ['code' => $code], $errorField);
     }
 
     public function test_two_factor_requires_the_code_field(): void
     {
-        $this->assertRule(new VerifyTwoFactorRequest, [], 'code');
+        $this->assertRule(new VerifyTwoFactorRequest(), [], 'code');
     }
 
     public function test_two_factor_user_id_must_exist_when_sent(): void
     {
-        $this->assertRule(new VerifyTwoFactorRequest, ['code' => '123456', 'user_id' => 999999], 'user_id');
-        $this->assertRule(new VerifyTwoFactorRequest, ['code' => '123456', 'user_id' => 'abc'], 'user_id');
+        $this->assertRule(new VerifyTwoFactorRequest(), ['code' => '123456', 'user_id' => 999999], 'user_id');
+        $this->assertRule(new VerifyTwoFactorRequest(), ['code' => '123456', 'user_id' => 'abc'], 'user_id');
 
         $user = User::factory()->create();
-        $this->assertRule(new VerifyTwoFactorRequest, ['code' => '123456', 'user_id' => $user->id], null);
+        $this->assertRule(new VerifyTwoFactorRequest(), ['code' => '123456', 'user_id' => $user->id], null);
     }
 
     // ------------------------------------------------------------------
@@ -467,7 +466,7 @@ class FormRequestRulesTest extends TestCase
     #[DataProvider('groupJoinCases')]
     public function test_group_join_rules(array $payload, ?string $errorField): void
     {
-        $this->assertRule(new GroupJoinRequest, $payload, $errorField);
+        $this->assertRule(new GroupJoinRequest(), $payload, $errorField);
     }
 
     // ------------------------------------------------------------------
@@ -501,7 +500,7 @@ class FormRequestRulesTest extends TestCase
     public function test_group_store_rules(array $overrides, ?string $errorField): void
     {
         $this->assertRule(
-            new GroupStoreRequest,
+            new GroupStoreRequest(),
             $this->merge(['name' => 'Auditoría de Sistemas - 7A', 'subject' => 'Auditoría'], $overrides),
             $errorField,
         );
@@ -647,7 +646,7 @@ class FormRequestRulesTest extends TestCase
     #[DataProvider('incidentCases')]
     public function test_attempt_incident_rules(array $payload, ?string $errorField): void
     {
-        $this->assertRule(new AttemptIncidentStoreRequest, $payload, $errorField);
+        $this->assertRule(new AttemptIncidentStoreRequest(), $payload, $errorField);
     }
 
     // ------------------------------------------------------------------
@@ -683,7 +682,7 @@ class FormRequestRulesTest extends TestCase
     public function test_device_register_rules(array $overrides, ?string $errorField): void
     {
         $this->assertRule(
-            new DeviceRegisterRequest,
+            new DeviceRegisterRequest(),
             $this->merge(['token' => 'fcm-token-de-prueba', 'platform' => 'android'], $overrides),
             $errorField,
         );
@@ -696,7 +695,7 @@ class FormRequestRulesTest extends TestCase
     public function test_error_messages_are_in_spanish_for_registration(): void
     {
         $validator = $this->validate(
-            new RegisterStudentRequest,
+            new RegisterStudentRequest(),
             $this->merge(
                 self::studentBase(),
                 ['first_name' => '', 'phone' => '123', 'accepts_privacy_notice' => false],
@@ -976,7 +975,7 @@ class FormRequestRulesTest extends TestCase
         $this->assertRule($batchRequest, ['items' => $tooManyItems], 'items');
 
         // ParaphraseStore: max 500 chars
-        $paraphraseRequest = new QuestionParaphraseStoreRequest;
+        $paraphraseRequest = new QuestionParaphraseStoreRequest();
         $this->assertRule($paraphraseRequest, ['stem' => str_repeat('a', 501)], 'stem');
         $this->assertRule($paraphraseRequest, ['stem' => 'ab'], 'stem');
 

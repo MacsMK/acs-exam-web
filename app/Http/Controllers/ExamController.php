@@ -9,15 +9,16 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        ExamController.php
  * Ubicación:      app/Http/Controllers/ExamController.php
- * Requerimiento:  RF-EXA (Armado, Configuración y Publicación, RW-12 a RW-27)
+ * Requerimiento:  RF-EXA-001..024, RNF-SEG-004
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        2.1.0
  * Fecha Creación: 26/10/2026
- * Descripción:    Controlador delgado (Skinny Controller) de exámenes docentes:
- *                 tablero con KPIs y filtros SQL, CRUD seguro de borradores,
- *                 armado dual (sorteo con inventario + selección manual),
- *                 edición/borrado de apartados, RW-14, configuración base 100,
- *                 checklist pre-publicación 5/5 y control de ciclo de vida.
+ * Descripción:    Controlador delgado (Skinny Controller) de exámenes
+ *                 docentes: tablero con KPIs y filtros SQL, CRUD seguro de
+ *                 borradores, armado dual (sorteo con inventario + selección
+ *                 manual), edición/borrado de apartados, RW-14, configuración
+ *                 base 100, checklist pre-publicación 5/5 y control de ciclo
+ *                 de vida.
  * ============================================================================
  */
 
@@ -246,7 +247,8 @@ class ExamController extends Controller
                 $requestedQuantity = (int) ($proposal['requested_quantity'] ?? count($proposal['question_ids']));
                 if (count($sanitizedIds) < $requestedQuantity) {
                     $availableQuantity = count($sanitizedIds);
-                    $proposalWarning = "Quedan {$availableQuantity} de {$requestedQuantity} reactivos de la propuesta. Si la aceptas, solo se agregarán los que aparecen en la lista.";
+                    $proposalWarning = "Quedan {$availableQuantity} de {$requestedQuantity} reactivos de la "
+                        . "propuesta. Si la aceptas, solo se agregarán los que aparecen en la lista.";
                 }
                 $proposal['question_ids'] = $sanitizedIds;
                 $request->session()->put($sessionKey, $proposal);

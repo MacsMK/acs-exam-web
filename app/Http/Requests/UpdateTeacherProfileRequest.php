@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        UpdateTeacherProfileRequest.php
  * Ubicación:      app/Http/Requests/UpdateTeacherProfileRequest.php
- * Requerimiento:  RW-03, RW-04 (Gestión de Perfil y Credenciales Docente)
+ * Requerimiento:  RF-AUT-013, ADR-057
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 18/11/2026
@@ -52,8 +52,8 @@ class UpdateTeacherProfileRequest extends FormRequest
             'first_name' => ['required', 'string', 'max:100', 'regex:/\A(?=.*\p{L})[\p{L}\p{M} ]+\z/u'],
             'last_name' => ['required', 'string', 'max:100', 'regex:/\A(?=.*\p{L})[\p{L}\p{M} ]+\z/u'],
             'phone' => ['required', 'string', 'regex:/\A[0-9]{10}\z/'],
-            'current_password' => ['nullable', 'required_with:new_password', 'current_password'],
-            'new_password' => ['nullable', 'confirmed', Password::min(8)],
+            'current_password' => ['bail', 'nullable', 'required_with:new_password', 'string', 'current_password'],
+            'new_password' => ['bail', 'nullable', 'string', 'confirmed', Password::min(8)],
         ];
     }
 
@@ -80,8 +80,10 @@ class UpdateTeacherProfileRequest extends FormRequest
             'phone.regex' => 'El teléfono debe contener 10 dígitos',
 
             'current_password.required_with' => 'El campo contraseña actual es obligatorio',
+            'current_password.string' => 'La contraseña actual no tiene un formato válido',
             'current_password.current_password' => 'La contraseña actual no es correcta',
 
+            'new_password.string' => 'La nueva contraseña no tiene un formato válido',
             'new_password.confirmed' => 'Los campos nueva contraseña y confirmar contraseña deben coincidir',
             'new_password.min' => 'La nueva contraseña debe tener al menos 8 caracteres',
         ];

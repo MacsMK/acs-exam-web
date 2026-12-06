@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        ExamSection.php
  * Ubicación:      app/Models/ExamSection.php
- * Requerimiento:  RF-EXA (Apartados de Examen, RW-12)
+ * Requerimiento:  RF-EXA-008
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.1.0
  * Fecha Creación: 26/10/2026

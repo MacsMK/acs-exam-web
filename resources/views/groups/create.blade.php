@@ -16,6 +16,7 @@
 @section('content')
 @php
     $backUrl = $catalogQuery === null ? route('groups.index') : route('teacher.gradebook.hub', $catalogQuery);
+    $creationKey = $errors->has('creation_key') ? null : old('creation_key');
 @endphp
 <div class="space-y-6">
 
@@ -45,6 +46,7 @@
             class="space-y-6"
         >
             @csrf
+            <input type="hidden" name="creation_key" value="{{ $creationKey ?? \Illuminate\Support\Str::uuid() }}">
 
             <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                 {{-- Nombre del grupo --}}

@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: exams/partials/_monitor-row.blade.php (MPW-V3 §7.6, §8.4, RF-REP-016) --}}
 @php
     $maxIncidents = $monitorSnapshot['maxIncidents'];
     $incidents = $student['incidents'] ?? 0;

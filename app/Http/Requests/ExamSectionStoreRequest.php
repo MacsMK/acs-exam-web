@@ -6,10 +6,15 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     ExamSectionStoreRequest.php
- * Ubicación:   app/Http/Requests/ExamSectionStoreRequest.php
- * Descripción: Validación de armado de apartado de examen y sorteo del banco
- *              (RW-12, RW-13, MPW-V3 §6.3, Tabla 18).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        ExamSectionStoreRequest.php
+ * Ubicación:      app/Http/Requests/ExamSectionStoreRequest.php
+ * Requerimiento:  RF-EXA-001, RF-EXA-008
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 27/10/2026
+ * Descripción:    Validación de armado de apartado de examen y sorteo del
+ *                 banco (RW-12, RW-13, MPW-V3 §6.3, Tabla 18).
  * ============================================================================
  */
 

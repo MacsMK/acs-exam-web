@@ -10,7 +10,7 @@ declare(strict_types=1);
  * Archivo:        GradePlanRequest.php
  * Ubicación:      app/Http/Requests/GradePlanRequest.php
  * Requerimiento:  RF-CAL-006 a 008, 010 y 011, 015, 016 y 018 a 020, 024 y 028
- * Autor:          Codex (implementación local)
+ * Autor:          Carranza Ortiz Armando Balam
  * Versión:        1.0.0
  * Fecha Creación: 23/11/2026
  * Descripción:    Valida los campos de escala, mínimo, ponderaciones y confirmación.

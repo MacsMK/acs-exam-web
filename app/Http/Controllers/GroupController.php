@@ -6,10 +6,16 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     GroupController.php
- * Ubicación:   app/Http/Controllers/GroupController.php
- * Descripción: CRUD de grupos del docente + folio/QR y cierre semestral seguro
- *              (RW-32 a RW-36, RF-GRU-018, MPW-V3 §5.2.1, §6.1).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        GroupController.php
+ * Ubicación:      app/Http/Controllers/GroupController.php
+ * Requerimiento:  RF-GRU-001..006, RF-GRU-011, RF-GRU-013, RF-GRU-016,
+ *                 RF-GRU-018
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 26/10/2026
+ * Descripción:    CRUD de grupos del docente + folio/QR y cierre semestral
+ *                 seguro (RW-32 a RW-36, RF-GRU-018, MPW-V3 §5.2.1, §6.1).
  * ============================================================================
  */
 
@@ -31,6 +37,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class GroupController extends Controller
 {
@@ -57,10 +64,20 @@ class GroupController extends Controller
 
     public function store(GroupStoreRequest $request): RedirectResponse
     {
-        $group = $this->groupEnrollmentService->createGroup($request->user(), $request->validated());
+        $fields = $request->safe()->only(['name', 'subject', 'description']);
+        $context = GradebookCatalogContext::destinationQuery($request);
+        if ($request->boolean('prepare_new_form')) {
+            return to_route('groups.create', $context)->withInput($fields);
+        }
 
-        return to_route('groups.show', [$group, ...GradebookCatalogContext::destinationQuery($request)])
-            ->with('status', 'Grupo creado.');
+        $group = $this->groupEnrollmentService->createGroup($request->user(), $request->validated(), $request->creationKey());
+        $detail = to_route('groups.show', [$group, ...$context]);
+        if ($group->wasRecentlyCreated) {
+            return $detail->with('status', 'Grupo creado.');
+        }
+
+        return $detail->with('status', 'Este formulario ya creó el grupo. Se muestra el grupo registrado.')
+            ->with('replayed_group_form', ['group_id' => $group->id, 'fields' => $fields]);
     }
 
     /**
@@ -85,6 +102,8 @@ class GroupController extends Controller
 
         try {
             $this->groupEnrollmentService->updateGroup($group, $request->validated());
+        } catch (ValidationException $e) {
+            throw $e->redirectTo(route('groups.edit', $group))->status(409);
         } catch (DomainException $e) {
             return redirect()->route('groups.show', $group)->withErrors(['group' => $e->getMessage()]);
         }

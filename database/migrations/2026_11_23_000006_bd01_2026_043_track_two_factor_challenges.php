@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Ubicación: database/migrations/
  * Requerimiento: RF-AUT-003, RF-AUT-004, RF-AUT-005, RF-AUT-007
  * Folio BD-01: BD01-2026-043
- * Autor: Codex (implementación local)
+ * Autor: Carranza Ortiz Armando Balam
  * Versión: 1.0.0
  * Fecha Creación: 23/11/2026
  * Descripción: Conserva el contador y acredita el canal del desafío 2FA vigente.
@@ -19,7 +19,8 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     /**
      * Añade el estado del desafío. Los códigos anteriores carecen de canal acreditado.
      *

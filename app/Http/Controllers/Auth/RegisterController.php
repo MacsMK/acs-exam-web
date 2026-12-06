@@ -9,13 +9,15 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        RegisterController.php
  * Ubicación:      app/Http/Controllers/Auth/RegisterController.php
- * Requerimiento:  RF-AUT-001, RF-AUT-002, RF-AUT-011, RW-03, ADR-031, ADR-057
+ * Requerimiento:  RF-AUT-001, RF-AUT-002, RF-AUT-011, RNF-CON-003, ADR-031,
+ *                 ADR-057
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        2.0.0
  * Fecha Creación: 26/10/2026
  * Descripción:    Controlador Skinny para el registro web de cuentas docentes
- *                 (con acreditación híbrida) y de alumnos, validación de aviso
- *                 de privacidad versionado e inicio de sesión 2FA pendiente.
+ *                 (con acreditación híbrida) y de alumnos, validación de
+ *                 aviso de privacidad versionado e inicio de sesión 2FA
+ *                 pendiente.
  * ============================================================================
  */
 
@@ -27,7 +29,6 @@ use App\Http\Requests\RegisterTeacherRequest;
 use App\Models\TeacherInvitationCode;
 use App\Models\TeacherVerification;
 use App\Services\AuthService;
-use App\Services\ProfilePhotoService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -117,19 +118,14 @@ class RegisterController extends Controller
      * @param RegisterStudentRequest $request Solicitud validada de registro de alumno.
      * @return RedirectResponse
      */
-    public function storeStudent(RegisterStudentRequest $request, ProfilePhotoService $profilePhotoService): RedirectResponse
+    public function storeStudent(RegisterStudentRequest $request): RedirectResponse
     {
         $user = $this->authService->registerWeb(
-            collect($request->validated())->except('photo')->all(),
+            $request->validated(),
             'student',
             $request->input('privacy_notice_id'),
             $request->ip(),
         );
-
-        // Fotografía opcional del estudiante (RF-AUT-008)
-        if ($request->hasFile('photo')) {
-            $profilePhotoService->store($user, $request->file('photo'));
-        }
 
         $request->session()->put('pending_2fa_user_id', $user->id);
 

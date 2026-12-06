@@ -9,7 +9,8 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        StudentAttempt.php
  * Ubicación:      app/Models/StudentAttempt.php
- * Requerimiento:  RF-EXA / RF-EVA (Intento de Examen y Snapshot Anti-Copia)
+ * Requerimiento:  RF-EXA-024, RF-EXA-029, RF-EXA-045, RF-EXA-049, RF-EXA-051,
+ *                 RF-EXA-052, RF-EVA-011
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.3.0
  * Fecha Creación: 26/10/2026

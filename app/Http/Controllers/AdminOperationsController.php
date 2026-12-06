@@ -10,7 +10,7 @@ declare(strict_types=1);
  * Archivo:        AdminOperationsController.php
  * Ubicación:      app/Http/Controllers/AdminOperationsController.php
  * Requerimiento:  RF-ADM-002, RF-ADM-010, RF-ADM-011, RF-ADM-012
- * Autor:          Codex (implementación local)
+ * Autor:          Carranza Ortiz Armando Balam
  * Versión:        1.0.0
  * Fecha Creación: 23/11/2026
  * Descripción:    Presenta estados y movimientos operativos de cuentas docentes y estudiantiles.
