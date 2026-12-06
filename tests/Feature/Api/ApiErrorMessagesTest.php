@@ -101,4 +101,16 @@ class ApiErrorMessagesTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonPath('message', 'El campo examen debe ser un número entero');
     }
+
+    /**
+     * El resumen de errores de las respuestas JSON de la web está en español.
+     *
+     * @return void
+     */
+    public function test_web_json_validation_summary_is_in_spanish(): void
+    {
+        $this->postJson('/login', [])
+            ->assertUnprocessable()
+            ->assertJsonPath('message', static fn (string $message): bool => str_ends_with($message, '(y 1 error más)'));
+    }
 }
