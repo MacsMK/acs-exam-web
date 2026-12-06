@@ -1,15 +1,7 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: evaluation-periods/gradebook.blade.php (RF-CAL-009, RF-CAL-012, RF-CAL-017, RF-CAL-021, RF-CAL-027, RW-28..31, MPW-V3 §7.3, §7.4.2, §8.1–§8.12) --}}
 {{--
-    ============================================================================
-    A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
-    ============================================================================
-    Archivo:     resources/views/evaluation-periods/gradebook.blade.php
-    Ubicación:   resources/views/evaluation-periods/gradebook.blade.php
-    Descripción: Sábana interactiva de captura y cálculo ponderado de
-                 calificaciones por periodo escolar con exportación Excel (.xlsx),
-                 protección ante cambios sin guardar y tokens oficiales acode-*
-                 (RF-CAL-009, RF-CAL-012, RF-CAL-017, RF-CAL-021, RF-CAL-027,
-                 RW-28..31, MPW-V3 §7.3, §7.4.2, §8.1–§8.12).
-    ============================================================================
+    Sábana interactiva de captura y cálculo ponderado de calificaciones por periodo escolar con exportación Excel
+    (.xlsx), protección ante cambios sin guardar y tokens oficiales acode-*.
 --}}
 @extends('layouts.app')
 

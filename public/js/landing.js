@@ -1,3 +1,7 @@
+/**
+ * Proyecto: acs-exam-web | Organización: A-Code Solutions
+ * Módulo: landing.js (MPW-V3 §8.1.2, §8.10.7, RF-SUS-001) - Encabezado, menú móvil y animaciones de la página de inicio
+ */
 const header = document.querySelector('.masthead');
 const menu = header.querySelector('.mobile-menu');
 const desktopLinks = Array.from(header.querySelectorAll('.desktop-nav a'));

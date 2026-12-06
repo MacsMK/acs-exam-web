@@ -2,6 +2,24 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        StudentDashboardUxTest.php
+ * Ubicación:      tests/Feature/StudentDashboardUxTest.php
+ * Requerimiento:  RF-REP-001, RF-REP-003, RF-EXA-026..028
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 24/11/2026
+ * Descripción:    Panel del alumno: distingue la falta de inscripción de la
+ *                 falta de exámenes, separa inicios, horarios e intentos
+ *                 reanudables, muestra solo calificaciones autorizadas y
+ *                 cierra el intento libre a su hora límite.
+ * ============================================================================
+ */
+
 namespace Tests\Feature;
 
 use App\Models\Exam;

@@ -6,14 +6,18 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     SubscriptionRenewalTest.php
- * Ubicación:   tests/Feature/SubscriptionRenewalTest.php
- * Requerimiento: RF-SUS-002, 003, 005, 006, 011, 012, 013, 014
- *              (ACT-WEB-023, 024, 025; BD01-2026-034 y 035)
- * Descripción: Suscripción domiciliada con tarjeta, renovación mensual con
- *              reintentos de 3 días, cancelación de la renovación,
- *              actualización a nivel superior sin cobro inmediato y concepto
- *              de cada operación en el historial.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        SubscriptionRenewalTest.php
+ * Ubicación:      tests/Feature/SubscriptionRenewalTest.php
+ * Requerimiento:  RF-SUS-002, 003, 005, 006, 011, 012, 013, 014 (ACT-WEB-023,
+ *                 024, 025; BD01-2026-034 y 035)
+ * Autor:          Meneses Mendoza Elizabeth
+ * Versión:        1.0.0
+ * Fecha Creación: 22/11/2026
+ * Descripción:    Suscripción domiciliada con tarjeta, renovación mensual con
+ *                 reintentos de 3 días, cancelación de la renovación,
+ *                 actualización a nivel superior sin cobro inmediato y
+ *                 concepto de cada operación en el historial.
  * ============================================================================
  */
 

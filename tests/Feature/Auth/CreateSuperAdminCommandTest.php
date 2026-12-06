@@ -6,12 +6,16 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     CreateSuperAdminCommandTest.php
- * Ubicación:   tests/Feature/Auth/CreateSuperAdminCommandTest.php
- * Requerimiento: RF-AUT-010 (ACT-WEB-049)
- * Descripción: El superadministrador solo se crea por consola, con datos
- *              validados, confirmación y registro de auditoría; no existe
- *              registro público para este rol.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        CreateSuperAdminCommandTest.php
+ * Ubicación:      tests/Feature/Auth/CreateSuperAdminCommandTest.php
+ * Requerimiento:  RF-AUT-010 (ACT-WEB-049)
+ * Autor:          Meneses Mendoza Elizabeth
+ * Versión:        1.0.0
+ * Fecha Creación: 19/11/2026
+ * Descripción:    El superadministrador solo se crea por consola, con datos
+ *                 validados, confirmación y registro de auditoría; no existe
+ *                 registro público para este rol.
  * ============================================================================
  */
 

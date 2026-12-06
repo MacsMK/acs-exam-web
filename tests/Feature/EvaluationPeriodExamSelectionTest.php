@@ -2,6 +2,24 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        EvaluationPeriodExamSelectionTest.php
+ * Ubicación:      tests/Feature/EvaluationPeriodExamSelectionTest.php
+ * Requerimiento:  RF-CAL-006 (Formato BD-01 folio BD01-2026-045)
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 24/11/2026
+ * Descripción:    Selección manual de las aplicaciones de examen que cuentan
+ *                 en cada periodo de evaluación: persistencia, actualización
+ *                 explícita, rechazo atómico de aplicaciones ajenas o sin
+ *                 publicar y convivencia con el plan de calificación.
+ * ============================================================================
+ */
+
 namespace Tests\Feature;
 
 use App\Models\EvaluationPeriod;

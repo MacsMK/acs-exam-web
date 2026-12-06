@@ -1,14 +1,5 @@
-{{--
-    ============================================================================
-    A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
-    ============================================================================
-    Archivo:     resources/views/groups/create.blade.php
-    Ubicación:   resources/views/groups/create.blade.php
-    Descripción: Formulario institucional para crear un nuevo grupo escolar
-                 con generación automática de código QR y folio alfanumérico
-                 (MPW-V3 §7.3, §7.4.2, §8.1–§8.12; MC-V3 §2.4).
-    ============================================================================
---}}
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: groups/create.blade.php (MPW-V3 §7.3, §7.4.2, §8.1–§8.12; MC-V3 §2.4) --}}
+{{-- Formulario institucional para crear un nuevo grupo escolar con generación automática de código QR y folio alfanumérico. --}}
 @extends('layouts.app')
 
 @section('title', 'Crear grupo')

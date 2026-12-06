@@ -2,6 +2,22 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        GroupSeeder.php
+ * Ubicación:      database/seeders/GroupSeeder.php
+ * Requerimiento:  RF-GRU-001, RF-GRU-007 (datos de demostración)
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 26/10/2026
+ * Descripción:    Semilla del grupo de demostración del docente demo, con los
+ *                 alumnos sembrados por UserSeeder ya inscritos.
+ * ============================================================================
+ */
+
 namespace Database\Seeders;
 
 use App\Models\Group;

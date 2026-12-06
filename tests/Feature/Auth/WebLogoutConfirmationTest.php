@@ -6,12 +6,16 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     WebLogoutConfirmationTest.php
- * Ubicación:   tests/Feature/Auth/WebLogoutConfirmationTest.php
- * Requerimiento: RF-AUT-012 (ACT-WEB-048)
- * Descripción: El menú de usuario de la web solicita confirmación antes de
- *              cerrar la sesión y, al confirmarse, el servidor invalida la
- *              sesión y regresa al inicio de sesión.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        WebLogoutConfirmationTest.php
+ * Ubicación:      tests/Feature/Auth/WebLogoutConfirmationTest.php
+ * Requerimiento:  RF-AUT-012 (ACT-WEB-048)
+ * Autor:          Meneses Mendoza Elizabeth
+ * Versión:        1.0.0
+ * Fecha Creación: 19/11/2026
+ * Descripción:    El menú de usuario de la web solicita confirmación antes de
+ *                 cerrar la sesión y, al confirmarse, el servidor invalida la
+ *                 sesión y regresa al inicio de sesión.
  * ============================================================================
  */
 

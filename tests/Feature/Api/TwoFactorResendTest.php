@@ -6,12 +6,18 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     TwoFactorResendTest.php
- * Ubicación:   tests/Feature/Api/TwoFactorResendTest.php
- * Descripción: Reenvío del código del segundo paso en la API móvil
- *              (RF-AUT-006, ADR-035): espera de 60 segundos desde el último
- *              envío, invalidación del código anterior, respuesta uniforme
- *              para cuentas sin verificación pendiente y límite de intentos.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        TwoFactorResendTest.php
+ * Ubicación:      tests/Feature/Api/TwoFactorResendTest.php
+ * Requerimiento:  RF-AUT-006, ADR-035
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 08/11/2026
+ * Descripción:    Reenvío del código del segundo paso en la API móvil
+ *                 (RF-AUT-006, ADR-035): espera de 60 segundos desde el
+ *                 último envío, invalidación del código anterior, respuesta
+ *                 uniforme para cuentas sin verificación pendiente y límite
+ *                 de intentos.
  * ============================================================================
  */
 

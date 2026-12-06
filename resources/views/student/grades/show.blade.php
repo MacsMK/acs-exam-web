@@ -1,14 +1,5 @@
-{{--
-    ============================================================================
-    A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
-    ============================================================================
-    Archivo:     resources/views/student/grades/show.blade.php
-    Ubicación:   resources/views/student/grades/show.blade.php
-    Descripción: Vista detallada de calificaciones por asignatura y periodos,
-                 homologada al UI Kit A-Code (RF-REP-007, RF-REP-008, RF-REP-012;
-                 MPW-V3 §7 y §8; MC-V3 §2.4).
-    ============================================================================
---}}
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: student/grades/show.blade.php (RF-REP-007, RF-REP-008, RF-REP-012; MPW-V3 §7 y §8; MC-V3 §2.4) --}}
+{{-- Vista detallada de calificaciones por asignatura y periodos, homologada al UI Kit A-Code. --}}
 @extends('layouts.app')
 
 @section('title', 'Detalle de Calificaciones · ' . $group->name)

@@ -6,12 +6,16 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     TwoFactorAttemptLimitTest.php
- * Ubicación:   tests/Feature/Auth/TwoFactorAttemptLimitTest.php
- * Requerimiento: RF-AUT-007 (ACT-WEB-037)
- * Descripción: Máximo cinco intentos de verificación por código en la web y
- *              en la API; al quinto fallo el código queda invalidado y solo
- *              se acepta uno nuevo.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        TwoFactorAttemptLimitTest.php
+ * Ubicación:      tests/Feature/Auth/TwoFactorAttemptLimitTest.php
+ * Requerimiento:  RF-AUT-007 (ACT-WEB-037)
+ * Autor:          Meneses Mendoza Elizabeth
+ * Versión:        1.0.0
+ * Fecha Creación: 19/11/2026
+ * Descripción:    Máximo cinco intentos de verificación por código en la web
+ *                 y en la API; al quinto fallo el código queda invalidado y
+ *                 solo se acepta uno nuevo.
  * ============================================================================
  */
 

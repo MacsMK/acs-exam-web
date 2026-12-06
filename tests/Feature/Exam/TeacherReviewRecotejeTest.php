@@ -12,8 +12,9 @@ declare(strict_types=1);
  * Requerimiento:  RF-IAR-002, RF-EVA-009, RW-11 (Recoteje Docente)
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
- * Descripción:    Pruebas automatizadas de la interfaz y persistencia del recoteje
- *                 docente sobre respuestas evaluadas por IA.
+ * Fecha Creación: 08/11/2026
+ * Descripción:    Pruebas automatizadas de la interfaz y persistencia del
+ *                 recoteje docente sobre respuestas evaluadas por IA.
  * ============================================================================
  */
 

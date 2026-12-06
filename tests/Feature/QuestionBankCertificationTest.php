@@ -9,13 +9,17 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        QuestionBankCertificationTest.php
  * Ubicación:      tests/Feature/QuestionBankCertificationTest.php
- * Requerimiento:  Certificación integral Anillo 3 del Banco de Preguntas:
- *                 catálogo normalizado acs_subjects, fuzzy/merge, Excel/CSV
- *                 dry-run atómico, captura rápida en lote, blindaje anti-copia
- *                 (paráfrasis 1+N + snapshots, matching opaco [CRÍTICA-02]),
- *                 CoW, límites SaaS y ExamAssemblyService.
+ * Requerimiento:  RF-BAN-001..015, RF-EXA-001..005, ADR-053..055
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
+ * Fecha Creación: 12/11/2026
+ * Descripción:    Certificación integral del banco de preguntas: catálogo
+ *                 normalizado acs_subjects, búsqueda aproximada y fusión de
+ *                 materias, importación Excel/CSV con simulación atómica,
+ *                 captura rápida en lote, blindaje anti-copia (paráfrasis 1+N
+ *                 con snapshots e identificadores opacos en relación de
+ *                 columnas), Copy-On-Write, límites SaaS y armado de exámenes
+ *                 con ExamAssemblyService.
  * ============================================================================
  */
 

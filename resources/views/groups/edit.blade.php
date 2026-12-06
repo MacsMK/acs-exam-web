@@ -1,13 +1,5 @@
-{{--
-    ============================================================================
-    A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
-    ============================================================================
-    Archivo:     resources/views/groups/edit.blade.php
-    Ubicación:   resources/views/groups/edit.blade.php
-    Descripción: Formulario para modificar nombre, materia y descripción de un
-                 grupo activo (RF-GRU-003, ACT-WEB-020; MPW-V3 §8.1–§8.12).
-    ============================================================================
---}}
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: groups/edit.blade.php (RF-GRU-003, ACT-WEB-020; MPW-V3 §8.1–§8.12) --}}
+{{-- Formulario para modificar nombre, materia y descripción de un grupo activo. --}}
 @extends('layouts.app')
 
 @section('title', 'Editar grupo')

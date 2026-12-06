@@ -1,14 +1,5 @@
-{{--
-    ============================================================================
-    A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
-    ============================================================================
-    Archivo:     resources/views/student/exams/review.blade.php
-    Ubicación:   resources/views/student/exams/review.blade.php
-    Descripción: Vista de revisión post-examen con soluciones de referencia y
-                 retroalimentación docente autorizada, homologada al UI Kit A-Code
-                 (RF-REP-005 / P-172; MPW-V3 §7.3, §7.4.2, §8.1–§8.3; MC-V3 §2.4).
-    ============================================================================
---}}
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: student/exams/review.blade.php (RF-REP-005 / P-172; MPW-V3 §7.3, §7.4.2, §8.1–§8.3; MC-V3 §2.4) --}}
+{{-- Vista de revisión post-examen con soluciones de referencia y retroalimentación docente autorizada, homologada al UI Kit A-Code. --}}
 @extends('layouts.app')
 
 @section('title', 'Revisión y Soluciones · ' . ($reviewData['exam_name'] ?? $attempt->exam->title))

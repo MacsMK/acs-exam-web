@@ -2,6 +2,23 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        GeminiDemoQuestions.php
+ * Ubicación:      database/seeders/GeminiDemoQuestions.php
+ * Requerimiento:  RF-BAN-001..010, RF-IAR-001..014 (datos de demostración)
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 24/11/2026
+ * Descripción:    Catálogo de reactivos y respuestas ficticios que usa
+ *                 GeminiDemoSeeder para los recorridos de evaluación asistida
+ *                 por IA.
+ * ============================================================================
+ */
+
 namespace Database\Seeders;
 
 /**

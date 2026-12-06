@@ -1,3 +1,7 @@
+/**
+ * Proyecto: acs-exam-web | Organización: A-Code Solutions
+ * Módulo: landing-demo.js (MPW-V3 §8.1.2, §8.10.7, RF-SUS-001) - Pregunta de demostración interactiva de la página de inicio
+ */
 (() => {
     const form = document.querySelector('[data-exam-demo]');
     if (!form) return;

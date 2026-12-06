@@ -1,14 +1,5 @@
-{{--
-    ============================================================================
-    A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
-    ============================================================================
-    Archivo:     resources/views/exams/result-summary.blade.php
-    Ubicación:   resources/views/exams/result-summary.blade.php
-    Descripción: Resumen y dictamen normativo del intento finalizado del alumno
-                 homologado al UI Kit A-Code, manteniendo blindaje IA ADR-050 /
-                 RF-EVA-009 (MPW-V3 §4.1.2, §5.2.2, §7.3, §8.3; MC-V3 §2.4).
-    ============================================================================
---}}
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: exams/result-summary.blade.php (MPW-V3 §4.1.2, §5.2.2, §7.3, §8.3; MC-V3 §2.4) --}}
+{{-- Resumen y dictamen normativo del intento finalizado del alumno homologado al UI Kit A-Code, manteniendo blindaje IA ADR-050 / RF-EVA-009. --}}
 @extends('layouts.app')
 
 @section('title', 'Resultado de Evaluación · ' . $attempt->exam->title)

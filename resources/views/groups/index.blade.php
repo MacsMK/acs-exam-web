@@ -1,13 +1,5 @@
-{{--
-    ============================================================================
-    A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
-    ============================================================================
-    Archivo:     resources/views/groups/index.blade.php
-    Ubicación:   resources/views/groups/index.blade.php
-    Descripción: Catálogo docente con búsqueda, filtros, cuadrícula y tabla de
-                 grupos, acciones de inscripción y resumen de matrículas.
-    ============================================================================
---}}
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: groups/index.blade.php (MPW-V3 §7.3, §7.8.2, RF-GRU-002) --}}
+{{-- Catálogo docente con búsqueda, filtros, cuadrícula y tabla de grupos, acciones de inscripción y resumen de matrículas. --}}
 @extends('layouts.app')
 
 @section('title', 'Mis grupos escolares')

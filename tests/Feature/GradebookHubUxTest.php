@@ -2,6 +2,25 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        GradebookHubUxTest.php
+ * Ubicación:      tests/Feature/GradebookHubUxTest.php
+ * Requerimiento:  RF-CAL-001..006, RF-CAL-009, RF-CAL-012, RF-CAL-013,
+ *                 RF-CAL-021, RF-CAL-022, RF-CAL-027, RNF-SEG-004
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 24/11/2026
+ * Descripción:    Concentrador de calificaciones del docente: búsqueda
+ *                 paginada solo sobre sus grupos, resumen de asignaciones,
+ *                 estados vacíos, filtros que se conservan al abrir la sábana
+ *                 y flujo del primer grupo y periodo.
+ * ============================================================================
+ */
+
 namespace Tests\Feature;
 
 use App\Models\EvaluationPeriod;

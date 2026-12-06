@@ -6,12 +6,16 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     GroupStudentRemovalTest.php
- * Ubicación:   tests/Feature/GroupStudentRemovalTest.php
- * Requerimiento: RF-GRU-011, RF-GRU-016 (ACT-WEB-021, CAM-008)
- * Descripción: El docente retira a un estudiante de su grupo con
- *              confirmación; se elimina la pertenencia, se conservan los
- *              registros académicos y no procede con un intento en curso.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        GroupStudentRemovalTest.php
+ * Ubicación:      tests/Feature/GroupStudentRemovalTest.php
+ * Requerimiento:  RF-GRU-011, RF-GRU-016 (ACT-WEB-021, CAM-008)
+ * Autor:          Meneses Mendoza Elizabeth
+ * Versión:        1.0.0
+ * Fecha Creación: 19/11/2026
+ * Descripción:    El docente retira a un estudiante de su grupo con
+ *                 confirmación; se elimina la pertenencia, se conservan los
+ *                 registros académicos y no procede con un intento en curso.
  * ============================================================================
  */
 

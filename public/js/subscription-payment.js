@@ -1,3 +1,7 @@
+/**
+ * Proyecto: acs-exam-web | Organización: A-Code Solutions
+ * Módulo: subscription-payment.js (MPW-V3 §7.3, §8.5, RF-SUS-002) - Formulario de pago de la suscripción docente (x-subscription.payment-form): datos de la tarjeta y referencia de pago
+ */
 window.acodeSubscriptionPayment = function (config) {
     const defaultHolder = config.defaultHolder;
 

@@ -6,17 +6,22 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     StudentGroupAndExamListingTest.php
- * Ubicación:   tests/Feature/Api/StudentGroupAndExamListingTest.php
- * Descripción: Datos de las tarjetas del alumno en la API móvil (ADR-061):
- *              materia, docente y fecha de ingreso en api.v1.groups.index y
- *              api.v1.groups.join; docente, grupo con materia, fechas,
- *              número de preguntas e intento del alumno en
- *              api.v1.exams.index; grupo de cada fila en api.v1.grades.index
- *              y el filtro ?group= de ambos listados. Incluye el vencimiento
- *              de un intento en curso, que los grupos cerrados no muestren
- *              sus exámenes (RF-GRU-019) y que el docente conserve su
- *              respuesta anterior.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        StudentGroupAndExamListingTest.php
+ * Ubicación:      tests/Feature/Api/StudentGroupAndExamListingTest.php
+ * Requerimiento:  RF-GRU-010, RF-EXA-026, ADR-061
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 15/11/2026
+ * Descripción:    Datos de las tarjetas del alumno en la API móvil (ADR-061):
+ *                 materia, docente y fecha de ingreso en api.v1.groups.index
+ *                 y api.v1.groups.join; docente, grupo con materia, fechas,
+ *                 número de preguntas e intento del alumno en
+ *                 api.v1.exams.index; grupo de cada fila en
+ *                 api.v1.grades.index y el filtro ?group= de ambos listados.
+ *                 Incluye el vencimiento de un intento en curso, que los
+ *                 grupos cerrados no muestren sus exámenes (RF-GRU-019) y que
+ *                 el docente conserve su respuesta anterior.
  * ============================================================================
  */
 

@@ -2,6 +2,24 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        TeacherReviewUxTest.php
+ * Ubicación:      tests/Feature/Exam/TeacherReviewUxTest.php
+ * Requerimiento:  RF-IAR-001..014, RF-EVA-003..013, RF-EXA-052, ADR-059
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 24/11/2026
+ * Descripción:    Revisión docente: cola que prioriza intentos pendientes,
+ *                 puntos de la IA independientes del puntaje docente,
+ *                 créditos de IA disponibles, error de puntaje ligado a su
+ *                 campo e intentos reemplazados fuera de la cola.
+ * ============================================================================
+ */
+
 namespace Tests\Feature\Exam;
 
 use App\Contracts\AiEvaluatorContract;

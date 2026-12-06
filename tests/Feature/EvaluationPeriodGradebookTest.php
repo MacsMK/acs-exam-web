@@ -6,11 +6,17 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     EvaluationPeriodGradebookTest.php
- * Ubicación:   tests/Feature/EvaluationPeriodGradebookTest.php
- * Descripción: Pruebas automatizadas de periodos de evaluación y sábana de
- *              calificaciones (RF-CAL-001..005, RF-CAL-009, RF-CAL-012,
- *              RF-CAL-017, RF-CAL-021, RF-CAL-027, RNF-SEG-004).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        EvaluationPeriodGradebookTest.php
+ * Ubicación:      tests/Feature/EvaluationPeriodGradebookTest.php
+ * Requerimiento:  RF-CAL-001..005, RF-CAL-009, RF-CAL-012, RF-CAL-017,
+ *                 RF-CAL-021, RF-CAL-027, RNF-SEG-004
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 08/11/2026
+ * Descripción:    Pruebas automatizadas de periodos de evaluación y sábana de
+ *                 calificaciones (RF-CAL-001..005, RF-CAL-009, RF-CAL-012,
+ *                 RF-CAL-017, RF-CAL-021, RF-CAL-027, RNF-SEG-004).
  * ============================================================================
  */
 

@@ -9,11 +9,14 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        QuestionBankManagementTest.php
  * Ubicación:      tests/Feature/QuestionBankManagementTest.php
- * Requerimiento:  Fase 5 - Certificación QA del Banco de Reactivos (RF-BAN,
- *                 ADR-003 Copy-On-Write, Aislamiento IDOR, Filtros, Paginación,
- *                 Importador CSV y SoftDeletes).
+ * Requerimiento:  RF-BAN-001..015, RNF-SEG-004, ADR-003
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
+ * Fecha Creación: 03/11/2026
+ * Descripción:    Certificación del banco de reactivos: listado y filtros,
+ *                 aislamiento entre docentes (IDOR), detalle de los 4 tipos
+ *                 polimórficos, versionado Copy-On-Write (ADR-003),
+ *                 paráfrasis, importador CSV, paginación y borrado lógico.
  * ============================================================================
  */
 

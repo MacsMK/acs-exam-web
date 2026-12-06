@@ -2,6 +2,23 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        TeacherProfileTest.php
+ * Ubicación:      tests/Feature/Auth/TeacherProfileTest.php
+ * Requerimiento:  RF-AUT-013, ADR-057
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 24/11/2026
+ * Descripción:    Perfil del docente: los datos personales inválidos no
+ *                 modifican el perfil y se aceptan nombres compuestos y
+ *                 teléfono de diez dígitos.
+ * ============================================================================
+ */
+
 namespace Tests\Feature\Auth;
 
 use App\Models\User;

@@ -6,11 +6,16 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     GroupReopenLimitTest.php
- * Ubicación:   tests/Feature/GroupReopenLimitTest.php
- * Requerimiento: RF-GRU-014, RF-GRU-020 (ACT-WEB-051)
- * Descripción: Reabrir un grupo cerrado vuelve a ocupar un lugar del límite
- *              de grupos activos; si el límite está completo, se rechaza.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        GroupReopenLimitTest.php
+ * Ubicación:      tests/Feature/GroupReopenLimitTest.php
+ * Requerimiento:  RF-GRU-014, RF-GRU-020 (ACT-WEB-051)
+ * Autor:          Meneses Mendoza Elizabeth
+ * Versión:        1.0.0
+ * Fecha Creación: 19/11/2026
+ * Descripción:    Reabrir un grupo cerrado vuelve a ocupar un lugar del
+ *                 límite de grupos activos; si el límite está completo, se
+ *                 rechaza.
  * ============================================================================
  */
 

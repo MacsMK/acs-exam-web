@@ -2,6 +2,23 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        ExamSeeder.php
+ * Ubicación:      database/seeders/ExamSeeder.php
+ * Requerimiento:  RF-EXA-007, RF-EXA-026 (datos de demostración)
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 26/10/2026
+ * Descripción:    Semilla del examen de demostración ya armado y publicado en
+ *                 el grupo de demostración, con apartados de opción múltiple,
+ *                 relación de columnas, pregunta abierta y programación.
+ * ============================================================================
+ */
+
 namespace Database\Seeders;
 
 use App\Models\Exam;

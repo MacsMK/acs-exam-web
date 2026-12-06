@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        AuthService.php
  * Ubicación:      app/Services/AuthService.php
- * Requerimiento:  RF-AUT-001..011, RF-PRI-001, ADR-031, ADR-035, ADR-057
+ * Requerimiento:  RF-AUT-001..011, RNF-PRI-001, ADR-031, ADR-035, ADR-057
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        2.2.0
  * Fecha Creación: 26/10/2026

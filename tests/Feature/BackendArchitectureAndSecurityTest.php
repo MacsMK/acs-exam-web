@@ -6,13 +6,19 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     BackendArchitectureAndSecurityTest.php
- * Ubicación:   tests/Feature/BackendArchitectureAndSecurityTest.php
- * Descripción: Suite de certificación de seguridad OWASP Top 10 (aislamiento
- *              multi-docente IDOR, protección de máquina de estados de intento)
- *              y reglas normativas críticas de negocio (RF-EVA-002, RF-EVA-008,
- *              RF-GRU-018, RF-PRI-001 y paridad de contrato móvil en
- *              POST /api/v1/groups/verify).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        BackendArchitectureAndSecurityTest.php
+ * Ubicación:      tests/Feature/BackendArchitectureAndSecurityTest.php
+ * Requerimiento:  RF-EVA-002, RF-EVA-008, RF-GRU-018, RNF-PRI-001,
+ *                 RNF-SEG-004
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 27/10/2026
+ * Descripción:    Suite de certificación de seguridad OWASP Top 10
+ *                 (aislamiento multi-docente IDOR, protección de máquina de
+ *                 estados de intento) y reglas normativas críticas de negocio
+ *                 (RF-EVA-002, RF-EVA-008, RF-GRU-018, RNF-PRI-001 y paridad
+ *                 de contrato móvil en POST /api/v1/groups/verify).
  * ============================================================================
  */
 

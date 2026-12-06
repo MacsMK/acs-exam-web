@@ -6,13 +6,18 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     GroupRetentionTest.php
- * Ubicación:   tests/Feature/GroupRetentionTest.php
- * Requerimiento: RF-GRU-015 (CAM-009, ACT-WEB-022, BD01-2026-033), RF-SUS-010
- * Descripción: Aviso de 30 días y eliminación de grupos cerrados hace 12
- *              meses; se borra la información académica, se conservan los
- *              exámenes y el registro lógico del grupo, y la eliminación no
- *              restablece la prueba gratuita.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        GroupRetentionTest.php
+ * Ubicación:      tests/Feature/GroupRetentionTest.php
+ * Requerimiento:  RF-GRU-015 (CAM-009, ACT-WEB-022, BD01-2026-033),
+ *                 RF-SUS-010
+ * Autor:          Meneses Mendoza Elizabeth
+ * Versión:        1.0.0
+ * Fecha Creación: 22/11/2026
+ * Descripción:    Aviso de 30 días y eliminación de grupos cerrados hace 12
+ *                 meses; se borra la información académica, se conservan los
+ *                 exámenes y el registro lógico del grupo, y la eliminación
+ *                 no restablece la prueba gratuita.
  * ============================================================================
  */
 
