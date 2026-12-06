@@ -58,9 +58,19 @@ class LiveAttemptRobustnessTest extends TestCase
             'reactivo de otro examen' => ['exam_question_id' => $foreignQuestionId, 'question_id' => $foreignQuestionId, 'selected_option_index' => 1],
             'reactivo inexistente' => ['exam_question_id' => 999999, 'question_id' => 999999, 'selected_option_index' => 1],
             'reactivo con texto' => ['exam_question_id' => 'abc', 'question_id' => 'abc'],
-            'opción fuera de rango' => ['exam_question_id' => $questionId, 'question_id' => $questionId, 'selected_option_index' => 99, 'selected_option_ids' => ['99']],
+            'opción fuera de rango' => [
+                'exam_question_id' => $questionId,
+                'question_id' => $questionId,
+                'selected_option_index' => 99,
+                'selected_option_ids' => ['99'],
+            ],
             'opción negativa' => ['exam_question_id' => $questionId, 'question_id' => $questionId, 'selected_option_index' => -1],
-            'texto enorme' => ['exam_question_id' => $questionId, 'question_id' => $questionId, 'answer_text' => str_repeat('Ñ', 100000), 'text' => str_repeat('Ñ', 100000)],
+            'texto enorme' => [
+                'exam_question_id' => $questionId,
+                'question_id' => $questionId,
+                'answer_text' => str_repeat('Ñ', 100000),
+                'text' => str_repeat('Ñ', 100000),
+            ],
             'pares mal formados' => ['exam_question_id' => $questionId, 'question_id' => $questionId, 'pairs' => 'x'],
             'respuesta como objeto' => ['exam_question_id' => $questionId, 'question_id' => $questionId, 'given_answer' => ['a' => ['b' => ['c' => 1]]]],
         ];
@@ -88,7 +98,10 @@ class LiveAttemptRobustnessTest extends TestCase
             $this->assertNoServerError($this->postJson(route('attempts.draft', $attempt), $payload), "borrador: {$case}");
         }
 
-        $this->assertNoServerError($this->postJson(route('attempts.incident', $attempt), ['incident_type' => ['x'], 'description' => ['y']]), 'incidente con arreglos');
+        $this->assertNoServerError(
+            $this->postJson(route('attempts.incident', $attempt), ['incident_type' => ['x'], 'description' => ['y']]),
+            'incidente con arreglos',
+        );
         $this->assertNoServerError($this->postJson(route('attempts.incident', $attempt), ['incident_type' => 'inventado']), 'incidente inventado');
         $this->assertNoServerError($this->postJson(route('attempts.heartbeat', $attempt), ['x' => ['y']]), 'presencia con arreglos');
         $this->assertNoServerError($this->get(route('attempts.show', $attempt)), 'volver a abrir el intento');
@@ -145,7 +158,10 @@ class LiveAttemptRobustnessTest extends TestCase
         [$exam, $student, $foreignQuestionId] = $this->examWithTwoQuestions();
         Sanctum::actingAs($student);
 
-        $this->assertNoServerError($this->postJson('/api/v1/exams/take', ['exam_id' => $exam->id, 'device_fingerprint' => ['x']]), 'iniciar con huella como arreglo');
+        $this->assertNoServerError(
+            $this->postJson('/api/v1/exams/take', ['exam_id' => $exam->id, 'device_fingerprint' => ['x']]),
+            'iniciar con huella como arreglo',
+        );
         $this->postJson('/api/v1/exams/take', ['exam_id' => $exam->id])->assertSuccessful();
 
         $attempt = StudentAttempt::query()->where('exam_id', $exam->id)->firstOrFail();
