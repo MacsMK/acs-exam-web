@@ -9,15 +9,14 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        TeacherSubscription.php
  * Ubicación:      app/Models/TeacherSubscription.php
- * Requerimiento:  RF-SUS (confirmar código específico en DE-01 con Eli;
- *                 ver Formato BD-01 folio BD01-2026-005)
+ * Requerimiento:  RF-SUS-004..006, RF-SUS-014
  * Autor:          Equipo de Base de Datos (A-Code Solutions)
  * Versión:        1.1.0
  * Fecha Creación: 26/10/2026
  * Descripción:    Modelo Eloquent de acs_teacher_subscriptions: la
  *                 suscripción vigente (o histórica) de un docente a un
- *                 paquete, con su estado de pago (RW-05, suspensión por
- *                 falta de pago).
+ *                 paquete, con su estado de pago (RW-05, suspensión por falta
+ *                 de pago).
  * ============================================================================
  */
 

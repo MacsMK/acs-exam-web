@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Componente: x-subscription.package-summary (MPW-V3 §7.3, RF-SUS-006) --}}
 @props(['package'])
 
 <x-card padding="p-4 sm:p-6">

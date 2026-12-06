@@ -6,13 +6,18 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     ExamAssemblyService.php
- * Ubicación:   app/Services/ExamAssemblyService.php
- * Descripción: Orquestación transaccional del ciclo de vida y armado dual
- *              de exámenes (RW-12 a RW-27): creación con cuota SaaS, edición
- *              segura, sorteo con linaje Copy-On-Write, asignación manual,
- *              re-sorteo puntual (RW-14), checklist 5/5, publicación
- *              idempotente y secuencia ordenada por apartados.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        ExamAssemblyService.php
+ * Ubicación:      app/Services/ExamAssemblyService.php
+ * Requerimiento:  RF-EXA-001..005, RF-EXA-008, RF-EXA-015, RF-EXA-019..024
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 26/10/2026
+ * Descripción:    Orquestación transaccional del ciclo de vida y armado dual
+ *                 de exámenes (RW-12 a RW-27): creación con cuota SaaS,
+ *                 edición segura, sorteo con linaje Copy-On-Write, asignación
+ *                 manual, re-sorteo puntual (RW-14), checklist 5/5,
+ *                 publicación idempotente y secuencia ordenada por apartados.
  * ============================================================================
  */
 

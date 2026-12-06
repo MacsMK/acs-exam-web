@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        GroupStoreRequest.php
  * Ubicación:      app/Http/Requests/GroupStoreRequest.php
- * Requerimiento:  RW-32 a RW-36
+ * Requerimiento:  RF-GRU-001, RF-GRU-021, RNF-CON-003
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.2.0
  * Fecha Creación: 26/10/2026

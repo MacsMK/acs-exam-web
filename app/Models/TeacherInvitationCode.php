@@ -9,13 +9,13 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        TeacherInvitationCode.php
  * Ubicación:      app/Models/TeacherInvitationCode.php
- * Requerimiento:  RF-AUT / Verificación Híbrida de Identidad Docente
+ * Requerimiento:  RF-AUT-001, RF-ADM-001..018, ADR-057
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 17/11/2026
  * Descripción:    Modelo Eloquent de acs_teacher_invitation_codes: códigos de
- *                 invitación institucional emitidos por el Super Admin para la
- *                 acreditación expedita de cuentas docentes con control de
+ *                 invitación institucional emitidos por el Super Admin para
+ *                 la acreditación expedita de cuentas docentes con control de
  *                 vigencia, estado activo y límite de usos.
  * ============================================================================
  */

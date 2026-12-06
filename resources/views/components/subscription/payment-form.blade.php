@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Componente: x-subscription.payment-form (MPW-V3 §7.3, §8.5, RF-SUS-002) --}}
 @props([
     'action' => null,
     'onboarding' => false,

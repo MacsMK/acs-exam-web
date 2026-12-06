@@ -9,13 +9,15 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        QuestionController.php
  * Ubicación:      app/Http/Controllers/QuestionController.php
- * Requerimiento:  RF-BAN (Banco de Preguntas Polimórfico, MPW-V3 §6.1, §6.3)
+ * Requerimiento:  RF-BAN-001..015
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        2.0.0
- * Descripción:    Controlador delgado (Skinny Controller) del Banco de Reactivos:
- *                 listado con KPIs/materias normalizadas, alta con guardar-y-nuevo,
- *                 edición in-situ vs Copy-On-Write, captura rápida en lote,
- *                 paráfrasis anti-copia, plantillas CSV/XLSX y preview dry-run.
+ * Fecha Creación: 26/10/2026
+ * Descripción:    Controlador delgado (Skinny Controller) del Banco de
+ *                 Reactivos: listado con KPIs/materias normalizadas, alta con
+ *                 guardar-y-nuevo, edición in-situ vs Copy-On-Write, captura
+ *                 rápida en lote, paráfrasis anti-copia, plantillas CSV/XLSX
+ *                 y preview dry-run.
  * ============================================================================
  */
 

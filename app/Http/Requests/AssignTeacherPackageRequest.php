@@ -9,13 +9,14 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        AssignTeacherPackageRequest.php
  * Ubicación:      app/Http/Requests/AssignTeacherPackageRequest.php
- * Requerimiento:  RW-05, RF-SUS-001..015 (Asignación de Paquete SaaS Docente)
+ * Requerimiento:  RF-ADM-001..018, RF-SUS-004
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 18/11/2026
- * Descripción:    Valida la asignación manual de paquete SaaS y estado de pago
- *                 para una cuenta docente desde el portal Superadministrador
- *                 con mensajes normativos en español (MPW-V3 §6.3, Tabla 18).
+ * Descripción:    Valida la asignación manual de paquete SaaS y estado de
+ *                 pago para una cuenta docente desde el portal
+ *                 Superadministrador con mensajes normativos en español
+ *                 (MPW-V3 §6.3, Tabla 18).
  * ============================================================================
  */
 

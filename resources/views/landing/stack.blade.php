@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: landing/stack.blade.php (MPW-V3 §8.1.2) --}}
 <div class="exam-stack">
     <svg class="stack-original" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="stack-title" focusable="false">
         <title id="stack-title">Una hoja de respuestas, una capa de supervisión y una base de resultados en vista isométrica.</title>

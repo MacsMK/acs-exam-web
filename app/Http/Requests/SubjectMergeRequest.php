@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        SubjectMergeRequest.php
  * Ubicación:      app/Http/Requests/SubjectMergeRequest.php
- * Requerimiento:  RF-BAN (Normalización y Fusión de Materias en Banco)
+ * Requerimiento:  RF-BAN-005, RF-BAN-015
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 12/11/2026

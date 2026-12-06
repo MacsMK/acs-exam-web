@@ -6,14 +6,19 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     GradeController.php
- * Ubicación:   app/Http/Controllers/Api/V1/GradeController.php
- * Descripción: api.v1.grades.index, .statistics, .show y .review (MPM-V3
- *              Tabla 12, MPW-V3 §6.1). Delega las consultas agregadas sin
- *              N+1 a TeacherGradingService y las consultas del estudiante
- *              sobre su propio resultado a StudentResultService (ADR-037).
- *              El listado del alumno incluye el grupo de cada intento y se
- *              puede limitar a un grupo con ?group= (ADR-061).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        GradeController.php
+ * Ubicación:      app/Http/Controllers/Api/V1/GradeController.php
+ * Requerimiento:  RF-REP-003..006, RF-REP-012, RF-REP-013
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 26/10/2026
+ * Descripción:    api.v1.grades.index, .statistics, .show y .review (MPM-V3
+ *                 Tabla 12, MPW-V3 §6.1). Delega las consultas agregadas sin
+ *                 N+1 a TeacherGradingService y las consultas del estudiante
+ *                 sobre su propio resultado a StudentResultService (ADR-037).
+ *                 El listado del alumno incluye el grupo de cada intento y se
+ *                 puede limitar a un grupo con ?group= (ADR-061).
  * ============================================================================
  */
 

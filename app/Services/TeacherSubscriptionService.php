@@ -9,14 +9,15 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        TeacherSubscriptionService.php
  * Ubicación:      app/Services/TeacherSubscriptionService.php
- * Requerimiento:  RF-SUS-001..015, RF-SUS-008, RF-SUS-010, RF-SUS-013, RW-01..05, ADR-058
+ * Requerimiento:  RF-SUS-001..015, ADR-058
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.1.0
  * Fecha Creación: 18/11/2026
  * Descripción:    Servicio transaccional de autoservicio SaaS para docentes:
- *                 consulta de cuotas, preparación de checkout, procesamiento de
- *                 pagos instantáneos con pasarela desacoplada, activación de
- *                 prueba gratuita (onboarding post-verificación) y bitácora.
+ *                 consulta de cuotas, preparación de checkout, procesamiento
+ *                 de pagos instantáneos con pasarela desacoplada, activación
+ *                 de prueba gratuita (onboarding post-verificación) y
+ *                 bitácora.
  * ============================================================================
  */
 

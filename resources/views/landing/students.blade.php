@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: landing/students.blade.php (MPW-V3 §8.1.2) --}}
 <section id="movil" class="student-section section-space" aria-labelledby="student-title">
     <div class="wrap student-layout">
         <div class="student-copy">

@@ -6,10 +6,15 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     DeviceController.php
- * Ubicación:   app/Http/Controllers/Api/V1/DeviceController.php
- * Descripción: api.v1.devices.store (MPM-V3 §6.8, MPW-V3 §6.3): registra el
- *              token de Firebase Cloud Messaging del dispositivo.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        DeviceController.php
+ * Ubicación:      app/Http/Controllers/Api/V1/DeviceController.php
+ * Requerimiento:  RF-EXA-054, RNF-CON-003
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.1
+ * Fecha Creación: 26/10/2026
+ * Descripción:    api.v1.devices.store (MPM-V3 §6.8, MPW-V3 §6.3): registra
+ *                 el token de Firebase Cloud Messaging del dispositivo.
  * ============================================================================
  */
 

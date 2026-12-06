@@ -9,11 +9,12 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        WebPrivacyController.php
  * Ubicación:      app/Http/Controllers/WebPrivacyController.php
- * Requerimiento:  RW-07, RF-AUT-003, LFPDPPP Art. 15 (Aviso de Privacidad Permanente)
+ * Requerimiento:  RF-AUT-011
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 09/11/2026
- * Descripción:    Controlador web para consulta pública y permanente del Aviso de Privacidad.
+ * Descripción:    Controlador web para consulta pública y permanente del
+ *                 Aviso de Privacidad.
  * ============================================================================
  */
 

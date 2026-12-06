@@ -6,15 +6,21 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     api.php
- * Ubicación:   routes/api.php
- * Descripción: API v1 consumida por la app móvil acs-exam-mobile (Sanctum).
- *              Contrato alineado 1:1 contra ApiEndpoints
- *              (acs-exam-mobile, lib/core/network/api_endpoints.dart,
- *              MPM-V3 Tabla 12) — ver docs/04_DECISIONES_ADR.md para el
- *              detalle de cada punto que estaba "pendiente de
- *              confirmación con el equipo backend" (DE-03) y cómo se
- *              resolvió del lado del servidor.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        api.php
+ * Ubicación:      routes/api.php
+ * Requerimiento:  RF-AUT-002..011, RF-GRU-007..019, RF-EXA-026..054,
+ *                 RF-REP-003..013
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 26/10/2026
+ * Descripción:    API v1 consumida por la app móvil acs-exam-mobile
+ *                 (Sanctum). Contrato alineado 1:1 contra ApiEndpoints
+ *                 (acs-exam-mobile, lib/core/network/api_endpoints.dart,
+ *                 MPM-V3 Tabla 12) — ver docs/04_DECISIONES_ADR.md para el
+ *                 detalle de cada punto que estaba "pendiente de confirmación
+ *                 con el equipo backend" (DE-03) y cómo se resolvió del lado
+ *                 del servidor.
  * ============================================================================
  */
 

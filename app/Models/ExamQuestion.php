@@ -9,14 +9,15 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        ExamQuestion.php
  * Ubicación:      app/Models/ExamQuestion.php
- * Requerimiento:  RF-EXA (Armado de Exámenes, RW-16/17/18)
+ * Requerimiento:  RF-EXA-004, RF-EXA-009, RF-EXA-013
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.1.0
  * Fecha Creación: 26/10/2026
  * Descripción:    Modelo Eloquent de acs_exam_question (pivote enriquecida:
- *                 reactivo + tiempo + ponderación dentro de un examen/apartado).
- *                 Incluye withTrashed() en question() para preservar integridad
- *                 histórica ante reactivos eliminados lógicamente.
+ *                 reactivo + tiempo + ponderación dentro de un
+ *                 examen/apartado). Incluye withTrashed() en question() para
+ *                 preservar integridad histórica ante reactivos eliminados
+ *                 lógicamente.
  * ============================================================================
  */
 

@@ -6,10 +6,15 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     LoginRequest.php
- * Ubicación:   app/Http/Requests/LoginRequest.php
- * Descripción: Login con correo y contraseña (MPM-V3 §6.6.1): paso 1 de 2
- *              antes del código de un solo uso (2FA).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        LoginRequest.php
+ * Ubicación:      app/Http/Requests/LoginRequest.php
+ * Requerimiento:  RF-AUT-003
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 26/10/2026
+ * Descripción:    Login con correo y contraseña (MPM-V3 §6.6.1): paso 1 de 2
+ *                 antes del código de un solo uso (2FA).
  * ============================================================================
  */
 

@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        DoubleSubmitProtectionTest.php
  * Ubicación:      tests/Feature/DoubleSubmitProtectionTest.php
- * Requerimiento:  RF-AUT-001..011 y RW-32 a RW-36 (ACT-WEB-063)
+ * Requerimiento:  RNF-CON-003, RF-AUT-001, RF-AUT-002, RF-GRU-001, RF-EXA-031
  * Autor:          Calvo Sandoval Miguel Alexander (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 05/12/2026

@@ -6,11 +6,17 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     StudentGradeController.php
- * Ubicación:   app/Http/Controllers/StudentGradeController.php
- * Descripción: Consulta de calificaciones del estudiante: sábanas por periodo
- *              (RF-REP-007 / P-174), calificación final ponderada (RF-REP-008
- *              / P-175) y estadísticas personales (RF-REP-012 / P-180).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        StudentGradeController.php
+ * Ubicación:      app/Http/Controllers/StudentGradeController.php
+ * Requerimiento:  RF-REP-003, RF-REP-007, RF-REP-008, RF-REP-012
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 09/11/2026
+ * Descripción:    Consulta de calificaciones del estudiante: sábanas por
+ *                 periodo (RF-REP-007 / P-174), calificación final ponderada
+ *                 (RF-REP-008 / P-175) y estadísticas personales (RF-REP-012
+ *                 / P-180).
  * ============================================================================
  */
 

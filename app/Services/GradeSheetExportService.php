@@ -9,12 +9,13 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        GradeSheetExportService.php
  * Ubicación:      app/Services/GradeSheetExportService.php
- * Requerimiento:  RF-REP-014, RF-REP-015, RF-CAL-021, RW-28, RW-38 (MPW-V3 §6.11)
+ * Requerimiento:  RF-REP-014, RF-REP-015, RF-CAL-021
  * Autor:          Equipo de Ingeniería (A-Code Solutions)
  * Versión:        1.0.0
- * Descripción:    Servicio especializado en la generación estandarizada de hojas
- *                 de cálculo (.xlsx) con paleta institucional A-Code para
- *                 sábanas de calificaciones de periodos escolares.
+ * Fecha Creación: 08/11/2026
+ * Descripción:    Servicio especializado en la generación estandarizada de
+ *                 hojas de cálculo (.xlsx) con paleta institucional A-Code
+ *                 para sábanas de calificaciones de periodos escolares.
  * ============================================================================
  */
 

@@ -2,6 +2,23 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        GradebookCatalogContext.php
+ * Ubicación:      app/Support/GradebookCatalogContext.php
+ * Requerimiento:  RF-CAL-001, RF-CAL-009
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 24/11/2026
+ * Descripción:    Conserva los filtros del catálogo de sábanas de
+ *                 calificaciones (búsqueda, estado y materia) para regresar
+ *                 al mismo listado después de crear un grupo o un periodo.
+ * ============================================================================
+ */
+
 namespace App\Support;
 
 use Illuminate\Http\Request;

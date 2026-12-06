@@ -9,8 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        SubscriptionPackage.php
  * Ubicación:      app/Models/SubscriptionPackage.php
- * Requerimiento:  RF-SUS (confirmar código específico en DE-01 con Eli;
- *                 ver Formato BD-01 folio BD01-2026-004)
+ * Requerimiento:  RF-SUS-001, RF-SUS-007
  * Autor:          Equipo de Base de Datos (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 26/10/2026

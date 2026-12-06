@@ -6,10 +6,16 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     AttemptIncidentStoreRequest.php
- * Ubicación:   app/Http/Requests/AttemptIncidentStoreRequest.php
- * Descripción: Validación de reporte de incidentes anti-fraude durante la
- *              aplicación de un examen (api.v1.exams.incidents, MPM-V3 §7.7).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        AttemptIncidentStoreRequest.php
+ * Ubicación:      app/Http/Requests/AttemptIncidentStoreRequest.php
+ * Requerimiento:  RF-EXA-024, RNF-SEG-011
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 27/10/2026
+ * Descripción:    Validación de reporte de incidentes anti-fraude durante la
+ *                 aplicación de un examen (api.v1.exams.incidents, MPM-V3
+ *                 §7.7).
  * ============================================================================
  */
 

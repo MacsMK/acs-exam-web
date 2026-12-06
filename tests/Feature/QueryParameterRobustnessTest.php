@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        QueryParameterRobustnessTest.php
  * Ubicación:      tests/Feature/QueryParameterRobustnessTest.php
- * Requerimiento:  ACT-WEB-066 (robustez ante parámetros manipulados)
+ * Requerimiento:  RNF-SEG-010
  * Autor:          Calvo Sandoval Miguel Alexander (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 05/12/2026

@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: questions/_partials/stem-field.blade.php (MPW-V3 §8.5, RF-BAN-001..004) --}}
 <x-form.group name="stem" label="Enunciado del reactivo" :required="true">
     <x-form.textarea
         name="stem"

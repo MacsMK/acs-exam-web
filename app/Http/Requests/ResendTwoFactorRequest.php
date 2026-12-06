@@ -6,12 +6,18 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     ResendTwoFactorRequest.php
- * Ubicación:   app/Http/Requests/ResendTwoFactorRequest.php
- * Descripción: Solicitud de un nuevo código del segundo paso (RF-AUT-006,
- *              Reenvío de código de autenticación). Solo recibe el correo con
- *              el que se inició la verificación: la API móvil localiza el
- *              código vigente, no la contraseña, así que no se vuelve a pedir.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        ResendTwoFactorRequest.php
+ * Ubicación:      app/Http/Requests/ResendTwoFactorRequest.php
+ * Requerimiento:  RF-AUT-006
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 26/10/2026
+ * Descripción:    Solicitud de un nuevo código del segundo paso (RF-AUT-006,
+ *                 Reenvío de código de autenticación). Solo recibe el correo
+ *                 con el que se inició la verificación: la API móvil localiza
+ *                 el código vigente, no la contraseña, así que no se vuelve a
+ *                 pedir.
  * ============================================================================
  */
 

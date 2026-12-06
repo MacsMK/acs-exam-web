@@ -6,10 +6,15 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     AttemptTakeRequest.php
- * Ubicación:   app/Http/Requests/AttemptTakeRequest.php
- * Descripción: Validación para iniciar o reanudar un intento de examen
- *              (api.v1.exams.take y attempts.start, MPW-V3 §6.3).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        AttemptTakeRequest.php
+ * Ubicación:      app/Http/Requests/AttemptTakeRequest.php
+ * Requerimiento:  RF-EXA-027, RF-EXA-029
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 27/10/2026
+ * Descripción:    Validación para iniciar o reanudar un intento de examen
+ *                 (api.v1.exams.take y attempts.start, MPW-V3 §6.3).
  * ============================================================================
  */
 

@@ -6,10 +6,16 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     EvaluationPeriodStoreRequest.php
- * Ubicación:   app/Http/Requests/EvaluationPeriodStoreRequest.php
- * Descripción: Validación de creación de periodos de evaluación y ponderaciones
- *              (RF-CAL-001, RF-CAL-004, RF-CAL-005, MPW-V3 Tabla 18).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        EvaluationPeriodStoreRequest.php
+ * Ubicación:      app/Http/Requests/EvaluationPeriodStoreRequest.php
+ * Requerimiento:  RF-CAL-001, RF-CAL-004, RF-CAL-005
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 08/11/2026
+ * Descripción:    Validación de creación de periodos de evaluación y
+ *                 ponderaciones (RF-CAL-001, RF-CAL-004, RF-CAL-005, MPW-V3
+ *                 Tabla 18).
  * ============================================================================
  */
 

@@ -6,10 +6,16 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     GroupJoinRequest.php
- * Ubicación:   app/Http/Requests/GroupJoinRequest.php
- * Descripción: Validación unificada para unirse a un grupo por folio o código
- *              QR (Web: access_folio; API móvil v1: folio | qr_payload).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        GroupJoinRequest.php
+ * Ubicación:      app/Http/Requests/GroupJoinRequest.php
+ * Requerimiento:  RF-GRU-007..009
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 27/10/2026
+ * Descripción:    Validación unificada para unirse a un grupo por folio o
+ *                 código QR (Web: access_folio; API móvil v1: folio |
+ *                 qr_payload).
  * ============================================================================
  */
 

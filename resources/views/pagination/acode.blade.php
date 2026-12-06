@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: pagination/acode.blade.php (MPW-V3 §8.4) --}}
 @if ($paginator->hasPages())
     <nav aria-label="{{ $ariaLabel ?? 'Paginación' }}" class="flex flex-wrap items-center justify-end gap-1.5">
         <x-button

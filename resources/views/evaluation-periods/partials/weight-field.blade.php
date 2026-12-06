@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: evaluation-periods/partials/weight-field.blade.php (MPW-V3 §8.5, RF-CAL-005) --}}
 @php
     $fieldName = $section . '[' . $key . ']';
     $fieldError = $errors->first($section . '.' . $key);

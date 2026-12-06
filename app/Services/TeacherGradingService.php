@@ -6,10 +6,16 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     TeacherGradingService.php
- * Ubicación:   app/Services/TeacherGradingService.php
- * Descripción: Consulta optimizada sin N+1 de calificaciones y estadísticas
- *              para docentes y alumnos (Módulo 8, MPW-V3 §6.1).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        TeacherGradingService.php
+ * Ubicación:      app/Services/TeacherGradingService.php
+ * Requerimiento:  RF-EVA-003..013, RF-REP-002
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 27/10/2026
+ * Descripción:    Consulta optimizada sin N+1 de calificaciones y
+ *                 estadísticas para docentes y alumnos (Módulo 8, MPW-V3
+ *                 §6.1).
  * ============================================================================
  */
 

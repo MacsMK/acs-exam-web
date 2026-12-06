@@ -6,11 +6,16 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     LoginController.php
- * Ubicación:   app/Http/Controllers/Auth/LoginController.php
- * Descripción: Login web en dos pasos: credenciales -> código 2FA ->
- *              sesión (guard "web"), con invalidación segura de sesión y
- *              regeneración de token CSRF en logout.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        LoginController.php
+ * Ubicación:      app/Http/Controllers/Auth/LoginController.php
+ * Requerimiento:  RF-AUT-003..007
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 26/10/2026
+ * Descripción:    Login web en dos pasos: credenciales -> código 2FA ->
+ *                 sesión (guard "web"), con invalidación segura de sesión y
+ *                 regeneración de token CSRF en logout.
  * ============================================================================
  */
 

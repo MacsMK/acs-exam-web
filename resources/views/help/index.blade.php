@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: help/index.blade.php (MPW-V3 §7.1, §7.8.1) --}}
 @extends('layouts.app')
 
 @section('title', 'Centro de Ayuda')

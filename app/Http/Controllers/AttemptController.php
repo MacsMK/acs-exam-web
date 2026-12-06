@@ -6,11 +6,18 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     AttemptController.php
- * Ubicación:   app/Http/Controllers/AttemptController.php
- * Descripción: Versión web (sesión) de la aplicación de examen (MPW-V3 §5.6,
- *              §6.1, §6.3): delega a AttemptService y bloquea envíos fuera
- *              de secuencia o en intentos inactivos.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        AttemptController.php
+ * Ubicación:      app/Http/Controllers/AttemptController.php
+ * Requerimiento:  RF-EXA-029, RF-EXA-031, RF-EXA-033, RF-EXA-040, RF-EXA-041,
+ *                 RF-EXA-045, RF-EXA-048, RF-EXA-049, RF-EXA-053, RF-REP-005,
+ *                 RNF-CON-003
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.1
+ * Fecha Creación: 26/10/2026
+ * Descripción:    Versión web (sesión) de la aplicación de examen (MPW-V3
+ *                 §5.6, §6.1, §6.3): delega a AttemptService y bloquea envíos
+ *                 fuera de secuencia o en intentos inactivos.
  * ============================================================================
  */
 

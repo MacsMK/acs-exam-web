@@ -6,9 +6,14 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     EvaluationPeriod.php
- * Ubicación:   app/Models/EvaluationPeriod.php
- * Descripción: Modelo Eloquent de acs_evaluation_periods.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        EvaluationPeriod.php
+ * Ubicación:      app/Models/EvaluationPeriod.php
+ * Requerimiento:  RF-CAL-001, RF-CAL-004, RF-CAL-005
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 26/10/2026
+ * Descripción:    Modelo Eloquent de acs_evaluation_periods.
  * ============================================================================
  */
 

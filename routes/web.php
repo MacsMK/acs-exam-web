@@ -6,10 +6,19 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     web.php
- * Ubicación:   routes/web.php
- * Descripción: Panel web (docente/admin) para que el profesor pueda
- *              probar el flujo completo dando clic, sin Postman.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        web.php
+ * Ubicación:      routes/web.php
+ * Requerimiento:  RF-AUT-001..014, RF-GRU-001..021, RF-SUS-001..015,
+ *                 RF-BAN-001..015, RF-EXA-001..054, RF-EVA-001..013,
+ *                 RF-IAR-001..014, RF-CAL-001..027, RF-REP-001..017,
+ *                 RF-ADM-001..018
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 26/10/2026
+ * Descripción:    Rutas del panel web para estudiantes, docentes y
+ *                 superadministrador, protegidas por sesión, segundo factor,
+ *                 estado activo de la cuenta y rol.
  * ============================================================================
  */
 

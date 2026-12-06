@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        Question.php
  * Ubicación:      app/Models/Question.php
- * Requerimiento:  RF-BAN (Banco de Preguntas Polimórfico, Módulo 5)
+ * Requerimiento:  RF-BAN-001..015
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        2.1.0
  * Fecha Creación: 26/10/2026

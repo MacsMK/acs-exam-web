@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: exams/student-index.blade.php (MPW-V3 §7.1, RF-EXA-026) --}}
 @extends('layouts.app')
 
 @section('title', 'Mis Exámenes Asignados')

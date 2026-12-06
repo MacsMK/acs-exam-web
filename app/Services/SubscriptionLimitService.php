@@ -9,9 +9,11 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        SubscriptionLimitService.php
  * Ubicación:      app/Services/SubscriptionLimitService.php
- * Requerimiento:  RF-SUS-001..015, RF-SUS-010, RW-01..04, RNF-SEG-003, RNF-SEG-004
+ * Requerimiento:  RF-SUS-007..010, RF-GRU-014, RF-GRU-020, RNF-SEG-003,
+ *                 RNF-SEG-004
  * Autor:          Equipo de Ingeniería (A-Code Solutions)
  * Versión:        1.1.0
+ * Fecha Creación: 08/11/2026
  * Descripción:    Servicio de dominio encargado de auditar y hacer cumplir
  *                 las cotas de suscripción SaaS, bloqueo pesimista contra
  *                 concurrencia TOCTOU [ALTA-03] y la regla freemium.

@@ -9,15 +9,17 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        QuestionBankService.php
  * Ubicación:      app/Services/QuestionBankService.php
- * Requerimiento:  RF-BAN (Banco de Preguntas Polimórfico, MPW-V3 §6.4.1)
+ * Requerimiento:  RF-BAN-001..015
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        2.3.0
- * Descripción:    Servicio transaccional del Banco de Reactivos: gestión de las
- *                 4 variantes polimórficas con IDs opacos en matching [CRÍTICA-02],
- *                 Copy-On-Write bajo bloqueo pesimista [ALTA-08], cuotas SaaS
- *                 [MEDIA-02], catálogo normalizado acs_subjects, paráfrasis
- *                 anti-copia, captura rápida en lote, plantillas CSV/XLSX
- *                 protegidas contra CWE-1236 e importación dry-run atómica.
+ * Fecha Creación: 27/10/2026
+ * Descripción:    Servicio transaccional del Banco de Reactivos: gestión de
+ *                 las 4 variantes polimórficas con IDs opacos en matching
+ *                 [CRÍTICA-02], Copy-On-Write bajo bloqueo pesimista
+ *                 [ALTA-08], cuotas SaaS [MEDIA-02], catálogo normalizado
+ *                 acs_subjects, paráfrasis anti-copia, captura rápida en
+ *                 lote, plantillas CSV/XLSX protegidas contra CWE-1236 e
+ *                 importación dry-run atómica.
  * ============================================================================
  */
 

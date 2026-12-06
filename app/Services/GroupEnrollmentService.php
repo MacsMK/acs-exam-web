@@ -6,11 +6,17 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     GroupEnrollmentService.php
- * Ubicación:   app/Services/GroupEnrollmentService.php
- * Descripción: Servicio de dominio para gestión de grupos, inscripción por
- *              folio/QR, verificación de pertenencia y cierre semestral
- *              seguro (RF-GRU-018, MPW-V3 §5.2.1).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        GroupEnrollmentService.php
+ * Ubicación:      app/Services/GroupEnrollmentService.php
+ * Requerimiento:  RF-GRU-001, RF-GRU-003, RF-GRU-007..019, RF-SUS-007,
+ *                 RF-SUS-010, RNF-CON-003
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 27/10/2026
+ * Descripción:    Servicio de dominio para gestión de grupos, inscripción por
+ *                 folio/QR, verificación de pertenencia y cierre semestral
+ *                 seguro (RF-GRU-018, MPW-V3 §5.2.1).
  * ============================================================================
  */
 

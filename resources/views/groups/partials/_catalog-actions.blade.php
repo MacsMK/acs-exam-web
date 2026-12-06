@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: groups/partials/_catalog-actions.blade.php (MPW-V3 §7.8.2, RF-GRU-002) --}}
 {{-- Acciones de un grupo definido en la colección reactiva del catálogo. --}}
 <div class="flex flex-wrap items-center gap-1">
     <x-button ::href="group.url" ::aria-label="'Abrir grupo: ' + group.name"

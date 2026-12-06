@@ -6,14 +6,20 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     AttemptService.php
- * Ubicación:   app/Services/AttemptService.php
- * Descripción: Lógica transaccional de aplicación de examen (Módulo 7)
- *              compartida entre el panel web y la API móvil v1 (MPW-V3 §5.6,
- *              §6.4): validación server-side de ventana y cronómetro,
- *              calificación proporcional en relación de columnas (RF-EVA-002),
- *              omisión de IA en respuestas en blanco (RF-EVA-008) y exposición
- *              de paráfrasis activa (RF-BAN-010).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        AttemptService.php
+ * Ubicación:      app/Services/AttemptService.php
+ * Requerimiento:  RF-EXA-029..052, RF-EVA-001, RF-EVA-002, RF-EVA-008
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 26/10/2026
+ * Descripción:    Lógica transaccional de aplicación de examen (Módulo 7)
+ *                 compartida entre el panel web y la API móvil v1 (MPW-V3
+ *                 §5.6, §6.4): validación server-side de ventana y
+ *                 cronómetro, calificación proporcional en relación de
+ *                 columnas (RF-EVA-002), omisión de IA en respuestas en
+ *                 blanco (RF-EVA-008) y exposición de paráfrasis activa
+ *                 (RF-BAN-010).
  * ============================================================================
  */
 

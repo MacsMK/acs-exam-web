@@ -6,14 +6,20 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     StudentResultService.php
- * Ubicación:   app/Services/StudentResultService.php
- * Descripción: Consultas del estudiante sobre sus propios resultados
- *              (ADR-037): estado «Pendiente de evaluación» (RF-REP-002),
- *              puntos por pregunta y por apartado (RF-REP-004), respuestas y
- *              soluciones de referencia una vez publicada la calificación y
- *              cerrado el acceso al examen (RF-REP-005) y comentarios del
- *              docente sin justificaciones de IA (RF-REP-006).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        StudentResultService.php
+ * Ubicación:      app/Services/StudentResultService.php
+ * Requerimiento:  RF-REP-002..006, RF-EVA-009, RF-EVA-010, RF-EXA-050
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 08/11/2026
+ * Descripción:    Consultas del estudiante sobre sus propios resultados
+ *                 (ADR-037): estado «Pendiente de evaluación» (RF-REP-002),
+ *                 puntos por pregunta y por apartado (RF-REP-004), respuestas
+ *                 y soluciones de referencia una vez publicada la
+ *                 calificación y cerrado el acceso al examen (RF-REP-005) y
+ *                 comentarios del docente sin justificaciones de IA
+ *                 (RF-REP-006).
  * ============================================================================
  */
 

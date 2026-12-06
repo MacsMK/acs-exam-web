@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Componente: x-subscription.commercial-contact (MPW-V3 §7.3, RF-SUS-001) --}}
 @props(['package', 'teacher', 'whatsappNumber'])
 
 @php

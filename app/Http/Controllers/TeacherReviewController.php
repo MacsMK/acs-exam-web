@@ -9,14 +9,15 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        TeacherReviewController.php
  * Ubicación:      app/Http/Controllers/TeacherReviewController.php
- * Requerimiento:  RF-IAR-001..014, RF-EVA-009, RF-EVA-013, RW-11, ADR-059
+ * Requerimiento:  RF-IAR-001..014, RF-EVA-003..013, RF-EXA-052, ADR-059
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        2.0.0
  * Fecha Creación: 08/11/2026
  * Descripción:    Controlador delgado de revisión docente para invocar
  *                 evaluaciones de IA bajo demanda (individual y en lote),
  *                 recotejar y ajustar calificaciones con auditoría inmutable
- *                 (RF-EVA-013), recalcular pending_ai_count y normalizar escala.
+ *                 (RF-EVA-013), recalcular pending_ai_count y normalizar
+ *                 escala.
  * ============================================================================
  */
 

@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        channels.php
  * Ubicación:      routes/channels.php
- * Requerimiento:  RW-12, RW-16, RNF-SEG-004 (Canales Privados Laravel Reverb)
+ * Requerimiento:  RF-REP-016, RNF-SEG-004
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.2.0
  * Fecha Creación: 08/11/2026

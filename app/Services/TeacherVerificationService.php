@@ -9,17 +9,17 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        TeacherVerificationService.php
  * Ubicación:      app/Services/TeacherVerificationService.php
- * Requerimiento:  RF-AUT-001, RW-03, RW-05, ADR-057 (Verificación Híbrida de
- *                 Identidad Docente y Purga Automática LFPDPPP)
+ * Requerimiento:  RF-AUT-001, RF-ADM-001..018, RNF-PRI-002, ADR-057
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        2.0.0
  * Fecha Creación: 18/11/2026
  * Descripción:    Servicio transaccional que centraliza la acreditación
- *                 híbrida de docentes: canje atómico de códigos institucionales,
- *                 recepción privada de comprobantes, reenvío tras rechazo,
- *                 streaming privado endurecido, dictamen administrativo con
- *                 purga física y de metadatos conforme a LFPDPPP, gestión de
- *                 códigos, consultas administrativas y bitácora de auditoría.
+ *                 híbrida de docentes: canje atómico de códigos
+ *                 institucionales, recepción privada de comprobantes, reenvío
+ *                 tras rechazo, streaming privado endurecido, dictamen
+ *                 administrativo con purga física y de metadatos conforme a
+ *                 LFPDPPP, gestión de códigos, consultas administrativas y
+ *                 bitácora de auditoría.
  * ============================================================================
  */
 

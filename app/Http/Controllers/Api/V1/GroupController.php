@@ -6,14 +6,20 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     GroupController.php
- * Ubicación:   app/Http/Controllers/Api/V1/GroupController.php
- * Descripción: api.v1.groups.* (MPM-V3 Tabla 12, MPW-V3 §6.1, §6.3) para la
- *              app móvil: listar grupos (según rol), unirse por folio o QR,
- *              verificar pertenencia por QR/folio, listar alumnos de un grupo
- *              y salir de un grupo (alumno). Cada grupo incluye su materia, el
- *              nombre del docente y, para el alumno, la fecha en que se unió
- *              (ADR-061).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        GroupController.php
+ * Ubicación:      app/Http/Controllers/Api/V1/GroupController.php
+ * Requerimiento:  RF-GRU-002, RF-GRU-004, RF-GRU-007..010, RF-GRU-012,
+ *                 RF-GRU-017, RF-GRU-019
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 26/10/2026
+ * Descripción:    api.v1.groups.* (MPM-V3 Tabla 12, MPW-V3 §6.1, §6.3) para
+ *                 la app móvil: listar grupos (según rol), unirse por folio o
+ *                 QR, verificar pertenencia por QR/folio, listar alumnos de
+ *                 un grupo y salir de un grupo (alumno). Cada grupo incluye
+ *                 su materia, el nombre del docente y, para el alumno, la
+ *                 fecha en que se unió (ADR-061).
  * ============================================================================
  */
 

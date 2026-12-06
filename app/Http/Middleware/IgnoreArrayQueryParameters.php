@@ -9,15 +9,15 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        IgnoreArrayQueryParameters.php
  * Ubicación:      app/Http/Middleware/IgnoreArrayQueryParameters.php
- * Requerimiento:  ACT-WEB-066 (robustez ante parámetros manipulados)
+ * Requerimiento:  RNF-SEG-010
  * Autor:          Calvo Sandoval Miguel Alexander (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 05/12/2026
  * Descripción:    Descarta los parámetros de consulta enviados como arreglo
  *                 (por ejemplo ?search[]=x) en las peticiones GET del panel
  *                 web. Los filtros y formularios de consulta solo envían
- *                 texto, y un arreglo manipulado en la URL provocaba un
- *                 error 500 al convertirse en cadena.
+ *                 texto, y un arreglo manipulado en la URL provocaba un error
+ *                 500 al convertirse en cadena.
  * ============================================================================
  */
 
