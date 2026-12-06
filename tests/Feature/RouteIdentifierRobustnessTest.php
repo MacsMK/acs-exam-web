@@ -14,7 +14,8 @@ declare(strict_types=1);
  * Versión:        1.0.0
  * Fecha Creación: 05/12/2026
  * Descripción:    Verifica que un identificador de ruta no numérico o fuera
- *                 del rango de BIGINT responda 404 en lugar de un error 500,
+ *                 del rango de BIGINT responda 404 en lugar de un error 500
+ *                 (también en las rutas con whereNumber y en la API),
  *                 y que unirse a un grupo con un folio manipulado como
  *                 arreglo muestre su mensaje en español.
  * ============================================================================
@@ -24,6 +25,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class RouteIdentifierRobustnessTest extends TestCase
@@ -77,5 +79,27 @@ class RouteIdentifierRobustnessTest extends TestCase
             ->post('/grupos/unirse', ['access_folio' => ['x']])
             ->assertRedirect('/grupos/unirse')
             ->assertSessionHasErrors(['access_folio' => 'El folio de acceso no tiene un formato válido']);
+    }
+
+    /**
+     * Un identificador mayor que BIGINT en rutas con whereNumber responde 404.
+     *
+     * @return void
+     */
+    public function test_identifiers_out_of_bigint_range_respond_404(): void
+    {
+        $this->seed();
+        $big = '99999999999999999999';
+        $admin = User::where('email', 'admin@acode-solutions.test')->firstOrFail();
+        $student = User::where('email', 'alumno0.demo@acode-solutions.test')->firstOrFail();
+
+        $this->actingAs($admin)->get("/admin/docentes/{$big}/operaciones")->assertNotFound();
+        $this->actingAs($admin)->post("/admin/docentes/{$big}/toggle")->assertNotFound();
+        $this->actingAs($student)->postJson("/intentos/{$big}/presencia")->assertNotFound();
+
+        Sanctum::actingAs($student);
+        $this->getJson("/api/v1/grades/{$big}")
+            ->assertNotFound()
+            ->assertJsonPath('message', 'Recurso no encontrado.');
     }
 }
