@@ -6,14 +6,19 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     StudentResultsTest.php
- * Ubicación:   tests/Feature/Api/StudentResultsTest.php
- * Descripción: Consultas del estudiante sobre sus resultados (ADR-037):
- *              «Pendiente de evaluación» sin calificación parcial
- *              (RF-REP-002), puntos por apartado y pregunta (RF-REP-004),
- *              respuestas y soluciones solo con calificación publicada y
- *              acceso cerrado (RF-REP-005) y comentarios del docente sin
- *              justificaciones de IA (RF-REP-006).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        StudentResultsTest.php
+ * Ubicación:      tests/Feature/Api/StudentResultsTest.php
+ * Requerimiento:  RF-REP-002..006, ADR-037
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 08/11/2026
+ * Descripción:    Consultas del estudiante sobre sus resultados (ADR-037):
+ *                 «Pendiente de evaluación» sin calificación parcial
+ *                 (RF-REP-002), puntos por apartado y pregunta (RF-REP-004),
+ *                 respuestas y soluciones solo con calificación publicada y
+ *                 acceso cerrado (RF-REP-005) y comentarios del docente sin
+ *                 justificaciones de IA (RF-REP-006).
  * ============================================================================
  */
 

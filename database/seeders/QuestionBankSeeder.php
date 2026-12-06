@@ -2,6 +2,23 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        QuestionBankSeeder.php
+ * Ubicación:      database/seeders/QuestionBankSeeder.php
+ * Requerimiento:  RF-BAN-001..010 (datos de demostración del banco)
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 26/10/2026
+ * Descripción:    Semilla del banco de preguntas de demostración: 3 de opción
+ *                 múltiple, 2 de relación de columnas, 2 abiertas y 2 de
+ *                 código, para armar un examen completo sin captura manual.
+ * ============================================================================
+ */
+
 namespace Database\Seeders;
 
 use App\Models\CodeItem;

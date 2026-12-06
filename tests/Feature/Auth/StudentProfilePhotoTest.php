@@ -6,13 +6,17 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     StudentProfilePhotoTest.php
- * Ubicación:   tests/Feature/Auth/StudentProfilePhotoTest.php
- * Requerimiento: RF-AUT-008, RF-AUT-009 (ACT-WEB-038)
- * Descripción: Fotografía opcional del estudiante (JPG o PNG hasta 5 MB) en
- *              el registro web y por API, guardada en disco privado y visible
- *              solo para quien tiene permiso; sin fotografía se muestra la
- *              imagen predeterminada.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        StudentProfilePhotoTest.php
+ * Ubicación:      tests/Feature/Auth/StudentProfilePhotoTest.php
+ * Requerimiento:  RF-AUT-008, RF-AUT-009 (ACT-WEB-038)
+ * Autor:          Meneses Mendoza Elizabeth
+ * Versión:        1.0.0
+ * Fecha Creación: 19/11/2026
+ * Descripción:    Fotografía opcional del estudiante (JPG o PNG hasta 5 MB)
+ *                 en el registro web y por API, guardada en disco privado y
+ *                 visible solo para quien tiene permiso; sin fotografía se
+ *                 muestra la imagen predeterminada.
  * ============================================================================
  */
 

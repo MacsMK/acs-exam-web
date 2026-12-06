@@ -6,12 +6,16 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     AccountProfileTest.php
- * Ubicación:   tests/Feature/Auth/AccountProfileTest.php
- * Requerimiento: RF-AUT-013 (ACT-WEB-050)
- * Descripción: El alumno y el superadministrador consultan sus datos, el aviso
- *              de privacidad y cierran sesión desde "Mi perfil"; el docente
- *              conserva su propio perfil.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        AccountProfileTest.php
+ * Ubicación:      tests/Feature/Auth/AccountProfileTest.php
+ * Requerimiento:  RF-AUT-013 (ACT-WEB-050)
+ * Autor:          Meneses Mendoza Elizabeth
+ * Versión:        1.0.0
+ * Fecha Creación: 19/11/2026
+ * Descripción:    El alumno y el superadministrador consultan sus datos, el
+ *                 aviso de privacidad y cierran sesión desde "Mi perfil"; el
+ *                 docente conserva su propio perfil.
  * ============================================================================
  */
 

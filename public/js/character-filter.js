@@ -1,3 +1,7 @@
+/**
+ * Proyecto: acs-exam-web | Organización: A-Code Solutions
+ * Módulo: character-filter.js (MPW-V3 §7.3, §8.5, RF-AUT-001, RF-AUT-013) - Filtra caracteres no permitidos en nombres y teléfonos de los registros y del perfil docente, incluido el pegado de teléfonos mexicanos
+ */
 (() => {
     const disallowedCharacters = {
         name: /[^\p{L}\p{M} ]/gu,

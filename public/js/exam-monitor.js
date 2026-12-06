@@ -1,3 +1,7 @@
+/**
+ * Proyecto: acs-exam-web | Organización: A-Code Solutions
+ * Módulo: exam-monitor.js (MPW-V3 §7.6, §8.4, RF-EXA-024, RF-EXA-052, RF-REP-016) - Monitoreo en vivo del examen (exams/monitor): conexión con Reverb, estado de la conexión y actualización del avance por consulta al servidor
+ */
 (() => {
     const connectionLabels = {
         connecting: 'Conectando…',

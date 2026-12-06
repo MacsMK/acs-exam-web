@@ -6,12 +6,18 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     TwoFactorSecurityTest.php
- * Ubicación:   tests/Feature/Api/TwoFactorSecurityTest.php
- * Descripción: Protecciones del segundo factor en la API móvil: `demo_code`
- *              solo aparece cuando el correo no sale de verdad, los códigos
- *              vigentes de distintos usuarios nunca coinciden y el endpoint
- *              de verificación tiene límite de intentos.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        TwoFactorSecurityTest.php
+ * Ubicación:      tests/Feature/Api/TwoFactorSecurityTest.php
+ * Requerimiento:  RF-AUT-005, RF-AUT-007
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 02/11/2026
+ * Descripción:    Protecciones del segundo factor en la API móvil:
+ *                 `demo_code` solo aparece cuando el correo no sale de
+ *                 verdad, los códigos vigentes de distintos usuarios nunca
+ *                 coinciden y el endpoint de verificación tiene límite de
+ *                 intentos.
  * ============================================================================
  */
 

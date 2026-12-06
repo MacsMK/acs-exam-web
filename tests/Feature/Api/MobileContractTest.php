@@ -6,13 +6,19 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     MobileContractTest.php
- * Ubicación:   tests/Feature/Api/MobileContractTest.php
- * Descripción: Valida de punta a punta que la API v1 responde exactamente
- *              en la forma que espera el cliente Flutter (acs-exam-mobile,
- *              lib/core/network/api_endpoints.dart y los modelos de
- *              lib/features/*\/data/models), para los puntos que estaban
- *              "pendientes de confirmación con el equipo backend" (DE-03).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        MobileContractTest.php
+ * Ubicación:      tests/Feature/Api/MobileContractTest.php
+ * Requerimiento:  RNF-TEC-002, RF-AUT-001..011, RF-GRU-007..010, RF-EXA-026,
+ *                 RF-REP-003..006
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 26/10/2026
+ * Descripción:    Valida de punta a punta que la API v1 responde exactamente
+ *                 en la forma que espera el cliente Flutter (acs-exam-mobile,
+ *                 lib/core/network/api_endpoints.dart y los modelos de
+ *                 lib/features/*\/data/models), para los puntos que estaban
+ *                 "pendientes de confirmación con el equipo backend" (DE-03).
  * ============================================================================
  */
 

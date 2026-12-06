@@ -1,3 +1,7 @@
+/**
+ * Proyecto: acs-exam-web | Organización: A-Code Solutions
+ * Módulo: exam-create.js (MPW-V3 §7, §8, ADR-043, ADR-056) - Formulario de alta de examen (exams/create): ventana de aplicación y cálculo de fechas de cierre
+ */
 (function () {
     function addMinutes(value, minutes) {
         const date = new Date(value + 'Z');

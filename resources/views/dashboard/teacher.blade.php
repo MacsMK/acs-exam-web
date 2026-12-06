@@ -1,14 +1,5 @@
-{{--
-    ============================================================================
-    A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
-    ============================================================================
-    Archivo:     resources/views/dashboard/teacher.blade.php
-    Ubicación:   resources/views/dashboard/teacher.blade.php
-    Descripción: Panel de control docente con exámenes recientes, accesos de
-                 trabajo, grupos y resumen de calificaciones (MPW-V3 §4.1.2,
-                 §5.2.2, §7.2, §7.3, §7.8.2, §7.9, §8, Tabla 10; MC-V3 §2.4).
-    ============================================================================
---}}
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: dashboard/teacher.blade.php (MPW-V3 §4.1.2, §5.2.2, §7.2, §7.3, §7.8.2, §7.9, §8, Tabla 10; MC-V3 §2.4) --}}
+{{-- Panel de control docente con exámenes recientes, accesos de trabajo, grupos y resumen de calificaciones. --}}
 @extends('layouts.app')
 
 @section('title', 'Panel Docente')

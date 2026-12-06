@@ -6,13 +6,18 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     WebExamIncidentAndErrorsTest.php
- * Ubicación:   tests/Feature/WebExamIncidentAndErrorsTest.php
- * Descripción: Certificación Feature de los ajustes normativos MPW-V3:
- *              reporte de incidentes anti-trampa desde navegador web
- *              (attempts.incident), protección IDOR multi-estudiante, vistas
- *              institucionales de error HTTP 404 con folio ACS- y limpieza de
- *              copy en el registro docente.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        WebExamIncidentAndErrorsTest.php
+ * Ubicación:      tests/Feature/WebExamIncidentAndErrorsTest.php
+ * Requerimiento:  RF-EXA-024, RNF-SEG-004, RNF-SEG-010
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 20/11/2026
+ * Descripción:    Certificación Feature de los ajustes normativos MPW-V3:
+ *                 reporte de incidentes anti-trampa desde navegador web
+ *                 (attempts.incident), protección IDOR multi-estudiante,
+ *                 vistas institucionales de error HTTP 404 con folio ACS- y
+ *                 limpieza de copy en el registro docente.
  * ============================================================================
  */
 

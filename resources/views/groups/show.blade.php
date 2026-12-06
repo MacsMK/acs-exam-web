@@ -1,14 +1,7 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: groups/show.blade.php (MPW-V3 §7.3, §7.4.2, §7.8.2, §8.1–§8.12) --}}
 {{--
-    ============================================================================
-    A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
-    ============================================================================
-    Archivo:     resources/views/groups/show.blade.php
-    Ubicación:   resources/views/groups/show.blade.php
-    Descripción: Vista operativa detallada de grupo escolar y sus 4 apartados
-                 (Estudiantes, Exámenes, Calificaciones y Periodos de Evaluación)
-                 homologada con componentes canónicos A-Code Solutions, cero N+1
-                 y tokens oficiales acode-* (MPW-V3 §7.3, §7.4.2, §7.8.2, §8.1–§8.12).
-    ============================================================================
+    Vista operativa detallada de grupo escolar y sus 4 apartados (Estudiantes, Exámenes, Calificaciones y Periodos
+    de Evaluación) homologada con componentes canónicos A-Code Solutions, cero N+1 y tokens oficiales acode-*.
 --}}
 @extends('layouts.app')
 

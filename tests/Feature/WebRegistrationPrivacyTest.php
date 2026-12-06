@@ -6,13 +6,18 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     WebRegistrationPrivacyTest.php
- * Ubicación:   tests/Feature/WebRegistrationPrivacyTest.php
- * Descripción: Registro por navegador (alumno y docente) con aceptación del
- *              aviso de privacidad versionado: las vistas envían el id del
- *              aviso vigente, el servidor registra la aceptación con la IP y
- *              rechaza un aviso desactualizado o ausente (RF-AUT-001,
- *              RF-AUT-002, RF-AUT-011 — MPW-V3 §7.3, §8.6.1).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        WebRegistrationPrivacyTest.php
+ * Ubicación:      tests/Feature/WebRegistrationPrivacyTest.php
+ * Requerimiento:  RF-AUT-001, RF-AUT-002, RF-AUT-011
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 05/12/2026
+ * Descripción:    Registro por navegador (alumno y docente) con aceptación
+ *                 del aviso de privacidad versionado: las vistas envían el id
+ *                 del aviso vigente, el servidor registra la aceptación con
+ *                 la IP y rechaza un aviso desactualizado o ausente
+ *                 (RF-AUT-001, RF-AUT-002, RF-AUT-011 — MPW-V3 §7.3, §8.6.1).
  * ============================================================================
  */
 

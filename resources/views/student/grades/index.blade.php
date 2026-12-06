@@ -1,14 +1,5 @@
-{{--
-    ============================================================================
-    A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
-    ============================================================================
-    Archivo:     resources/views/student/grades/index.blade.php
-    Ubicación:   resources/views/student/grades/index.blade.php
-    Descripción: Vista de Mis Calificaciones e Historial Académico del estudiante
-                 homologada al UI Kit A-Code (RF-REP-003, RF-REP-007, RF-REP-012;
-                 MPW-V3 §7.3, §7.4.2, §7.8.2, §8.1–§8.4; MC-V3 §2.4).
-    ============================================================================
---}}
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: student/grades/index.blade.php (RF-REP-003, RF-REP-007, RF-REP-012; MPW-V3 §7.3, §7.4.2, §7.8.2, §8.1–§8.4; MC-V3 §2.4) --}}
+{{-- Vista de Mis Calificaciones e Historial Académico del estudiante homologada al UI Kit A-Code. --}}
 @extends('layouts.app')
 
 @section('title', 'Mis Calificaciones')

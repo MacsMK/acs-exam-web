@@ -6,13 +6,19 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     FrontendViewRenderingTest.php
- * Ubicación:   tests/Feature/FrontendViewRenderingTest.php
- * Descripción: Suite de certificación del Frontend Web y UI Kit institucional
- *              A-Code Solutions (§7 y §8 de MPW-V3): renderizado 100% íntegro de
- *              rutas públicas de autenticación (login, registros, 2FA), dashboards
- *              operativos (docente y alumno), vistas de gestión académica docente
- *              y runner/dictamen de evaluación para alumnos.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        FrontendViewRenderingTest.php
+ * Ubicación:      tests/Feature/FrontendViewRenderingTest.php
+ * Requerimiento:  MPW-V3 §7 y §8, RF-AUT-001, RF-AUT-002, RF-REP-001
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 02/11/2026
+ * Descripción:    Suite de certificación del Frontend Web y UI Kit
+ *                 institucional A-Code Solutions (§7 y §8 de MPW-V3):
+ *                 renderizado 100% íntegro de rutas públicas de autenticación
+ *                 (login, registros, 2FA), dashboards operativos (docente y
+ *                 alumno), vistas de gestión académica docente y
+ *                 runner/dictamen de evaluación para alumnos.
  * ============================================================================
  */
 

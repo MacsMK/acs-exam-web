@@ -1,13 +1,5 @@
-{{--
-    ============================================================================
-    A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
-    ============================================================================
-    Archivo:     resources/views/groups/join.blade.php
-    Ubicación:   resources/views/groups/join.blade.php
-    Descripción: Formulario institucional para que el alumno se inscriba a un grupo
-                 mediante folio alfanumérico (MPW-V3 §7.3, §7.8.2, §8.5; MC-V3 §2.4).
-    ============================================================================
---}}
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: groups/join.blade.php (MPW-V3 §7.3, §7.8.2, §8.5; MC-V3 §2.4) --}}
+{{-- Formulario institucional para que el alumno se inscriba a un grupo mediante folio alfanumérico. --}}
 @extends('layouts.app')
 
 @section('title', 'Unirme a un grupo')

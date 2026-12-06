@@ -2,6 +2,24 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        HelpNavigationTest.php
+ * Ubicación:      tests/Feature/HelpNavigationTest.php
+ * Requerimiento:  MPW-V3 §7.1 y §7.8.1 (Ayuda y soporte técnico), ADR-057,
+ *                 ADR-060
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 24/11/2026
+ * Descripción:    Ayuda y soporte técnico: acceso sin sesión, destinos del
+ *                 pie de página, enlace para saltar al contenido, respeto de
+ *                 la verificación y el plan del docente, y atajos por rol.
+ * ============================================================================
+ */
+
 namespace Tests\Feature;
 
 use App\Models\TeacherVerification;

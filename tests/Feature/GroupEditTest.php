@@ -6,12 +6,16 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     GroupEditTest.php
- * Ubicación:   tests/Feature/GroupEditTest.php
- * Requerimiento: RF-GRU-001, RF-GRU-003 (ACT-WEB-020, BD01-2026-032)
- * Descripción: Descripción opcional al crear un grupo y modificación de
- *              nombre, materia y descripción solo en grupos activos y por
- *              el docente que los administra.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        GroupEditTest.php
+ * Ubicación:      tests/Feature/GroupEditTest.php
+ * Requerimiento:  RF-GRU-001, RF-GRU-003 (ACT-WEB-020, BD01-2026-032)
+ * Autor:          Meneses Mendoza Elizabeth
+ * Versión:        1.0.0
+ * Fecha Creación: 22/11/2026
+ * Descripción:    Descripción opcional al crear un grupo y modificación de
+ *                 nombre, materia y descripción solo en grupos activos y por
+ *                 el docente que los administra.
  * ============================================================================
  */
 

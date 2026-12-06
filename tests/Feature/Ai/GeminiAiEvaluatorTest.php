@@ -13,10 +13,12 @@ declare(strict_types=1);
  *                 RNF-PRI-001, RNF-CON-002, ADR-041, ADR-059
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        2.0.0
+ * Fecha Creación: 08/11/2026
  * Descripción:    Pruebas automatizadas del evaluador asistido por IA Google
- *                 Gemini (modelo predeterminado gemini-3.5-flash-lite): evaluación
- *                 semántica con contexto pedagógico sin PII (LFPDPPP),
- *                 bandera is_fallback, degradación resiliente y Circuit Breaker.
+ *                 Gemini (modelo predeterminado gemini-3.5-flash-lite):
+ *                 evaluación semántica con contexto pedagógico sin PII
+ *                 (LFPDPPP), bandera is_fallback, degradación resiliente y
+ *                 Circuit Breaker.
  * ============================================================================
  */
 

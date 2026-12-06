@@ -2,6 +2,24 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        SuperAdminManagementTest.php
+ * Ubicación:      tests/Feature/Admin/SuperAdminManagementTest.php
+ * Requerimiento:  RF-ADM-001, RF-ADM-003..006, RF-SUS-004, ADR-057
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 09/11/2026
+ * Descripción:    Panel del superadministrador: menú exclusivo del rol,
+ *                 bloqueo del docente, suspensión y reactivación de cuentas
+ *                 docentes, asignación de paquete y estado de pago, y regreso
+ *                 al listado filtrado.
+ * ============================================================================
+ */
+
 namespace Tests\Feature\Admin;
 
 use App\Models\SubscriptionPackage;

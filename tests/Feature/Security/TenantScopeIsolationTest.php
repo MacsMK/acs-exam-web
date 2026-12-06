@@ -9,9 +9,11 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        TenantScopeIsolationTest.php
  * Ubicación:      tests/Feature/Security/TenantScopeIsolationTest.php
- * Requerimiento:  RF-AUT / MPW-V3 §6.6 / SEC-02 (Aislamiento Multi-Docente)
+ * Requerimiento:  RNF-SEG-004 (Separación de información entre docentes),
+ *                 MPW-V3 §6.6
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
+ * Fecha Creación: 08/11/2026
  * Descripción:    Pruebas automatizadas que certifican que TenantTeacherScope
  *                 aísla automáticamente las consultas Eloquent de docentes.
  * ============================================================================

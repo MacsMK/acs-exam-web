@@ -6,10 +6,15 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     SubscriptionLimitServiceTest.php
- * Ubicación:   tests/Feature/SubscriptionLimitServiceTest.php
- * Descripción: Pruebas automatizadas del servicio transaccional de límites
- *              y cuotas SaaS (RF-SUS-001..015, RF-SUS-010, RW-01..04).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        SubscriptionLimitServiceTest.php
+ * Ubicación:      tests/Feature/SubscriptionLimitServiceTest.php
+ * Requerimiento:  RF-SUS-007..010, RF-GRU-014, RF-GRU-020
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 08/11/2026
+ * Descripción:    Pruebas automatizadas del servicio transaccional de límites
+ *                 y cuotas SaaS (RF-SUS-001..015, RF-SUS-010, RW-01..04).
  * ============================================================================
  */
 

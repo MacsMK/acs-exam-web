@@ -6,11 +6,16 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     ErrorPagesTest.php
- * Ubicación:   tests/Feature/ErrorPagesTest.php
- * Actividad:   ACT-WEB-055 (MPW-V3 §6.6.2, §7.3, §8.2)
- * Descripción: Las páginas de error 403, 404 y 500 usan la plantilla común,
- *              los componentes del UI Kit y muestran el folio de incidente.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        ErrorPagesTest.php
+ * Ubicación:      tests/Feature/ErrorPagesTest.php
+ * Requerimiento:  RNF-SEG-010
+ * Autor:          Meneses Mendoza Elizabeth
+ * Versión:        1.0.0
+ * Fecha Creación: 20/11/2026
+ * Descripción:    Las páginas de error 403, 404 y 500 usan la plantilla
+ *                 común, los componentes del UI Kit y muestran el folio de
+ *                 incidente.
  * ============================================================================
  */
 

@@ -6,10 +6,17 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     StudentWebModuleComplianceTest.php
- * Ubicación:   tests/Feature/StudentWebModuleComplianceTest.php
- * Descripción: Suite de certificación normativa y funcional del módulo web del
- *              estudiante en acs-exam-web (MPW-V3 §7 y §8, MC-V3, P-01 a P-226).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        StudentWebModuleComplianceTest.php
+ * Ubicación:      tests/Feature/StudentWebModuleComplianceTest.php
+ * Requerimiento:  RF-GRU-007..012, RF-GRU-017, RF-EXA-028, RF-EVA-009,
+ *                 RF-REP-003, RF-REP-005, RF-REP-007
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 09/11/2026
+ * Descripción:    Suite de certificación normativa y funcional del módulo web
+ *                 del estudiante en acs-exam-web (MPW-V3 §7 y §8, MC-V3, P-01
+ *                 a P-226).
  * ============================================================================
  */
 

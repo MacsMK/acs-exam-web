@@ -6,13 +6,17 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     WebTwoFactorResendTest.php
- * Ubicación:   tests/Feature/Auth/WebTwoFactorResendTest.php
- * Requerimiento: RF-AUT-006 (ACT-WEB-047)
- * Descripción: Reenvío del código del segundo paso en la web: espera de 60
- *              segundos desde el último envío, invalidación del código
- *              anterior, disponible para todos los roles y solo con una
- *              verificación pendiente en la sesión.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        WebTwoFactorResendTest.php
+ * Ubicación:      tests/Feature/Auth/WebTwoFactorResendTest.php
+ * Requerimiento:  RF-AUT-006 (ACT-WEB-047)
+ * Autor:          Meneses Mendoza Elizabeth
+ * Versión:        1.0.0
+ * Fecha Creación: 19/11/2026
+ * Descripción:    Reenvío del código del segundo paso en la web: espera de 60
+ *                 segundos desde el último envío, invalidación del código
+ *                 anterior, disponible para todos los roles y solo con una
+ *                 verificación pendiente en la sesión.
  * ============================================================================
  */
 

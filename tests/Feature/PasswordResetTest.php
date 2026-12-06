@@ -2,6 +2,24 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        PasswordResetTest.php
+ * Ubicación:      tests/Feature/PasswordResetTest.php
+ * Requerimiento:  RF-AUT-016
+ * Autor:          Mejía Espinosa Uriel
+ * Versión:        1.0.0
+ * Fecha Creación: 01/12/2026
+ * Descripción:    Recuperación de contraseña web: enlace en el inicio de
+ *                 sesión, solicitud con respuesta uniforme sin revelar
+ *                 correos registrados, pantalla de restablecimiento y rechazo
+ *                 de tokens inválidos.
+ * ============================================================================
+ */
+
 namespace Tests\Feature;
 
 use App\Models\User;

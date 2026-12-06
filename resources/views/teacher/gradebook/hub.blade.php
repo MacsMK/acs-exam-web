@@ -1,14 +1,5 @@
-{{--
-    ============================================================================
-    A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
-    ============================================================================
-    Archivo:     resources/views/teacher/gradebook/hub.blade.php
-    Ubicación:   resources/views/teacher/gradebook/hub.blade.php
-    Descripción: Hub concentrador de control de calificaciones y periodos de
-                 evaluación por grupo escolar, homologado con UI Kit A-Code
-                 (MPW-V3 §7.3, §7.4.2, §7.8.2, §8.1–§8.12; MC-V3 §2.4).
-    ============================================================================
---}}
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: teacher/gradebook/hub.blade.php (MPW-V3 §7.3, §7.4.2, §7.8.2, §8.1–§8.12; MC-V3 §2.4) --}}
+{{-- Hub concentrador de control de calificaciones y periodos de evaluación por grupo escolar, homologado con UI Kit A-Code. --}}
 @extends('layouts.app')
 
 @section('title', 'Control de calificaciones')

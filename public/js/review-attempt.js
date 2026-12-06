@@ -1,3 +1,7 @@
+/**
+ * Proyecto: acs-exam-web | Organización: A-Code Solutions
+ * Módulo: review-attempt.js (MPW-V3 §7, §8, RF-IAR-002, RW-11) - Revisión docente de una entrega (exams/review-attempt): borrador de puntajes y notas, y aviso antes de reevaluar con IA
+ */
 window.acodeReviewAttempt = function (skipReevaluationWarning, refreshAvailable) {
     const reloadDraftKey = 'acodeReviewReloadDraft';
 

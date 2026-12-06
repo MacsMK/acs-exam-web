@@ -12,7 +12,9 @@ declare(strict_types=1);
  * Requerimiento:  RF-SUS-001, RF-SUS-008, RW-01, MC-V3
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
- * Descripción:    Pruebas de renderizado y visualización de planes en la Landing Page.
+ * Fecha Creación: 08/11/2026
+ * Descripción:    Pruebas de renderizado y visualización de planes en la
+ *                 Landing Page.
  * ============================================================================
  */
 

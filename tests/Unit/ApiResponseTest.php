@@ -6,12 +6,17 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     ApiResponseTest.php
- * Ubicación:   tests/Unit/ApiResponseTest.php
- * Descripción: Verifica la serialización JSON de la envoltura de la API
- *              (ADR-021): los decimales exactos conservan su parte
- *              fraccionaria para que el cliente móvil (Dart) los lea como
- *              `double`, y los acentos no se escapan.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        ApiResponseTest.php
+ * Ubicación:      tests/Unit/ApiResponseTest.php
+ * Requerimiento:  RNF-TEC-002, RNF-SEG-010, ADR-021
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 02/11/2026
+ * Descripción:    Verifica la serialización JSON de la envoltura de la API
+ *                 (ADR-021): los decimales exactos conservan su parte
+ *                 fraccionaria para que el cliente móvil (Dart) los lea como
+ *                 `double`, y los acentos no se escapan.
  * ============================================================================
  */
 

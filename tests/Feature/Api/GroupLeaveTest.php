@@ -6,13 +6,18 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     GroupLeaveTest.php
- * Ubicación:   tests/Feature/Api/GroupLeaveTest.php
- * Descripción: Salida voluntaria de un grupo en la API móvil (RF-GRU-012,
- *              RF-GRU-017, ADR-036): rechazo mientras haya un intento en
- *              curso del grupo sin finalizarlo, conservación de la evidencia
- *              académica, ocultamiento de resultados al alumno y control de
- *              roles y pertenencia.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        GroupLeaveTest.php
+ * Ubicación:      tests/Feature/Api/GroupLeaveTest.php
+ * Requerimiento:  RF-GRU-012, RF-GRU-017, ADR-036
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 08/11/2026
+ * Descripción:    Salida voluntaria de un grupo en la API móvil (RF-GRU-012,
+ *                 RF-GRU-017, ADR-036): rechazo mientras haya un intento en
+ *                 curso del grupo sin finalizarlo, conservación de la
+ *                 evidencia académica, ocultamiento de resultados al alumno y
+ *                 control de roles y pertenencia.
  * ============================================================================
  */
 

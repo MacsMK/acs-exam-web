@@ -2,6 +2,24 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        GeminiDemoSeeder.php
+ * Ubicación:      database/seeders/GeminiDemoSeeder.php
+ * Requerimiento:  RF-IAR-001..014, RF-EVA-004..013, ADR-059 (datos de
+ *                 demostración)
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 24/11/2026
+ * Descripción:    Semilla opcional que carga cuentas, grupos, periodos y
+ *                 entregas ficticias para probar la evaluación asistida por
+ *                 IA en la web local; no forma parte de DatabaseSeeder.
+ * ============================================================================
+ */
+
 namespace Database\Seeders;
 
 use App\Models\EvaluationPeriod;

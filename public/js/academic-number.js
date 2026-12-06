@@ -1,3 +1,7 @@
+/**
+ * Proyecto: acs-exam-web | Organización: A-Code Solutions
+ * Módulo: academic-number.js (MPW-V3 §7.3, §8.3.4, §8.5) - Limita la captura de puntajes y ponderaciones a números académicos válidos en los campos del UI Kit (x-form.input)
+ */
 (function () {
     function permitsInsertion(input, text) {
         const { value, selectionStart, selectionEnd } = input;

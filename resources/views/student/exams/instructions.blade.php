@@ -1,14 +1,5 @@
-{{--
-    ============================================================================
-    A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
-    ============================================================================
-    Archivo:     resources/views/student/exams/instructions.blade.php
-    Ubicación:   resources/views/student/exams/instructions.blade.php
-    Descripción: Pantalla de instrucciones previas y confirmación expresa antes
-                 de iniciar examen contrarreloj (RF-EXA-028, RF-EXA-029, RW-25;
-                 MPW-V3 §7.3, §7.4.2, §7.7, §8.1–§8.3; MC-V3 §2.4).
-    ============================================================================
---}}
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: student/exams/instructions.blade.php (RF-EXA-028, RF-EXA-029, RW-25; MPW-V3 §7.3, §7.4.2, §7.7, §8.1–§8.3; MC-V3 §2.4) --}}
+{{-- Pantalla de instrucciones previas y confirmación expresa antes de iniciar examen contrarreloj. --}}
 @extends('layouts.app')
 
 @section('title', 'Instrucciones del Examen · ' . $exam->title)

@@ -1,3 +1,7 @@
+/**
+ * Proyecto: acs-exam-web | Organización: A-Code Solutions
+ * Módulo: catalog-search.js (MPW-V3 §7.8.2, §8.8) - Búsqueda en vivo de los catálogos (x-search-filter): actualiza resultados, historial del navegador y botón para limpiar
+ */
 (() => {
     for (const form of document.querySelectorAll('[data-catalog-search]')) {
         const resultsId = form.dataset.catalogSearch;

@@ -6,12 +6,17 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     PublicPrivacyNoticeTest.php
- * Ubicación:   tests/Feature/Api/PublicPrivacyNoticeTest.php
- * Descripción: api.v1.privacy.current (ADR-034): la app móvil lee el aviso de
- *              privacidad vigente sin sesión, antes de registrarse
- *              (RF-AUT-011), y el registro de alumno guarda la aceptación de
- *              esa misma versión.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        PublicPrivacyNoticeTest.php
+ * Ubicación:      tests/Feature/Api/PublicPrivacyNoticeTest.php
+ * Requerimiento:  RF-AUT-011, ADR-034
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 08/11/2026
+ * Descripción:    api.v1.privacy.current (ADR-034): la app móvil lee el aviso
+ *                 de privacidad vigente sin sesión, antes de registrarse
+ *                 (RF-AUT-011), y el registro de alumno guarda la aceptación
+ *                 de esa misma versión.
  * ============================================================================
  */
 

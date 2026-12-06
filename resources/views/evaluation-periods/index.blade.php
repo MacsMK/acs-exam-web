@@ -1,14 +1,7 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: evaluation-periods/index.blade.php (RF-CAL-001..005, RW-28..31, MPW-V3 §7.3, §7.4.2, §8.1–§8.12) --}}
 {{--
-    ============================================================================
-    A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
-    ============================================================================
-    Archivo:     resources/views/evaluation-periods/index.blade.php
-    Ubicación:   resources/views/evaluation-periods/index.blade.php
-    Descripción: Gestión operativa y configuración de periodos de evaluación
-                 (parciales) y ponderaciones porcentuales por grupo escolar con
-                 validación aritmética al 100% en tiempo real y tokens acode-*
-                 (RF-CAL-001..005, RW-28..31, MPW-V3 §7.3, §7.4.2, §8.1–§8.12).
-    ============================================================================
+    Gestión operativa y configuración de periodos de evaluación (parciales) y ponderaciones porcentuales por grupo
+    escolar con validación aritmética al 100% en tiempo real y tokens acode-*.
 --}}
 @extends('layouts.app')
 
