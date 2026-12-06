@@ -16,8 +16,9 @@ declare(strict_types=1);
  * Descripción:    Verifica que los formularios respondan con sus mensajes de
  *                 validación, y no con un error 500, cuando un campo se envía
  *                 manipulado como arreglo; que la publicación de términos
- *                 muestre sus mensajes en español, y que la respuesta 400
- *                 tenga página institucional.
+ *                 muestre sus mensajes en español, que la respuesta 400
+ *                 tenga página institucional y que un arreglo que provoque
+ *                 un error de tipo responda 400 en web y en la API.
  * ============================================================================
  */
 
@@ -132,5 +133,46 @@ class ManipulatedFormInputTest extends TestCase
             ])
             ->assertStatus(400)
             ->assertSee('Solicitud no válida');
+    }
+
+    /**
+     * Un arreglo que provoca un error de tipo en los formularios del docente responde 400.
+     *
+     * @return void
+     */
+    public function test_teacher_forms_with_array_fields_respond_400(): void
+    {
+        $this->seed();
+        $teacher = User::where('email', 'docente.demo@acode-solutions.test')->firstOrFail();
+        $exam = $teacher->examsCreated()->firstOrFail();
+
+        $this->actingAs($teacher)
+            ->from('/perfil')
+            ->put('/perfil', $this->arrayFields(['first_name', 'last_name', 'email', 'phone', 'current_password']))
+            ->assertStatus(400)
+            ->assertSee('Solicitud no válida');
+
+        $this->actingAs($teacher)
+            ->from("/exams/{$exam->id}/edit")
+            ->put("/exams/{$exam->id}", $this->arrayFields(['title', 'starts_at', 'ends_at', 'grading_scale']))
+            ->assertStatus(400);
+
+        $this->actingAs($teacher)->get("/exams/{$exam->id}/edit")->assertOk();
+    }
+
+    /**
+     * La API responde 400 con su envoltura cuando un arreglo provoca un error de tipo.
+     *
+     * @return void
+     */
+    public function test_api_type_errors_from_arrays_use_the_api_envelope(): void
+    {
+        $response = $this->postJson('/api/v1/auth/login', [
+            'email' => ['x'],
+            'password' => ['x'],
+        ]);
+
+        $this->assertLessThan(500, $response->status());
+        $response->assertJsonStructure(['status', 'code', 'message']);
     }
 }

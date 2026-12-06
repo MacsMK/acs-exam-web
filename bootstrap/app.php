@@ -1,6 +1,7 @@
 <?php
 
 use App\Support\ApiResponse;
+use App\Support\ManipulatedInput;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -46,6 +47,20 @@ return Application::configure(basePath: dirname(__DIR__))
         // Toda excepción no capturada bajo api/* respeta la envoltura
         // uniforme de la API v1 (MPM-V3 §6.5.2), no el formato nativo de
         // Laravel para 422/401/403/404/500 — ver App\Support\ApiResponse.
+        // Un campo enviado como arreglo en una petición manipulada responde
+        // 400 (página institucional o envoltura de la API) en lugar de 500.
+        $exceptions->render(function (Throwable $e, Request $request) {
+            if (! ManipulatedInput::caused($e, $request)) {
+                return null;
+            }
+
+            if ($request->is('api/*')) {
+                return ApiResponse::error('Los datos enviados no tienen el formato esperado.', 400);
+            }
+
+            return response()->view('errors.400', [], 400);
+        });
+
         $exceptions->render(function (Throwable $e, Request $request) {
             if (! $request->is('api/*')) {
                 return null;
