@@ -9,13 +9,13 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        Subject.php
  * Ubicación:      app/Models/Subject.php
- * Requerimiento:  RF-BAN (Normalización de Asignaturas / Materias, Módulo 5)
+ * Requerimiento:  RF-BAN-005, RF-BAN-015
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 12/11/2026
  * Descripción:    Modelo Eloquent de acs_subjects: catálogo normalizado de
- *                 materias por docente con aislamiento multi-tenant
- *                 (MPW-V3 §2.3.4, §6.6) y utilidades puras de limpieza y
+ *                 materias por docente con aislamiento multi-tenant (MPW-V3
+ *                 §2.3.4, §6.6) y utilidades puras de limpieza y
  *                 normalización canónica Unicode/ASCII.
  * ============================================================================
  */

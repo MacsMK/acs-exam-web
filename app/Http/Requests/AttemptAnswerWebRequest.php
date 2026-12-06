@@ -6,11 +6,16 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     AttemptAnswerWebRequest.php
- * Ubicación:   app/Http/Requests/AttemptAnswerWebRequest.php
- * Descripción: Validación de envío de respuesta en aplicación de examen web
- *              con integridad biyectiva en relación de columnas [CRÍTICA-03]
- *              (attempts.answer, MPW-V3 §6.3, Tabla 18).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        AttemptAnswerWebRequest.php
+ * Ubicación:      app/Http/Requests/AttemptAnswerWebRequest.php
+ * Requerimiento:  RF-EXA-031, RF-EXA-033, RF-EXA-035..039
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 27/10/2026
+ * Descripción:    Validación de envío de respuesta en aplicación de examen
+ *                 web con integridad biyectiva en relación de columnas
+ *                 [CRÍTICA-03] (attempts.answer, MPW-V3 §6.3, Tabla 18).
  * ============================================================================
  */
 

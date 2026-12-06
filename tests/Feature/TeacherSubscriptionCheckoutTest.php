@@ -526,7 +526,8 @@ class TeacherSubscriptionCheckoutTest extends TestCase
         $basic = SubscriptionPackage::where('tier', 'basic')->firstOrFail();
         $advanced = SubscriptionPackage::where('tier', 'advanced')->firstOrFail();
 
-        // 1. Flujo overlay: rechazo tarjeta 0002 -> regresa a dashboard con onboarding_selected_package_id, error payment_gateway y sin flashear PAN/CVV/vigencia
+        // 1. Flujo overlay: rechazo tarjeta 0002 -> regresa a dashboard con onboarding_selected_package_id, error
+        // payment_gateway y sin flashear PAN/CVV/vigencia
         $teacherCard = $this->createVerifiedTeacherAwaitingOnboarding();
 
         $this->actingAs($teacherCard)

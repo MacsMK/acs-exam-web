@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: student/grades/partials/_attempts.blade.php (MPW-V3 §8.4, RF-REP-003, RF-REP-007) --}}
 <section class="space-y-3">
     <x-section-header
         title="Calificaciones de exámenes"

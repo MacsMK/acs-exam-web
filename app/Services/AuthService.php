@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Services/AuthService.php
  * Requerimiento:  RF-AUT-001..011, RF-PRI-001, ADR-031, ADR-035, ADR-057
  * Autor:          Equipo 4 (A-Code Solutions)
- * Versión:        2.1.0
+ * Versión:        2.2.0
  * Fecha Creación: 26/10/2026
  * Descripción:    Servicio transaccional compartido entre el panel web y la
  *                 API móvil v1 para registro de docentes y alumnos, acreditación
@@ -26,6 +26,7 @@ use App\Models\PrivacyAcceptance;
 use App\Models\PrivacyNotice;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
@@ -139,7 +140,7 @@ class AuthService
      * @param PrivacyNotice|null $acceptedNotice Aviso mostrado y validado en el formulario web.
      * @return User Cuenta creada.
      *
-     * @throws ValidationException Si la acreditación docente falla en validación de negocio.
+     * @throws ValidationException Si la acreditación docente falla en validación de negocio o el correo ya existe.
      * @throws Throwable Si ocurre un error en persistencia o envío 2FA.
      */
     public function register(
@@ -212,6 +213,13 @@ class AuthService
 
                 return $user;
             });
+        } catch (UniqueConstraintViolationException) {
+            // Dos envíos simultáneos con el mismo correo pasan la validación; el segundo responde como duplicado.
+            $this->teacherVerificationService->purgeDocumentPath($storedDocumentPath);
+
+            throw ValidationException::withMessages([
+                'email' => ['Este correo electrónico ya está registrado'],
+            ]);
         } catch (Throwable $e) {
             $this->teacherVerificationService->purgeDocumentPath($storedDocumentPath);
             throw $e;

@@ -9,13 +9,14 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        EloquentExamRepository.php
  * Ubicación:      app/Repositories/Eloquent/EloquentExamRepository.php
- * Requerimiento:  RF-EXA (Armado y Aplicación de Exámenes, MPW-V3 §2.4 y §6.7)
+ * Requerimiento:  RF-EXA-001..024
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.1.0
  * Fecha Creación: 28/10/2026
  * Descripción:    Implementación Eloquent del repositorio de exámenes con
- *                 Eager Loading (with, withCount, withSum), paginación en SQL,
- *                 KPIs agregados, ciclo de vida transaccional y recoteje.
+ *                 Eager Loading (with, withCount, withSum), paginación en
+ *                 SQL, KPIs agregados, ciclo de vida transaccional y
+ *                 recoteje.
  * ============================================================================
  */
 
@@ -356,7 +357,8 @@ class EloquentExamRepository implements ExamRepositoryInterface
         $weighted = DB::table('acs_period_exam_weights as w')->join('acs_exam_group as a', 'w.application_id', '=', 'a.id')
             ->where('a.exam_id', $exam->id)->whereNotIn('a.group_id', $retainedGroupIds)->exists();
         if ($weighted) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['group_ids' => 'Retira primero la ponderación de la aplicación en su periodo de evaluación']);
+            throw \Illuminate\Validation\ValidationException::withMessages(['group_ids' => 'Retira primero la '
+                . 'ponderación de la aplicación en su periodo de evaluación']);
         }
     }
 
@@ -715,7 +717,8 @@ class EloquentExamRepository implements ExamRepositoryInterface
     private static function foldUserFieldSqlExpression(string $column, string $driver): string
     {
         if ($driver === 'pgsql') {
-            return "translate(lower(COALESCE({$column}, '')), 'áéíóúàèìòùäëïöüâêîôûãõñçÁÉÍÓÚÀÈÌÒÙÄËÏÖÜÂÊÎÔÛÃÕÑÇ', 'aeiouaeiouaeiouaeiouaoncaeiouaeiouaeiouaeiouaonc')";
+            return "translate(lower(COALESCE({$column}, '')), 'áéíóúàèìòùäëïöüâêîôûãõñçÁÉÍÓÚÀÈÌÒÙÄËÏÖÜÂÊÎÔÛÃÕÑÇ', "
+                . "'aeiouaeiouaeiouaeiouaoncaeiouaeiouaeiouaeiouaonc')";
         }
 
         $expr = "LOWER(COALESCE({$column}, ''))";

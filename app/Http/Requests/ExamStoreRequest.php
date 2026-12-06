@@ -9,13 +9,14 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        ExamStoreRequest.php
  * Ubicación:      app/Http/Requests/ExamStoreRequest.php
- * Requerimiento:  RW-19, RW-20, RW-21, RW-25, RW-26, RW-27
+ * Requerimiento:  RF-EXA-006, RF-EXA-011, RF-EXA-017, RF-EXA-018
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.1.0
  * Fecha Creación: 26/10/2026
- * Descripción:    FormRequest de alta de examen (datos base): título, escala de
- *                 calificación, visibilidad del resultado, incidentes máximos,
- *                 ventana de aplicación y grupos abiertos del docente (ADR-017).
+ * Descripción:    FormRequest de alta de examen (datos base): título, escala
+ *                 de calificación, visibilidad del resultado, incidentes
+ *                 máximos, ventana de aplicación y grupos abiertos del
+ *                 docente (ADR-017).
  * ============================================================================
  */
 

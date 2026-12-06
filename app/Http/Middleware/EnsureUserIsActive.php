@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        EnsureUserIsActive.php
  * Ubicación:      app/Http/Middleware/EnsureUserIsActive.php
- * Requerimiento:  RF-AUT-003, RF-ADM-001
+ * Requerimiento:  RF-ADM-003, RF-AUT-003, RNF-SEG-003
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 27/11/2026

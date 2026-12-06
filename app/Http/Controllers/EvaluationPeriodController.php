@@ -6,11 +6,19 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     EvaluationPeriodController.php
- * Ubicación:   app/Http/Controllers/EvaluationPeriodController.php
- * Descripción: Gestión de periodos de evaluación y sábana de calificaciones
- *              (RF-CAL-001..005, RF-CAL-009, RF-CAL-012, RF-CAL-017,
- *               RF-CAL-021, RF-CAL-027, RW-28..31, MPW-V3 §5.2.1, §6.1).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        EvaluationPeriodController.php
+ * Ubicación:      app/Http/Controllers/EvaluationPeriodController.php
+ * Requerimiento:  RF-CAL-001..006, RF-CAL-009, RF-CAL-012, RF-CAL-013,
+ *                 RF-CAL-021, RF-CAL-022, RF-CAL-027, RF-REP-014, RF-REP-015,
+ *                 RNF-SEG-004
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 08/11/2026
+ * Descripción:    Gestión de periodos de evaluación y sábana de
+ *                 calificaciones (RF-CAL-001..005, RF-CAL-009, RF-CAL-012,
+ *                 RF-CAL-017, RF-CAL-021, RF-CAL-027, RW-28..31, MPW-V3
+ *                 §5.2.1, §6.1).
  * ============================================================================
  */
 

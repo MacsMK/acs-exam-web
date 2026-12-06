@@ -1,4 +1,4 @@
-{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: evaluation-periods/edit.blade.php --}}
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: evaluation-periods/edit.blade.php (MPW-V3 §8.5, RF-CAL-001) --}}
 @extends('layouts.app')
 
 @section('title', 'Editar periodo')

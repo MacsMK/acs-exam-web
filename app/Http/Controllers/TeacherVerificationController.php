@@ -126,7 +126,8 @@ class TeacherVerificationController extends Controller
             ->route('dashboard')
             ->with(
                 'status',
-                '¡Bienvenido! Tu cuenta docente fue acreditada con éxito mediante código institucional. Elige y confirma tu paquete o inicia tu prueba gratuita para comenzar.',
+                '¡Bienvenido! Tu cuenta docente fue acreditada con éxito mediante código institucional. Elige y '
+                    . 'confirma tu paquete o inicia tu prueba gratuita para comenzar.',
             );
     }
 }

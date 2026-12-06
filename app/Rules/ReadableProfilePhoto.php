@@ -2,6 +2,23 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        ReadableProfilePhoto.php
+ * Ubicación:      app/Rules/ReadableProfilePhoto.php
+ * Requerimiento:  RF-AUT-008, RF-AUT-014, RNF-SEG-007
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 28/11/2026
+ * Descripción:    Regla de validación que confirma que la fotografía de
+ *                 perfil es una imagen JPEG o PNG legible y completa, con GD
+ *                 o Imagick, antes de guardarla en el disco privado.
+ * ============================================================================
+ */
+
 namespace App\Rules;
 
 use Closure;

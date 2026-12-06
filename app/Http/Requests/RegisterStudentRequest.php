@@ -6,10 +6,15 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     RegisterStudentRequest.php
- * Ubicación:   app/Http/Requests/RegisterStudentRequest.php
- * Descripción: Registro de alumno. Teléfono opcional (acuerdo de equipo
- *              26/10/2026); correo obligatorio para los 3 roles.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        RegisterStudentRequest.php
+ * Ubicación:      app/Http/Requests/RegisterStudentRequest.php
+ * Requerimiento:  RF-AUT-002, RF-AUT-008, RF-AUT-011
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 26/10/2026
+ * Descripción:    Registro de alumno. Teléfono opcional (acuerdo de equipo
+ *                 26/10/2026); correo obligatorio para los 3 roles.
  * ============================================================================
  */
 
@@ -38,7 +43,7 @@ class RegisterStudentRequest extends FormRequest
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'accepts_privacy_notice' => ['accepted'],
             // Fotografía opcional del estudiante: JPG o PNG de hasta 5 MB (RF-AUT-008)
-            'photo' => ['bail', 'nullable', 'file', 'mimes:jpg,jpeg,png', 'max:5120', new ReadableProfilePhoto],
+            'photo' => ['bail', 'nullable', 'file', 'mimes:jpg,jpeg,png', 'max:5120', new ReadableProfilePhoto()],
         ];
     }
 

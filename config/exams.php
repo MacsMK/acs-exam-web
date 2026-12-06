@@ -10,7 +10,7 @@ declare(strict_types=1);
  * Archivo:        exams.php
  * Ubicación:      config/exams.php
  * Requerimiento:  RF-EXA-012, RF-EXA-043
- * Autor:          Codex (implementación local)
+ * Autor:          Carranza Ortiz Armando Balam
  * Versión:        1.0.0
  * Fecha Creación: 23/11/2026
  * Descripción:    Reserva las decisiones pendientes de paquetes y margen de entrega.

@@ -132,7 +132,8 @@ class AiOnDemandAndCreditsTest extends TestCase
     {
         $aiCalls = 0;
 
-        $this->app->instance(AiEvaluatorContract::class, new class($aiCalls) implements AiEvaluatorContract {
+        $this->app->instance(AiEvaluatorContract::class, new class($aiCalls) implements AiEvaluatorContract
+        {
             public function __construct(private int &$calls)
             {
             }

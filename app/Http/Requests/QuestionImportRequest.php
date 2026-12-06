@@ -9,12 +9,13 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        QuestionImportRequest.php
  * Ubicación:      app/Http/Requests/QuestionImportRequest.php
- * Requerimiento:  RF-BAN (Banco de Preguntas Polimórfico - Importación CSV/XLSX)
+ * Requerimiento:  RF-BAN-001..005, RNF-SEG-007
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        2.0.0
  * Fecha Creación: 08/11/2026
- * Descripción:    Validación del archivo CSV, TXT o Excel (.xlsx) cargado para
- *                 previsualización dry-run e importación atómica por lotes.
+ * Descripción:    Validación del archivo CSV, TXT o Excel (.xlsx) cargado
+ *                 para previsualización dry-run e importación atómica por
+ *                 lotes.
  * ============================================================================
  */
 

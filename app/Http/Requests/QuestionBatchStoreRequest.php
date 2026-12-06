@@ -9,13 +9,14 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        QuestionBatchStoreRequest.php
  * Ubicación:      app/Http/Requests/QuestionBatchStoreRequest.php
- * Requerimiento:  RF-BAN (Captura Rápida en Lote en Banco de Preguntas)
+ * Requerimiento:  RF-BAN-001..005
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 12/11/2026
- * Descripción:    Validación transaccional de captura rápida en lote (hasta 30
- *                 reactivos polimórficos por envío) con asignatura compartida
- *                 opcional y mensajes canónicos Tabla 17 en español.
+ * Descripción:    Validación transaccional de captura rápida en lote (hasta
+ *                 30 reactivos polimórficos por envío) con asignatura
+ *                 compartida opcional y mensajes canónicos Tabla 17 en
+ *                 español.
  * ============================================================================
  */
 

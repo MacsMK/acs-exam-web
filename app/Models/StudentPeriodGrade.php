@@ -6,9 +6,14 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     StudentPeriodGrade.php
- * Ubicación:   app/Models/StudentPeriodGrade.php
- * Descripción: Modelo Eloquent de acs_student_period_grades.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        StudentPeriodGrade.php
+ * Ubicación:      app/Models/StudentPeriodGrade.php
+ * Requerimiento:  RF-CAL-009, RF-CAL-013, RF-CAL-017, RF-CAL-021
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 26/10/2026
+ * Descripción:    Modelo Eloquent de acs_student_period_grades.
  * ============================================================================
  */
 

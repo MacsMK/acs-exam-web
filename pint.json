@@ -1,0 +1,15 @@
+{
+    "preset": "psr12",
+    "rules": {
+        "braces_position": {
+            "anonymous_classes_opening_brace": "next_line_unless_newline_at_signature_end"
+        },
+        "class_definition": false,
+        "new_with_parentheses": {
+            "anonymous_class": false
+        },
+        "no_extra_blank_lines": {
+            "tokens": ["extra"]
+        }
+    }
+}

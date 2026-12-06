@@ -9,12 +9,14 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        TeacherReviewStoreRequest.php
  * Ubicación:      app/Http/Requests/TeacherReviewStoreRequest.php
- * Requerimiento:  RF-IAR-002, RF-EVA-009, RW-11 (Recoteje Docente)
+ * Requerimiento:  RF-EVA-004..007, RF-EVA-009, RF-IAR-005
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.1.0
+ * Fecha Creación: 08/11/2026
  * Descripción:    Validación formal de las calificaciones manuales y notas
  *                 asignadas por el docente al recotejar evaluaciones de IA,
- *                 restringiendo reactivos cualitativos y límites por reactivo.
+ *                 restringiendo reactivos cualitativos y límites por
+ *                 reactivo.
  * ============================================================================
  */
 

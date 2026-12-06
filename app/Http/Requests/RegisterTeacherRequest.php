@@ -9,14 +9,15 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        RegisterTeacherRequest.php
  * Ubicación:      app/Http/Requests/RegisterTeacherRequest.php
- * Requerimiento:  RF-AUT-001, RW-03, ADR-057 (Registro y Acreditación Híbrida Docente)
+ * Requerimiento:  RF-AUT-001, RF-AUT-011, ADR-057
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        2.0.0
  * Fecha Creación: 26/10/2026
- * Descripción:    Valida el alta de una cuenta docente con acreditación híbrida
- *                 obligatoria: canje de código institucional vigente o carga de
- *                 comprobante documental privado (PDF/JPG/PNG <= 5 MB) junto con
- *                 institución educativa y cédula profesional SEP opcional.
+ * Descripción:    Valida el alta de una cuenta docente con acreditación
+ *                 híbrida obligatoria: canje de código institucional vigente
+ *                 o carga de comprobante documental privado (PDF/JPG/PNG <= 5
+ *                 MB) junto con institución educativa y cédula profesional
+ *                 SEP opcional.
  * ============================================================================
  */
 

@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: evaluation-periods/partials/exam-selection.blade.php (MPW-V3 §8.5, RF-CAL-001) --}}
 @php
     $applications = collect($examApplications ?? []);
     $weighted = $periodHasWeightedExams ?? false;

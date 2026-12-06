@@ -308,7 +308,8 @@ class StudentResultsTest extends TestCase
         $this->fetch("/api/v1/grades/{$attempt->id}")->assertJsonPath('data.review_available', false);
         $this->fetch("/api/v1/grades/{$attempt->id}/review")
             ->assertStatus(403)
-            ->assertJsonPath('message', 'Podrás consultar tus respuestas y las soluciones cuando tu calificación esté publicada y haya terminado el plazo de acceso al examen.');
+            ->assertJsonPath('message', 'Podrás consultar tus respuestas y las soluciones cuando tu calificación esté '
+                . 'publicada y haya terminado el plazo de acceso al examen.');
     }
 
     public function test_the_review_stays_locked_during_the_network_tolerance_after_the_close(): void

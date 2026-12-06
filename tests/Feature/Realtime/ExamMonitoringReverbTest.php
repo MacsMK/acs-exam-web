@@ -43,7 +43,6 @@ use App\Models\User;
 use App\Services\AttemptService;
 use DOMDocument;
 use DOMXPath;
-use Illuminate\Broadcasting\BroadcastManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;

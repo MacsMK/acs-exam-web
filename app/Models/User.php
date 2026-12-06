@@ -9,30 +9,15 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        User.php
  * Ubicación:      app/Models/User.php
- * Requerimiento:  RF-AUT (confirmar código específico en DE-01 con Eli;
- *                 ver Formato BD-01 folio BD01-2026-001)
+ * Requerimiento:  RF-AUT-001..011
  * Autor:          Equipo de Base de Datos (A-Code Solutions)
  * Versión:        2.3.0
  * Fecha Creación: 26/10/2026
- * Descripción:    Modelo Eloquent de acs_users (ficha BD-02 de acs_users). Sirve
- *                 indistintamente a super_admin, teacher y student
- *                 (MBD-V3 §3.3; ficha BD-02 de acs_users). Autenticable por Fortify (web) y portador
- *                 de tokens Sanctum (móvil, MPW-V3 §1.3.1 / MPM-V3 §6.6.1).
- *
- *                 CAMBIOS v2.0.0: refleja la migración 001 v2.0.0 (acuerdo
- *                 de equipo con Balam, 26/10/2026) — two_factor_enabled se
- *                 sustituye por two_factor_code/two_factor_expires_at/
- *                 two_factor_verified_at; se agrega is_active; se agregan
- *                 las relaciones con suscripción de docente, grupos y
- *                 aceptaciones de privacidad.
- *
- *                 CAMBIOS v2.2.0: agrega la relación teacherVerification y
- *                 helpers de estado de acreditación docente manteniendo
- *                 teacher_verification_status fuera de $fillable por seguridad.
- *
- *                 CAMBIOS v2.3.0: agrega relación aiCreditUsages y cast booleano
- *                 de skip_ai_reevaluation_warning (fuera de $fillable por
- *                 seguridad OWASP A01 / mass assignment).
+ * Descripción:    Modelo Eloquent de acs_users (ficha BD-02 de acs_users).
+ *                 Sirve indistintamente a super_admin, teacher y student
+ *                 (MBD-V3 §3.3; ficha BD-02 de acs_users). Autenticable por
+ *                 sesión web con segundo factor propio y portador de tokens
+ *                 Sanctum (móvil, MPW-V3 §1.3.1 / MPM-V3 §6.6.1).
  * ============================================================================
  */
 

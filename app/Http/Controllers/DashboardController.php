@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        DashboardController.php
  * Ubicación:      app/Http/Controllers/DashboardController.php
- * Requerimiento:  RF-AUT-002, RF-REP-001, RF-SUS-008, RW-02, ADR-057, ADR-060
+ * Requerimiento:  RF-AUT-002, RF-REP-001, RF-SUS-008, ADR-057, ADR-060
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        2.0.0
  * Fecha Creación: 08/11/2026

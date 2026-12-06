@@ -10,7 +10,7 @@ declare(strict_types=1);
  * Archivo:        GradePlanController.php
  * Ubicación:      app/Http/Controllers/GradePlanController.php
  * Requerimiento:  RF-CAL-006 a 008, 010 y 011, 015, 016 y 018 a 020, 024, 025 y 028
- * Autor:          Codex (implementación local)
+ * Autor:          Carranza Ortiz Armando Balam
  * Versión:        1.0.0
  * Fecha Creación: 23/11/2026
  * Descripción:    Edita y confirma la configuración de evaluación del grupo y sus periodos.

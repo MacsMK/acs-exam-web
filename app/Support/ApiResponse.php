@@ -6,16 +6,21 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     ApiResponse.php
- * Ubicación:   app/Support/ApiResponse.php
- * Descripción: Envoltura uniforme de toda respuesta de la API v1 (MPM-V3
- *              §6.5.2): {status, code, message, data, errors}. Todo
- *              controlador de app/Http/Controllers/Api/V1 construye su
- *              respuesta con esta clase, nunca con response()->json()
- *              directo, porque el cliente móvil (core/network/
- *              api_response.dart, acs-exam-mobile) decodifica toda
- *              respuesta esperando exactamente esta forma antes de
- *              construir sus modelos de dominio.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        ApiResponse.php
+ * Ubicación:      app/Support/ApiResponse.php
+ * Requerimiento:  RNF-TEC-002, RNF-SEG-010
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 26/10/2026
+ * Descripción:    Envoltura uniforme de toda respuesta de la API v1 (MPM-V3
+ *                 §6.5.2): {status, code, message, data, errors}. Todo
+ *                 controlador de app/Http/Controllers/Api/V1 construye su
+ *                 respuesta con esta clase, nunca con response()->json()
+ *                 directo, porque el cliente móvil (core/network/
+ *                 api_response.dart, acs-exam-mobile) decodifica toda
+ *                 respuesta esperando exactamente esta forma antes de
+ *                 construir sus modelos de dominio.
  * ============================================================================
  */
 

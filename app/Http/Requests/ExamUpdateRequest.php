@@ -9,12 +9,13 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        ExamUpdateRequest.php
  * Ubicación:      app/Http/Requests/ExamUpdateRequest.php
- * Requerimiento:  RW-19..27 (Edición Segura de Examen, MPW-V3 §6.3, Tabla 18)
+ * Requerimiento:  RF-EXA-016, RF-EXA-017, RF-EXA-020, RF-EXA-022
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 18/11/2026
- * Descripción:    FormRequest para actualización de metadatos, ventana y grupos
- *                 de un examen docente, protegiendo escala, estructura e IDOR.
+ * Descripción:    FormRequest para actualización de metadatos, ventana y
+ *                 grupos de un examen docente, protegiendo escala, estructura
+ *                 e IDOR.
  * ============================================================================
  */
 
