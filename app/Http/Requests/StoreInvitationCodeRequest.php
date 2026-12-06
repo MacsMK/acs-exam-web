@@ -9,12 +9,13 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        StoreInvitationCodeRequest.php
  * Ubicación:      app/Http/Requests/StoreInvitationCodeRequest.php
- * Requerimiento:  RW-05, ADR-057 (Emisión de Códigos Institucionales Docentes)
+ * Requerimiento:  RF-ADM-020, ADR-057
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 18/11/2026
  * Descripción:    Valida la creación de un código de invitación institucional
- *                 con cupo acotado, vigencia futura opcional y prefijo sanitizado.
+ *                 con cupo acotado, vigencia futura opcional y prefijo
+ *                 sanitizado.
  * ============================================================================
  */
 

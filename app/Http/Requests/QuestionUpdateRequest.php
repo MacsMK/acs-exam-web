@@ -9,13 +9,14 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        QuestionUpdateRequest.php
  * Ubicación:      app/Http/Requests/QuestionUpdateRequest.php
- * Requerimiento:  RF-BAN (Banco de Preguntas Polimórfico, MPW-V3 §6.3, Tabla 18)
+ * Requerimiento:  RF-BAN-010, RF-EXA-005
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        2.2.0
  * Fecha Creación: 28/10/2026
- * Descripción:    Validación tipada de actualización de reactivos polimórficos
- *                 con blindaje de inmutabilidad de tipo [MEDIA-01], saneamiento
- *                 Unicode y mensajes en español canónicos (MPW-V3 Tabla 18).
+ * Descripción:    Validación tipada de actualización de reactivos
+ *                 polimórficos con blindaje de inmutabilidad de tipo
+ *                 [MEDIA-01], saneamiento Unicode y mensajes en español
+ *                 canónicos (MPW-V3 Tabla 18).
  * ============================================================================
  */
 

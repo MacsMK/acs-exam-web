@@ -9,9 +9,10 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        SubscriptionLimitExceededException.php
  * Ubicación:      app/Exceptions/SubscriptionLimitExceededException.php
- * Requerimiento:  RF-SUS-007, RF-SUS-010, RNF-SEG-003 (MPW-V3 §6.6.2)
+ * Requerimiento:  RF-SUS-007, RF-SUS-010, RNF-SEG-003
  * Autor:          Equipo de Ingeniería (A-Code Solutions)
  * Versión:        1.0.0
+ * Fecha Creación: 08/11/2026
  * Descripción:    Excepción de dominio disparada cuando un docente alcanza
  *                 las cotas de su paquete o el límite de prueba freemium.
  * ============================================================================

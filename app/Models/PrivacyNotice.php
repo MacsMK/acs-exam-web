@@ -9,13 +9,13 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        PrivacyNotice.php
  * Ubicación:      app/Models/PrivacyNotice.php
- * Requerimiento:  RF-AUT (confirmar código específico en DE-01 con Eli;
- *                 ver Formato BD-01 folio BD01-2026-002)
+ * Requerimiento:  RF-AUT-011
  * Autor:          Equipo de Base de Datos (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 26/10/2026
- * Descripción:    Modelo Eloquent de acs_privacy_notices (ficha BD-02 de acs_privacy_notices).
- *                 Expuesto por api.v1.privacy.show (MPM-V3 §6.6.3).
+ * Descripción:    Modelo Eloquent de acs_privacy_notices (ficha BD-02 de
+ *                 acs_privacy_notices). Expuesto por api.v1.privacy.show
+ *                 (MPM-V3 §6.6.3).
  * ============================================================================
  */
 

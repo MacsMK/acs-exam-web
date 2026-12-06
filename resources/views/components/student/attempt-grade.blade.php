@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Componente: x-student.attempt-grade (MPW-V3 §7.3, RF-REP-003) --}}
 @props(['grade'])
 
 <span {{ $attributes->class(['inline-flex flex-wrap items-center justify-center gap-2']) }}>

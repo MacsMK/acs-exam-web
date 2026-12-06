@@ -2,6 +2,23 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        ValidatesExamWindowChanges.php
+ * Ubicación:      app/Http/Requests/Concerns/ValidatesExamWindowChanges.php
+ * Requerimiento:  RF-EXA-017, RF-EXA-020, RF-EXA-022
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 24/11/2026
+ * Descripción:    Trait que valida los cambios a la ventana de aplicación de
+ *                 un examen ya programado y conserva los segundos guardados
+ *                 cuando el docente no editó el minuto.
+ * ============================================================================
+ */
+
 namespace App\Http\Requests\Concerns;
 
 use App\Models\Exam;

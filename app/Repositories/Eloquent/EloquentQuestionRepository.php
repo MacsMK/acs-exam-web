@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        EloquentQuestionRepository.php
  * Ubicación:      app/Repositories/Eloquent/EloquentQuestionRepository.php
- * Requerimiento:  RF-BAN (Banco de Preguntas Polimórfico, MPW-V3 §2.4 y §6.7)
+ * Requerimiento:  RF-BAN-001..015
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        2.1.0
  * Fecha Creación: 28/10/2026

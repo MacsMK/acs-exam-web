@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Componente: x-catalog-summary (MPW-V3 §7.3, §8.4) --}}
 @props(['title'])
 
 <section aria-label="{{ $title }}" {{ $attributes }}>

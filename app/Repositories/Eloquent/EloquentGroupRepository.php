@@ -9,13 +9,13 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        EloquentGroupRepository.php
  * Ubicación:      app/Repositories/Eloquent/EloquentGroupRepository.php
- * Requerimiento:  RF-GRU (Gestión de Grupos y Folios QR, MPW-V3 §2.4 y §6.7)
+ * Requerimiento:  RF-GRU-001..021
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 28/10/2026
- * Descripción:    Implementación Eloquent del repositorio de grupos con
- *                 Eager Loading (with, withCount), paginación en SQL,
- *                 aislamiento multi-docente y generación acotada de folio.
+ * Descripción:    Implementación Eloquent del repositorio de grupos con Eager
+ *                 Loading (with, withCount), paginación en SQL, aislamiento
+ *                 multi-docente y generación acotada de folio.
  * ============================================================================
  */
 

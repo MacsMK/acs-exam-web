@@ -265,7 +265,7 @@ class GradebookHubUxTest extends TestCase
 
     private function xpath(TestResponse $response): DOMXPath
     {
-        $document = new DOMDocument;
+        $document = new DOMDocument();
         $document->loadHTML('<?xml encoding="UTF-8">'.$response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
 
         return new DOMXPath($document);

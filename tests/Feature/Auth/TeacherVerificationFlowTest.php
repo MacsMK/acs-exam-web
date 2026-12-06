@@ -734,7 +734,7 @@ class TeacherVerificationFlowTest extends TestCase
         Storage::fake('local');
         Mail::fake();
 
-        $this->assertNotContains('teacher_verification_status', (new User)->getFillable());
+        $this->assertNotContains('teacher_verification_status', (new User())->getFillable());
 
         $response = $this->post(route('auth.register.teacher.store'), $this->openRegistrationPayload([
             'email' => 'intento.mass.assignment@example.test',

@@ -6,10 +6,16 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     EnsureUserHasRole.php
- * Ubicación:   app/Http/Middleware/EnsureUserHasRole.php
- * Descripción: Restringe una ruta a uno o más roles de acs_users
- *              (super_admin, teacher, student). Uso: ->middleware('role:teacher').
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        EnsureUserHasRole.php
+ * Ubicación:      app/Http/Middleware/EnsureUserHasRole.php
+ * Requerimiento:  RNF-SEG-003
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 26/10/2026
+ * Descripción:    Restringe una ruta a uno o más roles de acs_users
+ *                 (super_admin, teacher, student). Uso:
+ *                 ->middleware('role:teacher').
  * ============================================================================
  */
 

@@ -10,7 +10,7 @@ declare(strict_types=1);
  * Archivo:        GradePlanService.php
  * Ubicación:      app/Services/GradePlanService.php
  * Requerimiento:  RF-CAL-006 a 008, 010 y 011, 015, 016 y 018 a 020, 024, 025 y 028
- * Autor:          Codex (implementación local)
+ * Autor:          Carranza Ortiz Armando Balam
  * Versión:        1.0.0
  * Fecha Creación: 23/11/2026
  * Descripción:    Valida ponderaciones y conserva los cambios de configuración bajo bloqueo del grupo.
@@ -135,7 +135,8 @@ class GradePlanService
                         }
                     })->exists();
                 if (! $compatible) {
-                    throw ValidationException::withMessages(['scale' => 'Las notas existentes requieren una regla autorizada de conversión antes de cambiar su escala']);
+                    throw ValidationException::withMessages(['scale' => 'Las notas existentes requieren una regla '
+                        . 'autorizada de conversión antes de cambiar su escala']);
                 }
             }
             $applicationIds = DB::table('acs_period_exam_weights')->whereIn('period_id', $periodIds)->pluck('application_id');

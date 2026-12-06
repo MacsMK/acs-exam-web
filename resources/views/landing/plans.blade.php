@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: landing/plans.blade.php (MPW-V3 §8.1.2, RF-SUS-001) --}}
 <section class="plans section-space" id="planes" aria-labelledby="planes-titulo">
     <div class="wrap">
         <div class="plans-heading">

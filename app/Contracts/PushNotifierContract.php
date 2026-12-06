@@ -6,13 +6,18 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     PushNotifierContract.php
- * Ubicación:   app/Contracts/PushNotifierContract.php
- * Descripción: Contrato del envío de notificaciones push (MPM-V3 §6.8). Aísla
- *              a Firebase Cloud Messaging detrás de una interfaz, igual que
- *              AiEvaluatorContract aísla a la IA: el resto del código no sabe
- *              si el envío es real (FcmPushNotifier) o está deshabilitado
- *              (NullPushNotifier).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        PushNotifierContract.php
+ * Ubicación:      app/Contracts/PushNotifierContract.php
+ * Requerimiento:  RF-EXA-054, RF-REP-017
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 03/11/2026
+ * Descripción:    Contrato del envío de notificaciones push (MPM-V3 §6.8).
+ *                 Aísla a Firebase Cloud Messaging detrás de una interfaz,
+ *                 igual que AiEvaluatorContract aísla a la IA: el resto del
+ *                 código no sabe si el envío es real (FcmPushNotifier) o está
+ *                 deshabilitado (NullPushNotifier).
  * ============================================================================
  */
 

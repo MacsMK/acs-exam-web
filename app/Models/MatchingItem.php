@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        MatchingItem.php
  * Ubicación:      app/Models/MatchingItem.php
- * Requerimiento:  RF-BAN (Banco de Preguntas Polimórfico, Variante 2)
+ * Requerimiento:  RF-BAN-002
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.1.0
  * Fecha Creación: 26/10/2026

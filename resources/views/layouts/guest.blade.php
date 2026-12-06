@@ -177,6 +177,7 @@
         </section>
     </main>
 
+    <x-submit-guard />
     @stack('scripts')
 </body>
 </html>

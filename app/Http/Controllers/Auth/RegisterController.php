@@ -9,13 +9,15 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        RegisterController.php
  * Ubicación:      app/Http/Controllers/Auth/RegisterController.php
- * Requerimiento:  RF-AUT-001, RF-AUT-002, RF-AUT-011, RW-03, ADR-031, ADR-057
+ * Requerimiento:  RF-AUT-001, RF-AUT-002, RF-AUT-011, RNF-CON-003, ADR-031,
+ *                 ADR-057
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        2.0.0
  * Fecha Creación: 26/10/2026
  * Descripción:    Controlador Skinny para el registro web de cuentas docentes
- *                 (con acreditación híbrida) y de alumnos, validación de aviso
- *                 de privacidad versionado e inicio de sesión 2FA pendiente.
+ *                 (con acreditación híbrida) y de alumnos, validación de
+ *                 aviso de privacidad versionado e inicio de sesión 2FA
+ *                 pendiente.
  * ============================================================================
  */
 

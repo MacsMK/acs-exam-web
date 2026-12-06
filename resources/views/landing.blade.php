@@ -1,3 +1,4 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: landing.blade.php (MPW-V3 §8.1.2, §8.10.7, RF-SUS-001) --}}
 <!doctype html>
 <html lang="es-MX">
 <head>

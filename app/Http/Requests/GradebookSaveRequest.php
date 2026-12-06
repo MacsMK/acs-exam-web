@@ -6,10 +6,16 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     GradebookSaveRequest.php
- * Ubicación:   app/Http/Requests/GradebookSaveRequest.php
- * Descripción: Validación de guardado de sábana de calificaciones por periodo
- *              (RF-CAL-009, RF-CAL-012, RF-CAL-021, MPW-V3 Tabla 18).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        GradebookSaveRequest.php
+ * Ubicación:      app/Http/Requests/GradebookSaveRequest.php
+ * Requerimiento:  RF-CAL-009, RF-CAL-012, RF-CAL-013, RF-CAL-022
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 08/11/2026
+ * Descripción:    Validación de guardado de sábana de calificaciones por
+ *                 periodo (RF-CAL-009, RF-CAL-012, RF-CAL-021, MPW-V3 Tabla
+ *                 18).
  * ============================================================================
  */
 

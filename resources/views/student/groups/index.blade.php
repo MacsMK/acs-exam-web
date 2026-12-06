@@ -1,7 +1,5 @@
-{{--
-    Archivo: resources/views/student/groups/index.blade.php
-    Consulta de grupos activos y salida voluntaria del estudiante (RF-GRU-010, RF-GRU-012).
---}}
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: student/groups/index.blade.php (MPW-V3 §7.1, RF-GRU-010, RF-GRU-012) --}}
+{{-- Consulta de grupos activos y salida voluntaria del estudiante. --}}
 @extends('layouts.app')
 
 @section('title', 'Mis Grupos')

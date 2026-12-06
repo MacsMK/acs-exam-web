@@ -10,7 +10,7 @@ declare(strict_types=1);
  * Archivo:        CloseDueFreeExams.php
  * Ubicación:      app/Console/Commands/CloseDueFreeExams.php
  * Requerimiento:  RF-EXA-043
- * Autor:          Codex (implementación local)
+ * Autor:          Carranza Ortiz Armando Balam
  * Versión:        1.0.0
  * Fecha Creación: 23/11/2026
  * Descripción:    Finaliza los intentos libres al vencimiento registrado en el servidor.

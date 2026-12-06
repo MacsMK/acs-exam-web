@@ -6,11 +6,18 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     AttemptController.php
- * Ubicación:   app/Http/Controllers/AttemptController.php
- * Descripción: Versión web (sesión) de la aplicación de examen (MPW-V3 §5.6,
- *              §6.1, §6.3): delega a AttemptService y bloquea envíos fuera
- *              de secuencia o en intentos inactivos.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        AttemptController.php
+ * Ubicación:      app/Http/Controllers/AttemptController.php
+ * Requerimiento:  RF-EXA-029, RF-EXA-031, RF-EXA-033, RF-EXA-040, RF-EXA-041,
+ *                 RF-EXA-045, RF-EXA-048, RF-EXA-049, RF-EXA-053, RF-REP-005,
+ *                 RNF-CON-003
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.1
+ * Fecha Creación: 26/10/2026
+ * Descripción:    Versión web (sesión) de la aplicación de examen (MPW-V3
+ *                 §5.6, §6.1, §6.3): delega a AttemptService y bloquea envíos
+ *                 fuera de secuencia o en intentos inactivos.
  * ============================================================================
  */
 
@@ -113,8 +120,13 @@ class AttemptController extends Controller
             $index = (int) ($data['next_index'] ?? 0);
             abort_unless(array_key_exists($index, $attempt->question_sequence_payload), 404);
             try {
-                $this->attemptService->saveFreeAnswer($attempt, (int) $data['exam_question_id'],
-                    $this->answerPayloadFrom($request), (int) ($data['revision'] ?? 0), $this->sessionHolder());
+                $this->attemptService->saveFreeAnswer(
+                    $attempt,
+                    (int) $data['exam_question_id'],
+                    $this->answerPayloadFrom($request),
+                    (int) ($data['revision'] ?? 0),
+                    $this->sessionHolder()
+                );
                 if ($request->boolean('finish_after_save')) {
                     $this->attemptService->submitFinal($attempt, $this->sessionHolder());
                     return to_route('attempts.result', $attempt);
@@ -129,11 +141,13 @@ class AttemptController extends Controller
         }
         $current = $this->attemptService->currentUnansweredQuestion($attempt);
 
-        abort_if(
-            $current === null || (int) $current['exam_question_id'] !== (int) $data['exam_question_id'],
-            409,
-            'La pregunta enviada no corresponde al reactivo activo en secuencia.',
-        );
+        if ($current === null || (int) $current['exam_question_id'] !== (int) $data['exam_question_id']) {
+            abort_if($request->expectsJson(), 409, 'La pregunta enviada no corresponde al reactivo activo en secuencia.');
+
+            // Un doble clic o el botón Atrás reenvían un reactivo ya respondido: no se guarda y el examen continúa.
+            return redirect()->route('attempts.show', $attempt)
+                ->with('status', 'La pregunta enviada ya no corresponde al reactivo activo. Continúa con el reactivo actual.');
+        }
 
         $answerPayload = $this->answerPayloadFrom($request);
 
@@ -256,8 +270,13 @@ class AttemptController extends Controller
 
         try {
             if ($attempt->free_close_at !== null) {
-                $revision = $this->attemptService->saveFreeAnswer($attempt, $request->integer('exam_question_id'),
-                    $this->answerPayloadFrom($request), $request->integer('revision'), $this->sessionHolder());
+                $revision = $this->attemptService->saveFreeAnswer(
+                    $attempt,
+                    $request->integer('exam_question_id'),
+                    $this->answerPayloadFrom($request),
+                    $request->integer('revision'),
+                    $this->sessionHolder()
+                );
                 return response()->json(['saved' => true, 'revision' => $revision]);
             }
             $savedAt = $this->attemptService->saveDraft(

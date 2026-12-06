@@ -9,14 +9,15 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        TeacherReviewController.php
  * Ubicación:      app/Http/Controllers/TeacherReviewController.php
- * Requerimiento:  RF-IAR-001..014, RF-EVA-009, RF-EVA-013, RW-11, ADR-059
+ * Requerimiento:  RF-IAR-001..014, RF-EVA-003..013, RF-EXA-052, ADR-059
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        2.0.0
  * Fecha Creación: 08/11/2026
  * Descripción:    Controlador delgado de revisión docente para invocar
  *                 evaluaciones de IA bajo demanda (individual y en lote),
  *                 recotejar y ajustar calificaciones con auditoría inmutable
- *                 (RF-EVA-013), recalcular pending_ai_count y normalizar escala.
+ *                 (RF-EVA-013), recalcular pending_ai_count y normalizar
+ *                 escala.
  * ============================================================================
  */
 
@@ -272,7 +273,8 @@ class TeacherReviewController extends Controller
         $freshAnswer = $result['answer'] ?? null;
 
         if ($freshAnswer !== null && $freshAnswer->ai_is_fallback) {
-            return $redirect->with('warning', 'La IA no estuvo disponible. Consulta la estimación de respaldo y revisa el puntaje. No se descontaron créditos.');
+            return $redirect->with('warning', 'La IA no estuvo disponible. Consulta la estimación de respaldo y '
+                . 'revisa el puntaje. No se descontaron créditos.');
         }
 
         return $redirect->with('status', 'Evaluación con IA completada. Revisa la sugerencia y guarda tu revisión.');
@@ -305,7 +307,8 @@ class TeacherReviewController extends Controller
 
         if ($result['dispatched'] === 0) {
             $message = $result['skipped_empty'] > 0
-                ? "Se asignó puntaje 0 a {$result['skipped_empty']} respuesta(s) en blanco sin consumir créditos de IA; no hay reactivos pendientes por evaluar."
+                ? "Se asignó puntaje 0 a {$result['skipped_empty']} respuesta(s) en blanco sin consumir créditos de "
+                    . "IA; no hay reactivos pendientes por evaluar."
                 : 'No hay reactivos cualitativos pendientes de evaluación con IA en este intento.';
 
             return $redirect->with('status', $message);
@@ -322,7 +325,8 @@ class TeacherReviewController extends Controller
         $fallbackCount = (int) ($result['fallback_count'] ?? 0);
 
         if ($fallbackCount > 0) {
-            return $redirect->with('warning', "Evaluación finalizada para {$processed}. Las estimaciones de respaldo ({$fallbackCount}) no consumieron créditos.");
+            return $redirect->with('warning', "Evaluación finalizada para {$processed}. Las estimaciones de respaldo "
+                . "({$fallbackCount}) no consumieron créditos.");
         }
 
         return $redirect->with('status', "Evaluación con IA completada para {$processed}.");

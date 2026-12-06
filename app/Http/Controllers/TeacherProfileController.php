@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        TeacherProfileController.php
  * Ubicación:      app/Http/Controllers/TeacherProfileController.php
- * Requerimiento:  RW-03, RW-04, ADR-057 (Gestión de Perfil y Credenciales Docente)
+ * Requerimiento:  RF-AUT-001, RF-AUT-013, ADR-057
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        2.0.0
  * Fecha Creación: 09/11/2026

@@ -70,7 +70,13 @@ class GroupRetentionTest extends TestCase
         [$teacher, $student, $group, $exam] = $this->scenario(now()->subMonths(13));
         $attempt = $this->attempt($exam, $student, $group);
         $answer = $this->recordAnswer($attempt);
-        $period = EvaluationPeriod::create(['group_id' => $group->id, 'name' => 'Parcial 1', 'formula' => 'exams*0.6+homework*0.2+project*0.1+other*0.1', 'starts_at' => now()->subYears(2), 'ends_at' => now()->subYears(2)->addMonths(2)]);
+        $period = EvaluationPeriod::create([
+            'group_id' => $group->id,
+            'name' => 'Parcial 1',
+            'formula' => 'exams*0.6+homework*0.2+project*0.1+other*0.1',
+            'starts_at' => now()->subYears(2),
+            'ends_at' => now()->subYears(2)->addMonths(2),
+        ]);
         $nextPeriod = $period->replicate();
         $nextPeriod->name = 'Parcial 2';
         $nextPeriod->save();

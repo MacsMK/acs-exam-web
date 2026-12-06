@@ -6,16 +6,21 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     VerifyTwoFactorRequest.php
- * Ubicación:   app/Http/Requests/VerifyTwoFactorRequest.php
- * Descripción: Paso 2 del login: código de un solo uso de 6 dígitos.
- *              `user_id` es opcional (no "required"): el panel web lo
- *              manda (campo oculto del formulario, sesión sin estado
- *              entre paso 1 y 2) y lo usa `Auth\LoginController`, pero la
- *              API v1 móvil (`Api\V1\AuthController::twoFactor`) no lo
- *              recibe nunca — `AuthRepository.verifyTwoFactor` del
- *              cliente Flutter solo manda `{"code": "..."}` (MPM-V3 Tabla
- *              12) — así que localiza al usuario por el código vigente.
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        VerifyTwoFactorRequest.php
+ * Ubicación:      app/Http/Requests/VerifyTwoFactorRequest.php
+ * Requerimiento:  RF-AUT-005, RF-AUT-007
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 26/10/2026
+ * Descripción:    Paso 2 del login: código de un solo uso de 6 dígitos.
+ *                 `user_id` es opcional (no "required"): el panel web lo
+ *                 manda (campo oculto del formulario, sesión sin estado entre
+ *                 paso 1 y 2) y lo usa `Auth\LoginController`, pero la API v1
+ *                 móvil (`Api\V1\AuthController::twoFactor`) no lo recibe
+ *                 nunca — `AuthRepository.verifyTwoFactor` del cliente
+ *                 Flutter solo manda `{"code": "..."}` (MPM-V3 Tabla 12) —
+ *                 así que localiza al usuario por el código vigente.
  * ============================================================================
  */
 

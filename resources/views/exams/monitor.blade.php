@@ -1,4 +1,5 @@
-{{-- Proyecto: acs-exam-web | Monitoreo docente de intentos (MPW-V3 §§7–8, RW-12, RW-16) --}}
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: exams/monitor.blade.php (MPW-V3 §7.6, §8.4, RF-REP-016) --}}
+{{-- Monitoreo docente de intentos en tiempo real. --}}
 @extends('layouts.app')
 
 @section('title', 'Monitoreo - ' . $exam->title)

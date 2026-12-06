@@ -9,14 +9,15 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        AdminInvitationCodeController.php
  * Ubicación:      app/Http/Controllers/AdminInvitationCodeController.php
- * Requerimiento:  RW-05, ADR-057 (Gestión de Códigos Institucionales Docentes)
+ * Requerimiento:  RF-ADM-020, RF-AUT-001, ADR-057
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.1.0
  * Fecha Creación: 18/11/2026
- * Descripción:    Controlador Skinny del portal Superadministrador para listar,
- *                 emitir y revocar/reactivar códigos de invitación institucional
- *                 para acreditación expedita de docentes delegando consultas y
- *                 operaciones transaccionales a TeacherVerificationService.
+ * Descripción:    Controlador Skinny del portal Superadministrador para
+ *                 listar, emitir y revocar/reactivar códigos de invitación
+ *                 institucional para acreditación expedita de docentes
+ *                 delegando consultas y operaciones transaccionales a
+ *                 TeacherVerificationService.
  * ============================================================================
  */
 

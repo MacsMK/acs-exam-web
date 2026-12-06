@@ -400,7 +400,8 @@ class BackendArchitectureAndSecurityTest extends TestCase
     {
         $aiEvaluationCalls = 0;
 
-        $this->app->instance(AiEvaluatorContract::class, new class($aiEvaluationCalls) implements AiEvaluatorContract {
+        $this->app->instance(AiEvaluatorContract::class, new class($aiEvaluationCalls) implements AiEvaluatorContract
+        {
             public function __construct(private int &$calls)
             {
             }
@@ -469,7 +470,8 @@ class BackendArchitectureAndSecurityTest extends TestCase
     {
         $aiEvaluationCalls = 0;
 
-        $this->app->instance(AiEvaluatorContract::class, new class($aiEvaluationCalls) implements AiEvaluatorContract {
+        $this->app->instance(AiEvaluatorContract::class, new class($aiEvaluationCalls) implements AiEvaluatorContract
+        {
             public function __construct(private int &$calls)
             {
             }

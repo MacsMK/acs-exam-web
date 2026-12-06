@@ -6,10 +6,16 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     StudentExamController.php
- * Ubicación:   app/Http/Controllers/StudentExamController.php
- * Descripción: Versión web (sesión) del lado alumno: unirse a un grupo por
- *              folio y ver los exámenes publicados asignados (MPW-V3 §6.1).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        StudentExamController.php
+ * Ubicación:      app/Http/Controllers/StudentExamController.php
+ * Requerimiento:  RF-GRU-007, RF-GRU-009, RF-EXA-026..028
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 26/10/2026
+ * Descripción:    Versión web (sesión) del lado alumno: unirse a un grupo por
+ *                 folio y ver los exámenes publicados asignados (MPW-V3
+ *                 §6.1).
  * ============================================================================
  */
 

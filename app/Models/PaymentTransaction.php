@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        PaymentTransaction.php
  * Ubicación:      app/Models/PaymentTransaction.php
- * Requerimiento:  ADR-058 / Pasarela de Pago Simulada y Onboarding Docente
+ * Requerimiento:  RF-SUS-012, RF-SUS-013, RF-SUS-015, ADR-058
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.1.0
  * Fecha Creación: 18/11/2026

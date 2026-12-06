@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        CodeItem.php
  * Ubicación:      app/Models/CodeItem.php
- * Requerimiento:  RF-BAN (Banco de Preguntas Polimórfico, Variante 4)
+ * Requerimiento:  RF-BAN-004, RF-BAN-014
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.3.0
  * Fecha Creación: 26/10/2026

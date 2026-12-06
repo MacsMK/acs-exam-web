@@ -319,12 +319,19 @@ class GeminiAiEvaluator implements AiEvaluatorContract
             ? "\nCONTEXTO PEDAGÓGICO DEL REACTIVO:\n".implode("\n", $contextLines)."\n"
             : '';
 
+        // Las dos instrucciones más largas se arman aparte para respetar el límite de 160 caracteres por línea.
+        $roleInstruction = 'Tu función es calificar de forma objetiva y constructiva la respuesta libre o código '
+            . 'proporcionado, comparándola semántica y conceptualmente contra la respuesta de referencia del '
+            . 'docente.';
+        $comparisonCriterion = '1. Compara la validez conceptual, precisión terminológica, lógica (si aplica código) y '
+            . 'cumplimiento de los objetivos clave descritos en la referencia y en la rúbrica.';
+
         return <<<PROMPT
 Eres un evaluador académico experto en la plataforma evaluadora de A-Code Solutions.
-Tu función es calificar de forma objetiva y constructiva la respuesta libre o código proporcionado, comparándola semántica y conceptualmente contra la respuesta de referencia del docente.
+{$roleInstruction}
 
 CRITERIOS DE EVALUACIÓN:
-1. Compara la validez conceptual, precisión terminológica, lógica (si aplica código) y cumplimiento de los objetivos clave descritos en la referencia y en la rúbrica.
+{$comparisonCriterion}
 2. Asigna un porcentaje de similitud o cumplimiento conceptual de 0.0 a 100.0 ("similarity_score").
 3. Determina si cumple el objetivo esencial del reactivo ("meets_goal": true si score >= 60.0, false si < 60.0).
 4. Proporciona una justificación técnica concisa de 1 a 3 oraciones en español ("feedback") explicando qué aspectos clave se cubrieron o cuáles faltaron.

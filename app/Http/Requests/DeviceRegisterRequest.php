@@ -6,10 +6,15 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     DeviceRegisterRequest.php
- * Ubicación:   app/Http/Requests/DeviceRegisterRequest.php
- * Descripción: Validación del registro de token FCM / dispositivo móvil
- *              (api.v1.devices.store, MPM-V3 §6.8, MPW-V3 §6.3).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        DeviceRegisterRequest.php
+ * Ubicación:      app/Http/Requests/DeviceRegisterRequest.php
+ * Requerimiento:  RF-EXA-054
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 27/10/2026
+ * Descripción:    Validación del registro de token FCM / dispositivo móvil
+ *                 (api.v1.devices.store, MPM-V3 §6.8, MPW-V3 §6.3).
  * ============================================================================
  */
 

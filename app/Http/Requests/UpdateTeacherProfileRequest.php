@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        UpdateTeacherProfileRequest.php
  * Ubicación:      app/Http/Requests/UpdateTeacherProfileRequest.php
- * Requerimiento:  RW-03, RW-04 (Gestión de Perfil y Credenciales Docente)
+ * Requerimiento:  RF-AUT-013, ADR-057
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 18/11/2026

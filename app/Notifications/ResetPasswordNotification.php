@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        ResetPasswordNotification.php
  * Ubicación:      app/Notifications/ResetPasswordNotification.php
- * Requerimiento:  RF-AUT (Recuperación de contraseña web)
+ * Requerimiento:  RF-AUT-016
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 01/12/2026

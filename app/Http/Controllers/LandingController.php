@@ -9,13 +9,13 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        LandingController.php
  * Ubicación:      app/Http/Controllers/LandingController.php
- * Requerimiento:  RF-SUS-001 (Consulta de paquetes), RW-01, MC-V3
+ * Requerimiento:  RF-SUS-001
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 08/11/2026
  * Descripción:    Controlador de la Landing Page institucional de bienvenida.
- *                 Expone la propuesta de valor, capacidades del ecosistema
- *                 y el catálogo de paquetes de suscripción SaaS.
+ *                 Expone la propuesta de valor, capacidades del ecosistema y
+ *                 el catálogo de paquetes de suscripción SaaS.
  * ============================================================================
  */
 

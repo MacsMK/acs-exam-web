@@ -10,7 +10,7 @@ declare(strict_types=1);
  * Archivo:        GroupGradeResults.php
  * Ubicación:      app/Services/GroupGradeResults.php
  * Requerimiento:  RF-CAL-006 a 008, 010 y 011, 015, 016 y 018 a 020 y 028, RF-REP-008 y 017
- * Autor:          Codex (implementación local)
+ * Autor:          Carranza Ortiz Armando Balam
  * Versión:        1.0.0
  * Fecha Creación: 23/11/2026
  * Descripción:    Calcula por estudiante los rubros, los periodos y la calificación final del grupo.

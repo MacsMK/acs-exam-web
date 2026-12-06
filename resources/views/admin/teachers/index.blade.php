@@ -1,7 +1,7 @@
 {{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: admin/teachers/index.blade.php (MPW-V3 §4.1.2, §7.3, §7.8.2, §8.5, §8.6, §8.7, Tabla 10) --}}
 @extends('layouts.app')
 
-@section('title', 'Administración de Docentes')
+@section('title', 'Administración de Docentes y Paquetes')
 
 @section('content')
 <div
@@ -15,7 +15,7 @@
         <div>
             <h1 class="text-2xl font-bold text-acode-primary">Superadministración de Cuentas Docentes</h1>
             <p class="text-sm text-slate-500 mt-1">
-                Panel central para dictaminar acreditaciones docentes, consultar suscripciones y administrar el acceso de cuentas.
+                Panel central para dictaminar acreditaciones docentes, verificar pagos, asignar paquetes SaaS y administrar el acceso de cuentas.
             </p>
         </div>
 
@@ -239,7 +239,7 @@
 
                             {{-- Acciones de Gestión --}}
                             <td class="px-5 py-4 text-right align-top">
-                                <div class="relative flex flex-wrap items-center justify-end gap-2">
+                                <div class="relative flex flex-wrap items-center justify-end gap-2" x-data="{ openAssign: false }">
                                     @php
                                         $teacherActionParameters = [
                                             'teacher' => $teacher,
@@ -288,6 +288,11 @@
                                         </x-button>
                                     @endif
 
+                                    {{-- Desplegable inline para asignar paquete --}}
+                                    <x-button variant="secondary" size="sm" type="button" @click="openAssign = !openAssign">
+                                        Asignar plan
+                                    </x-button>
+
                                     {{-- Botón de suspender o reactivar cuenta con confirmación SweetAlert2 --}}
                                     <form
                                         method="POST"
@@ -301,6 +306,39 @@
                                             {{ $teacher->is_active ? 'Suspender' : 'Reactivar' }}
                                         </x-button>
                                     </form>
+
+                                    {{-- Mini formulario de asignación de plan --}}
+                                    <div
+                                        x-show="openAssign"
+                                        x-cloak
+                                        x-transition.opacity.duration.150ms
+                                        @click.outside="openAssign = false"
+                                        class="absolute right-0 top-full z-30 mt-2 w-80 rounded-xl border border-slate-200 bg-white p-4 text-left shadow-xl"
+                                    >
+                                        <h4 class="text-xs font-bold text-acode-primary mb-2">Asignar Paquete a {{ $teacher->first_name }}</h4>
+                                        <form method="POST" action="{{ route('admin.teachers.assign', $teacherActionParameters) }}" class="space-y-3">
+                                            @csrf
+                                            <x-form.select name="subscription_package_id">
+                                                @forelse ($packages as $pkg)
+                                                    <option value="{{ $pkg->id }}">{{ $pkg->name }} (${{ $pkg->monthly_price }} MXN)</option>
+                                                @empty
+                                                    <option value="" disabled>Sin paquetes disponibles</option>
+                                                @endforelse
+                                            </x-form.select>
+
+                                            <x-form.select name="payment_status">
+                                                <option value="paid">Pagado (Acreditado / Vigente)</option>
+                                                <option value="pending">Pendiente de Acreditación</option>
+                                                <option value="overdue">Vencido</option>
+                                                <option value="suspended">Suspendido por Falta de Pago</option>
+                                            </x-form.select>
+
+                                            <div class="flex justify-end gap-2 pt-2">
+                                                <x-button variant="neutral" size="sm" type="button" @click="openAssign = false">Cancelar</x-button>
+                                                <x-button variant="primary" size="sm" type="submit">Guardar</x-button>
+                                            </div>
+                                        </form>
+                                    </div>
                                 </div>
                             </td>
                         </tr>

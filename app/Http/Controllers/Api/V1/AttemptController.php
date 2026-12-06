@@ -6,11 +6,19 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     AttemptController.php
- * Ubicación:   app/Http/Controllers/Api/V1/AttemptController.php
- * Descripción: Aplicación contrarreloj del examen desde la app móvil
- *              (Módulo 7): api.v1.exams.take, api.v1.exams.answers y
- *              api.v1.exams.incidents (MPM-V3 Tabla 12, MPW-V3 §6.1, §6.3).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        AttemptController.php
+ * Ubicación:      app/Http/Controllers/Api/V1/AttemptController.php
+ * Requerimiento:  RF-EXA-029, RF-EXA-031, RF-EXA-032, RF-EXA-035..038,
+ *                 RF-EXA-045, RF-EXA-049, RF-BAN-012, RF-BAN-013,
+ *                 RNF-SEG-008, RNF-SEG-011
+ * Autor:          Calvo Sandoval Miguel Alexander
+ * Versión:        1.0.0
+ * Fecha Creación: 26/10/2026
+ * Descripción:    Aplicación contrarreloj del examen desde la app móvil
+ *                 (Módulo 7): api.v1.exams.take, api.v1.exams.answers y
+ *                 api.v1.exams.incidents (MPM-V3 Tabla 12, MPW-V3 §6.1,
+ *                 §6.3).
  * ============================================================================
  */
 

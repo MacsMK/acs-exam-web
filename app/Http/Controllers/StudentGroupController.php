@@ -6,11 +6,16 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     StudentGroupController.php
- * Ubicación:   app/Http/Controllers/StudentGroupController.php
- * Descripción: Gestión web de asignaturas del estudiante: consulta de grupos
- *              matriculados (RF-GRU-010 / P-21) y abandono voluntario seguro
- *              (RF-GRU-012 / P-23, MPW-V3 §6.1).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        StudentGroupController.php
+ * Ubicación:      app/Http/Controllers/StudentGroupController.php
+ * Requerimiento:  RF-GRU-010, RF-GRU-012, RF-GRU-017, RF-GRU-019
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 09/11/2026
+ * Descripción:    Gestión web de asignaturas del estudiante: consulta de
+ *                 grupos matriculados (RF-GRU-010 / P-21) y abandono
+ *                 voluntario seguro (RF-GRU-012 / P-23, MPW-V3 §6.1).
  * ============================================================================
  */
 

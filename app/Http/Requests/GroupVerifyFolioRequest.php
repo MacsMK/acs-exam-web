@@ -6,10 +6,16 @@ declare(strict_types=1);
  * ============================================================================
  * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
  * ============================================================================
- * Archivo:     GroupVerifyFolioRequest.php
- * Ubicación:   app/Http/Requests/GroupVerifyFolioRequest.php
- * Descripción: Validación de verificación de pertenencia a un grupo mediante
- *              escaneo QR o folio (api.v1.groups.verify, MPW-V3 §6.3).
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        GroupVerifyFolioRequest.php
+ * Ubicación:      app/Http/Requests/GroupVerifyFolioRequest.php
+ * Requerimiento:  RF-GRU-007, RF-GRU-008
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 27/10/2026
+ * Descripción:    Validación de verificación de pertenencia a un grupo
+ *                 mediante escaneo QR o folio (api.v1.groups.verify, MPW-V3
+ *                 §6.3).
  * ============================================================================
  */
 

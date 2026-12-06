@@ -9,12 +9,13 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        ResetPasswordRequest.php
  * Ubicación:      app/Http/Requests/ResetPasswordRequest.php
- * Requerimiento:  RF-AUT (Restablecimiento de contraseña web), ADR-017
+ * Requerimiento:  RF-AUT-016, RNF-SEG-002
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 01/12/2026
  * Descripción:    Valida el token, correo y nueva contraseña al restablecer
- *                 el acceso desde el enlace enviado por correo (MPW-V3 Tabla 18).
+ *                 el acceso desde el enlace enviado por correo (MPW-V3 Tabla
+ *                 18).
  * ============================================================================
  */
 

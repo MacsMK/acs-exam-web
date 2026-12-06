@@ -10,7 +10,7 @@ declare(strict_types=1);
  * Archivo:        PublishTermsRequest.php
  * Ubicación:      app/Http/Requests/PublishTermsRequest.php
  * Requerimiento:  RF-ADM-015
- * Autor:          Codex (implementación local)
+ * Autor:          Carranza Ortiz Armando Balam
  * Versión:        1.0.0
  * Fecha Creación: 23/11/2026
  * Descripción:    Valida la versión, el texto y la entrada en vigor de los términos.

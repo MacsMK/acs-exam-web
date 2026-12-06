@@ -9,13 +9,13 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        RejectTeacherVerificationRequest.php
  * Ubicación:      app/Http/Requests/RejectTeacherVerificationRequest.php
- * Requerimiento:  RW-05, ADR-057 (Dictamen Administrativo de Rechazo Docente)
+ * Requerimiento:  RF-ADM-019, ADR-057
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        1.0.0
  * Fecha Creación: 18/11/2026
- * Descripción:    Valida el motivo obligatorio y descriptivo para rechazar una
- *                 solicitud de acreditación de identidad docente desde el panel
- *                 del Superadministrador.
+ * Descripción:    Valida el motivo obligatorio y descriptivo para rechazar
+ *                 una solicitud de acreditación de identidad docente desde el
+ *                 panel del Superadministrador.
  * ============================================================================
  */
 

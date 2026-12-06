@@ -9,13 +9,14 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        TeacherSubscriptionController.php
  * Ubicación:      app/Http/Controllers/TeacherSubscriptionController.php
- * Requerimiento:  RF-SUS-001..015, RF-SUS-008, RF-SUS-013, RW-01..04, ADR-058
+ * Requerimiento:  RF-SUS-001..015, ADR-058
  * Autor:          Equipo 4 (A-Code Solutions)
  * Versión:        2.1.0
  * Fecha Creación: 09/11/2026
  * Descripción:    Controlador Skinny de autoservicio para consulta de cuotas,
  *                 onboarding post-verificación con Prueba Gratuita y checkout
- *                 instantáneo mediante pasarela de pago simulada (tarjeta/SPEI).
+ *                 instantáneo mediante pasarela de pago simulada
+ *                 (tarjeta/SPEI).
  * ============================================================================
  */
 

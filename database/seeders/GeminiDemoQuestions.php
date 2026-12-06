@@ -66,20 +66,25 @@ final class GeminiDemoQuestions
                     'question_type' => 'open',
                     'title' => 'Funciones puras',
                     'stem' => 'Explica qué es una función pura y da un ejemplo.',
-                    'reference_answer' => 'Con los mismos argumentos devuelve siempre el mismo resultado y no produce efectos secundarios. Una función que recibe dos números y devuelve su suma es un ejemplo.',
-                    'evaluation_rubric' => 'Busca determinismo, ausencia de efectos secundarios y un ejemplo coherente. Acepta explicaciones equivalentes en palabras del estudiante.',
+                    'reference_answer' => 'Con los mismos argumentos devuelve siempre el mismo resultado y no produce '
+                        . 'efectos secundarios. Una función que recibe dos números y devuelve su suma es un ejemplo.',
+                    'evaluation_rubric' => 'Busca determinismo, ausencia de efectos secundarios y un ejemplo '
+                        . 'coherente. Acepta explicaciones equivalentes en palabras del estudiante.',
                 ],
                 'prog-validation' => [
                     'question_type' => 'open',
                     'title' => 'Validación de entradas',
                     'stem' => 'Explica por qué el servidor debe validar un formulario aunque el navegador ya valide sus campos.',
-                    'reference_answer' => 'El servidor recibe solicitudes de distintos clientes y debe garantizar sus propias reglas. La validación en el navegador mejora la experiencia y la validación en el servidor protege la consistencia de los datos.',
+                    'reference_answer' => 'El servidor recibe solicitudes de distintos clientes y debe garantizar sus '
+                        . 'propias reglas. La validación en el navegador mejora la experiencia y la validación en el '
+                        . 'servidor protege la consistencia de los datos.',
                     'evaluation_rubric' => 'Distingue la validación de interfaz de la garantía de integridad que corresponde al servidor.',
                 ],
                 'prog-sum-even' => [
                     'question_type' => 'code',
                     'title' => 'Suma de números pares',
-                    'stem' => 'Escribe una función PHP que reciba un arreglo de enteros y devuelva la suma de los pares. Para un arreglo vacío debe devolver cero.',
+                    'stem' => 'Escribe una función PHP que reciba un arreglo de enteros y devuelva la suma de los '
+                        . 'pares. Para un arreglo vacío debe devolver cero.',
                     'programming_language' => 'php',
                     'reference_solution' => <<<'PHP'
 function sumarPares(array $numeros): int
@@ -95,7 +100,8 @@ function sumarPares(array $numeros): int
 }
 PHP,
                     'instructions' => 'Devuelve el resultado sin imprimirlo. Se aceptan soluciones equivalentes.',
-                    'evaluation_rubric' => 'Califica el filtro de paridad, la acumulación y el resultado cero para la entrada vacía. Acepta enteros negativos y cero.',
+                    'evaluation_rubric' => 'Califica el filtro de paridad, la acumulación y el resultado cero para la '
+                        . 'entrada vacía. Acepta enteros negativos y cero.',
                 ],
                 'prog-maximum' => [
                     'question_type' => 'code',
@@ -104,7 +110,8 @@ PHP,
                     'programming_language' => 'php',
                     'reference_solution' => 'function mayor(array $numeros): int { return max($numeros); }',
                     'instructions' => 'La función debe resolver también listas formadas exclusivamente por números negativos.',
-                    'evaluation_rubric' => 'Acepta max o un recorrido equivalente. Una solución que parte de cero falla cuando todos los valores son negativos.',
+                    'evaluation_rubric' => 'Acepta max o un recorrido equivalente. Una solución que parte de cero '
+                        . 'falla cuando todos los valores son negativos.',
                 ],
             ]),
             ...self::withDefaults(self::DATABASES, [
@@ -125,7 +132,8 @@ PHP,
                 'db-unique' => [
                     'question_type' => 'multiple_choice',
                     'title' => 'Restricción de unicidad',
-                    'stem' => 'La tabla de cursos ya tiene su clave primaria y cada código de curso debe ser distinto. ¿Qué restricción añadirías a la columna codigo?',
+                    'stem' => 'La tabla de cursos ya tiene su clave primaria y cada código de curso debe ser '
+                        . 'distinto. ¿Qué restricción añadirías a la columna codigo?',
                     'options' => ['DEFAULT', 'UNIQUE', 'FOREIGN KEY', 'CHECK (1 = 1)'],
                     'correct_option_index' => 1,
                 ],
@@ -154,20 +162,26 @@ PHP,
                     'question_type' => 'open',
                     'title' => 'Claves primarias y foráneas',
                     'stem' => 'Explica la diferencia entre una clave primaria y una clave foránea usando el ejemplo de grupos y alumnos.',
-                    'reference_answer' => 'Una clave primaria identifica una fila de forma única. Una clave foránea referencia una clave de otra tabla. Por ejemplo, en una tabla de inscripciones, grupo_id puede referenciar el identificador de la tabla grupos.',
-                    'evaluation_rubric' => 'La explicación distingue identificación de referencia y aplica la distinción al ejemplo. Acepta una tabla intermedia de inscripciones.',
+                    'reference_answer' => 'Una clave primaria identifica una fila de forma única. Una clave foránea '
+                        . 'referencia una clave de otra tabla. Por ejemplo, en una tabla de inscripciones, grupo_id '
+                        . 'puede referenciar el identificador de la tabla grupos.',
+                    'evaluation_rubric' => 'La explicación distingue identificación de referencia y aplica la '
+                        . 'distinción al ejemplo. Acepta una tabla intermedia de inscripciones.',
                 ],
                 'db-transactions' => [
                     'question_type' => 'open',
                     'title' => 'Atomicidad de una transacción',
                     'stem' => 'Explica cómo ayuda una transacción cuando se registra una inscripción y se actualiza el número de lugares disponibles.',
-                    'reference_answer' => 'Ambos cambios se confirman juntos. Si uno falla, se revierte la transacción para evitar una inscripción sin lugar reservado o un lugar ocupado sin inscripción.',
+                    'reference_answer' => 'Ambos cambios se confirman juntos. Si uno falla, se revierte la '
+                        . 'transacción para evitar una inscripción sin lugar reservado o un lugar ocupado sin '
+                        . 'inscripción.',
                     'evaluation_rubric' => 'Busca la idea de confirmar o revertir el conjunto de cambios y relacionarla con la consistencia del ejemplo.',
                 ],
                 'db-inner-join' => [
                     'question_type' => 'code',
                     'title' => 'Consulta de inscripciones',
-                    'stem' => 'Con las tablas alumnos(id, nombre) e inscripciones(alumno_id, grupo_id), escribe una consulta que devuelva el nombre de los alumnos inscritos en el grupo 7.',
+                    'stem' => 'Con las tablas alumnos(id, nombre) e inscripciones(alumno_id, grupo_id), escribe una '
+                        . 'consulta que devuelva el nombre de los alumnos inscritos en el grupo 7.',
                     'programming_language' => 'sql',
                     'reference_solution' => <<<'SQL'
 SELECT a.nombre
@@ -181,7 +195,8 @@ SQL,
                 'db-group-count' => [
                     'question_type' => 'code',
                     'title' => 'Conteo de inscripciones por grupo',
-                    'stem' => 'Con la tabla inscripciones(alumno_id, grupo_id), escribe una consulta que devuelva el identificador y la cantidad de inscripciones de cada grupo con al menos una inscripción.',
+                    'stem' => 'Con la tabla inscripciones(alumno_id, grupo_id), escribe una consulta que devuelva el '
+                        . 'identificador y la cantidad de inscripciones de cada grupo con al menos una inscripción.',
                     'programming_language' => 'sql',
                     'reference_solution' => <<<'SQL'
 SELECT grupo_id, COUNT(*) AS total
@@ -204,12 +219,14 @@ SQL,
     {
         return [
             'prog-pure' => [
-                'Con los mismos datos siempre entrega el mismo resultado y no modifica variables externas. Por ejemplo, sumar dos argumentos y devolver el total.',
+                'Con los mismos datos siempre entrega el mismo resultado y no modifica variables externas. Por '
+                    . 'ejemplo, sumar dos argumentos y devolver el total.',
                 'Es una función que devuelve un valor repetible para la misma entrada.',
                 '',
             ],
             'prog-validation' => [
-                'El navegador ayuda a detectar errores pronto. El servidor vuelve a validar para aplicar sus reglas a todas las solicitudes y conservar datos consistentes.',
+                'El navegador ayuda a detectar errores pronto. El servidor vuelve a validar para aplicar sus reglas a '
+                    . 'todas las solicitudes y conservar datos consistentes.',
                 'Sirve para avisar al usuario cuando una entrada tiene un error.',
                 '',
             ],
@@ -224,7 +241,8 @@ SQL,
                 '',
             ],
             'db-primary-key' => [
-                'La clave primaria distingue una fila del resto. La foránea apunta a una clave de otra tabla. Por ejemplo, inscripciones.grupo_id apunta a grupos.id.',
+                'La clave primaria distingue una fila del resto. La foránea apunta a una clave de otra tabla. Por '
+                    . 'ejemplo, inscripciones.grupo_id apunta a grupos.id.',
                 'La clave primaria identifica una fila de la tabla.',
                 '',
             ],
