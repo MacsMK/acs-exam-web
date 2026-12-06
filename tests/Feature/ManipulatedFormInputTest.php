@@ -17,8 +17,9 @@ declare(strict_types=1);
  *                 validación, y no con un error 500, cuando un campo se envía
  *                 manipulado como arreglo; que la publicación de términos
  *                 muestre sus mensajes en español, que la respuesta 400
- *                 tenga página institucional y que un arreglo que provoque
- *                 un error de tipo responda 400 en web y en la API.
+ *                 tenga página institucional, que los formularios regresen
+ *                 con sus mensajes y que un arreglo que provoque un error de
+ *                 tipo no previsto responda 400 en web y en la API.
  * ============================================================================
  */
 
@@ -27,6 +28,8 @@ namespace Tests\Feature;
 use App\Models\SubscriptionPackage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class ManipulatedFormInputTest extends TestCase
@@ -136,11 +139,11 @@ class ManipulatedFormInputTest extends TestCase
     }
 
     /**
-     * Un arreglo que provoca un error de tipo en los formularios del docente responde 400.
+     * Los formularios del docente regresan con sus mensajes cuando un campo llega como arreglo.
      *
      * @return void
      */
-    public function test_teacher_forms_with_array_fields_respond_400(): void
+    public function test_teacher_forms_with_array_fields_return_with_messages(): void
     {
         $this->seed();
         $teacher = User::where('email', 'docente.demo@acode-solutions.test')->firstOrFail();
@@ -148,16 +151,43 @@ class ManipulatedFormInputTest extends TestCase
 
         $this->actingAs($teacher)
             ->from('/perfil')
-            ->put('/perfil', $this->arrayFields(['first_name', 'last_name', 'email', 'phone', 'current_password']))
-            ->assertStatus(400)
-            ->assertSee('Solicitud no válida');
+            ->put('/perfil', $this->arrayFields(['first_name', 'last_name', 'phone', 'current_password', 'new_password']))
+            ->assertRedirect('/perfil')
+            ->assertSessionHasErrors(['first_name', 'current_password', 'new_password']);
+
+        $this->actingAs($teacher)->get('/perfil')->assertOk();
 
         $this->actingAs($teacher)
             ->from("/exams/{$exam->id}/edit")
             ->put("/exams/{$exam->id}", $this->arrayFields(['title', 'starts_at', 'ends_at', 'grading_scale']))
-            ->assertStatus(400);
+            ->assertRedirect("/exams/{$exam->id}/edit")
+            ->assertSessionHasErrors(['title', 'grading_scale']);
 
         $this->actingAs($teacher)->get("/exams/{$exam->id}/edit")->assertOk();
+
+        $groupId = $teacher->groupsAsTeacher()->value('id');
+
+        $this->actingAs($teacher)
+            ->from('/exams/create')
+            ->post('/exams', ['title' => '', 'group_ids' => [$groupId]])
+            ->assertSessionHasErrors('title')
+            ->assertSessionHasInput('group_ids', [$groupId]);
+    }
+
+    /**
+     * Un arreglo que provoca un error de tipo no previsto responde con la página 400.
+     *
+     * @return void
+     */
+    public function test_unexpected_array_type_error_renders_the_400_page(): void
+    {
+        Route::middleware('web')->post('/prueba-campo-manipulado', static function (Request $request): string {
+            return trim($request->input('campo'));
+        });
+
+        $this->post('/prueba-campo-manipulado', ['campo' => ['x']])
+            ->assertStatus(400)
+            ->assertSee('Solicitud no válida');
     }
 
     /**

@@ -6,6 +6,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -31,14 +32,16 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(\App\Http\Middleware\SetSecurityHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->dontFlash([
+        $dontFlash = [
             'current_password',
             'password',
             'password_confirmation',
             'card_number',
             'card_cvv',
             'card_expiry',
-        ]);
+        ];
+
+        $exceptions->dontFlash($dontFlash);
 
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
@@ -47,6 +50,18 @@ return Application::configure(basePath: dirname(__DIR__))
         // Toda excepción no capturada bajo api/* respeta la envoltura
         // uniforme de la API v1 (MPM-V3 §6.5.2), no el formato nativo de
         // Laravel para 422/401/403/404/500 — ver App\Support\ApiResponse.
+        // Tras una validación fallida en la web, un arreglo en un campo que
+        // no espera arreglos no regresa al formulario como dato anterior.
+        $exceptions->render(function (ValidationException $e, Request $request) use ($dontFlash) {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return null;
+            }
+
+            return redirect($e->redirectTo ?? url()->previous())
+                ->withInput(ManipulatedInput::flashableInput($request, $e, $dontFlash))
+                ->withErrors($e->errors(), $request->input('_error_bag', $e->errorBag));
+        });
+
         // Un campo enviado como arreglo en una petición manipulada responde
         // 400 (página institucional o envoltura de la API) en lugar de 500.
         $exceptions->render(function (Throwable $e, Request $request) {
