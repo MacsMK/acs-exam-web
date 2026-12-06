@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      tests/Feature/QuestionBankCertificationTest.php
  * Requerimiento:  RF-BAN-001..015, RF-EXA-001..005, ADR-053..055
  * Autor:          Equipo 4 (A-Code Solutions)
- * Versión:        1.0.0
+ * Versión:        1.1.0
  * Fecha Creación: 12/11/2026
  * Descripción:    Certificación integral del banco de preguntas: catálogo
  *                 normalizado acs_subjects, búsqueda aproximada y fusión de
@@ -19,7 +19,10 @@ declare(strict_types=1);
  *                 captura rápida en lote, blindaje anti-copia (paráfrasis 1+N
  *                 con snapshots e identificadores opacos en relación de
  *                 columnas), Copy-On-Write, límites SaaS y armado de exámenes
- *                 con ExamAssemblyService.
+ *                 con ExamAssemblyService. v1.1.0: la paráfrasis anti-copia
+ *                 se certifica con preguntas abiertas; las cerradas la
+ *                 rechazan y se sirven con su enunciado original (DE-03
+ *                 ACU-008).
  * ============================================================================
  */
 
@@ -641,7 +644,7 @@ class QuestionBankCertificationTest extends TestCase
     public function test_paraphrases_enforce_uniqueness_limit_10_rotation_1_plus_n_and_snapshot_immutability(): void
     {
         $teacher = $this->createTeacher();
-        $question = $this->createMcQuestion($teacher, 'Redes', 'Pregunta Anti-Copia');
+        $question = $this->createOpenQuestion($teacher, 'Redes', 'Pregunta Anti-Copia');
         $baseStem = $question->stem;
 
         // 1. Prohibido registrar texto igual al stem (variando espacios/mayúsculas/Unicode)
@@ -667,7 +670,7 @@ class QuestionBankCertificationTest extends TestCase
         $eleventh->assertJsonValidationErrors(['stem']);
 
         // Verificar duplicado en otro reactivo con < 10 paráfrasis
-        $qWithDuplicateCheck = $this->createMcQuestion($teacher, 'Redes', 'Pregunta Duplicado Paráfrasis');
+        $qWithDuplicateCheck = $this->createOpenQuestion($teacher, 'Redes', 'Pregunta Duplicado Paráfrasis');
         $this->actingAs($teacher)->post(route('questions.paraphrase.store', $qWithDuplicateCheck), [
             'stem' => 'Paráfrasis única inicial',
         ])->assertSessionHasNoErrors();
@@ -679,7 +682,7 @@ class QuestionBankCertificationTest extends TestCase
         $duplicatePara->assertJsonValidationErrors(['stem']);
 
         // 3. Rotación 1 + N cuando hay exactamente 1 paráfrasis (debe salir tanto stem base como la paráfrasis)
-        $rotationQuestion = $this->createMcQuestion($teacher, 'Redes', 'Pregunta Rotación 1+N', 'Enunciado base original 1+N');
+        $rotationQuestion = $this->createOpenQuestion($teacher, 'Redes', 'Pregunta Rotación 1+N', 'Enunciado base original 1+N');
         $rotationParaphrase = $rotationQuestion->paraphrases()->create([
             'stem' => 'Paráfrasis alternativa única 1+N',
         ]);
@@ -709,7 +712,7 @@ class QuestionBankCertificationTest extends TestCase
         $section = ExamSection::create([
             'exam_id' => $exam->id,
             'title' => 'Sección Única',
-            'question_type' => 'multiple_choice',
+            'question_type' => 'open',
             'requested_quantity' => 1,
             'sort_order' => 0,
         ]);
@@ -750,12 +753,17 @@ class QuestionBankCertificationTest extends TestCase
 
         // 4. Inmutabilidad histórica por snapshot [ALTA-09 / MEDIA-05]
         [$sampleStudent, $attempt, $frozenStem] = $sampleAttempt;
-        $attemptService->submitAnswer($attempt, $examQuestion->id, ['selected_option_index' => 0]);
+        $attemptService->submitAnswer($attempt, $examQuestion->id, 'Respuesta abierta con la misma solución de referencia.');
         $finishedAttempt = $attemptService->submitFinal($attempt->fresh());
 
         $storedAnswer = StudentAnswer::where('student_attempt_id', $finishedAttempt->id)->firstOrFail();
         $this->assertSame($rotationParaphrase->id, $storedAnswer->question_paraphrase_id);
         $this->assertSame($frozenStem, $storedAnswer->served_stem_snapshot);
+
+        // La pregunta abierta queda pendiente hasta que el docente la califica.
+        $this->actingAs($teacher)->post(route('exams.revision.update', [$exam, $finishedAttempt]), [
+            'reviews' => [['answer_id' => $storedAnswer->id, 'score' => 8, 'notes' => null]],
+        ])->assertSessionHasNoErrors();
 
         // Docente muta enunciado principal y reemplaza paráfrasis después del intento
         $rotationQuestion->update(['stem' => 'ENUNCIADO EDITADO POSTERIORMENTE']);
@@ -784,6 +792,75 @@ class QuestionBankCertificationTest extends TestCase
         $teacherReviewResponse->assertSee($frozenStem);
         $teacherReviewResponse->assertDontSee('ENUNCIADO EDITADO POSTERIORMENTE');
         $teacherReviewResponse->assertDontSee('PARÁFRASIS MUTADA POSTERIORMENTE');
+    }
+
+    public function test_closed_questions_reject_paraphrases_and_are_served_with_their_original_stem(): void
+    {
+        $teacher = $this->createTeacher();
+        $question = $this->createMcQuestion($teacher, 'Redes', 'Pregunta Cerrada Sin Paráfrasis', 'Enunciado original cerrado');
+
+        $response = $this->actingAs($teacher)->postJson(route('questions.paraphrase.store', $question), [
+            'stem' => 'Redacción alterna de una pregunta cerrada',
+        ]);
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors(['stem']);
+        $this->assertSame('La paráfrasis anti-copia solo se registra en preguntas abiertas.', $response->json('errors.stem.0'));
+        $this->assertSame(0, $question->paraphrases()->count());
+
+        // Una paráfrasis registrada antes del acuerdo no se sirve en preguntas cerradas.
+        $question->paraphrases()->create(['stem' => 'Paráfrasis previa de una pregunta cerrada']);
+
+        $group = Group::create([
+            'teacher_id' => $teacher->id,
+            'name' => 'Grupo Cerradas',
+            'access_folio' => 'CER1001',
+            'is_closed' => false,
+        ]);
+        $exam = Exam::create([
+            'teacher_id' => $teacher->id,
+            'title' => 'Examen Cerradas Sin Paráfrasis',
+            'grading_scale' => '0-10',
+            'randomize_question_order' => false,
+            'result_visibility_mode' => 'final_score',
+            'require_webcam' => false,
+            'max_allowed_incidents' => 2,
+            'starts_at' => now()->subMinutes(30),
+            'ends_at' => now()->addMinutes(30),
+            'share_token' => bin2hex(random_bytes(8)),
+            'is_published' => true,
+        ]);
+        $exam->groups()->attach($group->id);
+        $section = ExamSection::create([
+            'exam_id' => $exam->id,
+            'title' => 'Sección Cerrada',
+            'question_type' => 'multiple_choice',
+            'requested_quantity' => 1,
+            'sort_order' => 0,
+        ]);
+        $examQuestion = ExamQuestion::create([
+            'exam_id' => $exam->id,
+            'exam_section_id' => $section->id,
+            'question_id' => $question->id,
+            'time_limit_seconds' => 120,
+            'points_weight' => 10,
+            'sort_order' => 0,
+        ]);
+
+        $attemptService = app(AttemptService::class);
+        for ($s = 1; $s <= 5; $s++) {
+            $student = $this->createStudent();
+            $group->students()->attach($student->id, ['joined_at' => now()]);
+            $attempt = $attemptService->start($exam, $student);
+            $snapshotEntry = $attempt->paraphrase_snapshot_payload[(string) $examQuestion->id] ?? null;
+
+            $this->assertIsArray($snapshotEntry);
+            $this->assertNull($snapshotEntry['paraphrase_id']);
+            $this->assertSame('Enunciado original cerrado', $snapshotEntry['stem']);
+        }
+
+        $this->actingAs($teacher)->get(route('questions.show', $question))
+            ->assertOk()
+            ->assertDontSee('Paráfrasis anti-copia');
     }
 
     public function test_matching_creation_generates_opaque_random_ids_never_sequential(): void
@@ -1016,6 +1093,23 @@ class QuestionBankCertificationTest extends TestCase
             'email' => uniqid('student-cert-', true) . '@acode.test',
             'password' => 'Alumno123!',
             'is_active' => true,
+        ]);
+    }
+
+    private function createOpenQuestion(
+        User $teacher,
+        ?string $subjectTag,
+        string $title,
+        string $stem = 'Explique la respuesta con sus propias palabras.'
+    ): Question {
+        return app(QuestionBankService::class)->createQuestion($teacher, [
+            'title' => $title,
+            'stem' => $stem,
+            'question_type' => 'open',
+            'subject_tag' => $subjectTag,
+            'default_points' => 2.0,
+            'default_time_seconds' => 60,
+            'reference_answer' => 'Respuesta de referencia de la pregunta abierta.',
         ]);
     }
 

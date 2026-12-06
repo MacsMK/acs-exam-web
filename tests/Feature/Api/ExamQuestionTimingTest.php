@@ -12,7 +12,7 @@ declare(strict_types=1);
  * Requerimiento:  RF-EXA-032 (Vencimiento del tiempo por pregunta) y
  *                 RF-EXA-042 (Visualización del tiempo restante)
  * Autor:          Calvo Sandoval Miguel Alexander (A-Code Solutions)
- * Versión:        1.0.0
+ * Versión:        1.1.0
  * Fecha Creación: 03/11/2026
  * Descripción:    Verifica la doble validación de tiempo de MPW-V3 §5.6.1 y
  *                 MPM-V3 §5.4.1: el servidor es la autoridad. El tiempo
@@ -21,6 +21,9 @@ declare(strict_types=1);
  *                 dentro del límite más 3 segundos se califica normal y una
  *                 posterior se guarda con cero puntos y se marca como
  *                 extemporánea (late_answer).
+ *                 v1.1.0: la protección de paráfrasis durante la aplicación
+ *                 se prueba con una pregunta abierta, único tipo que la
+ *                 admite (DE-03 ACU-008).
  * ============================================================================
  */
 
@@ -31,6 +34,7 @@ use App\Models\ExamQuestion;
 use App\Models\ExamSection;
 use App\Models\Group;
 use App\Models\MultipleChoiceItem;
+use App\Models\OpenItem;
 use App\Models\Question;
 use App\Models\StudentAnswer;
 use App\Models\StudentAttempt;
@@ -286,9 +290,38 @@ class ExamQuestionTimingTest extends TestCase
         $this->assertSame('Examen contrarreloj', $this->exam->refresh()->title);
         $this->assertSame(3, $this->exam->max_allowed_incidents);
 
-        $question = $this->questions[0];
+        // La paráfrasis solo aplica a preguntas abiertas; una abierta ligada al examen en aplicación queda protegida.
+        $openItem = OpenItem::create(['reference_answer' => 'Respuesta de referencia']);
+        $question = Question::create([
+            'teacher_id' => $this->exam->teacher_id,
+            'title' => 'Reactivo abierto en aplicación',
+            'stem' => 'Explica el concepto visto en clase.',
+            'question_type' => 'open',
+            'default_points' => 10,
+            'default_time_seconds' => self::LIMIT_SECONDS,
+            'questionable_type' => OpenItem::class,
+            'questionable_id' => $openItem->id,
+        ]);
+        $openSection = ExamSection::create([
+            'exam_id' => $this->exam->id,
+            'title' => 'Abiertas',
+            'question_type' => 'open',
+            'requested_quantity' => 1,
+            'sort_order' => 1,
+        ]);
+        ExamQuestion::create([
+            'exam_id' => $this->exam->id,
+            'exam_section_id' => $openSection->id,
+            'question_id' => $question->id,
+            'time_limit_seconds' => self::LIMIT_SECONDS,
+            'points_weight' => 10,
+            'sort_order' => 2,
+        ]);
+
         $this->postJson(route('questions.paraphrase.store', $question), ['stem' => 'Variante añadida durante una aplicación'])
-            ->assertUnprocessable()->assertJsonValidationErrors('stem');
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('stem')
+            ->assertJsonPath('errors.stem.0', 'Las paráfrasis de este reactivo están protegidas. Crea una versión nueva para cambiarlas.');
         $this->assertSame(0, $question->paraphrases()->count());
     }
 

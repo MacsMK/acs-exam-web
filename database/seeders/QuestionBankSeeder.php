@@ -11,11 +11,14 @@ declare(strict_types=1);
  * Ubicación:      database/seeders/QuestionBankSeeder.php
  * Requerimiento:  RF-BAN-001..010 (datos de demostración del banco)
  * Autor:          Calvo Sandoval Miguel Alexander
- * Versión:        1.0.0
+ * Versión:        1.1.0
  * Fecha Creación: 26/10/2026
  * Descripción:    Semilla del banco de preguntas de demostración: 3 de opción
  *                 múltiple, 2 de relación de columnas, 2 abiertas y 2 de
  *                 código, para armar un examen completo sin captura manual.
+ *                 v1.1.0: la paráfrasis anti-copia de demostración pasa a
+ *                 una pregunta abierta, porque solo aplica a ese tipo
+ *                 (DE-03 ACU-008).
  * ============================================================================
  */
 
@@ -49,14 +52,9 @@ class QuestionBankSeeder extends Seeder
             'COBIT', 'HTML', 'TCP/IP', 'CSS',
         ], 0);
 
-        $question = $this->multipleChoice($teacher, '¿Qué significa SaaS?', [
+        $this->multipleChoice($teacher, '¿Qué significa SaaS?', [
             'Software as a Service', 'System as a Solution', 'Server as a Storage', 'Security as a Standard',
         ], 0);
-
-        QuestionParaphrase::create([
-            'question_id' => $question->id,
-            'stem' => '¿A qué se refieren las siglas SaaS en el contexto de software?',
-        ]);
 
         $this->matching(
             $teacher,
@@ -81,12 +79,17 @@ class QuestionBankSeeder extends Seeder
                 . 'para proteger los activos de la organización y asegurar la integridad de los datos.'
         );
 
-        $this->open(
+        $question = $this->open(
             $teacher,
             'Explica la diferencia entre un riesgo y una vulnerabilidad.',
             'El riesgo es la probabilidad de que una amenaza explote una vulnerabilidad causando un impacto negativo; '
                 . 'la vulnerabilidad es la debilidad en sí misma que puede ser explotada.'
         );
+
+        QuestionParaphrase::create([
+            'question_id' => $question->id,
+            'stem' => 'Describe en qué se distingue un riesgo de una vulnerabilidad.',
+        ]);
 
         $this->code(
             $teacher,

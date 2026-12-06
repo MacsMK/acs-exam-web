@@ -11,12 +11,14 @@ declare(strict_types=1);
  * Ubicación:      tests/Feature/QuestionBankManagementTest.php
  * Requerimiento:  RF-BAN-001..015, RNF-SEG-004, ADR-003
  * Autor:          Equipo 4 (A-Code Solutions)
- * Versión:        1.0.0
+ * Versión:        1.1.0
  * Fecha Creación: 03/11/2026
  * Descripción:    Certificación del banco de reactivos: listado y filtros,
  *                 aislamiento entre docentes (IDOR), detalle de los 4 tipos
  *                 polimórficos, versionado Copy-On-Write (ADR-003),
  *                 paráfrasis, importador CSV, paginación y borrado lógico.
+ *                 v1.1.0: la paráfrasis se prueba en una pregunta abierta,
+ *                 único tipo que la admite (DE-03 ACU-008).
  * ============================================================================
  */
 
@@ -587,7 +589,7 @@ class QuestionBankManagementTest extends TestCase
         $teacher = $this->createTeacher();
         $foreignTeacher = $this->createTeacher();
 
-        $question = $this->createMultipleChoiceQuestion($teacher, [
+        $question = $this->createOpenQuestion($teacher, [
             'title' => 'Reactivo con Paráfrasis Anti-Copia',
         ]);
 

@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Services/AttemptService.php
  * Requerimiento:  RF-EXA-029..052, RF-EVA-001, RF-EVA-002, RF-EVA-008
  * Autor:          Calvo Sandoval Miguel Alexander
- * Versión:        1.0.0
+ * Versión:        1.1.0
  * Fecha Creación: 26/10/2026
  * Descripción:    Lógica transaccional de aplicación de examen (Módulo 7)
  *                 compartida entre el panel web y la API móvil v1 (MPW-V3
@@ -20,6 +20,9 @@ declare(strict_types=1);
  *                 columnas (RF-EVA-002), omisión de IA en respuestas en
  *                 blanco (RF-EVA-008) y exposición de paráfrasis activa
  *                 (RF-BAN-010).
+ *                 v1.1.0: la rotación de paráfrasis solo aplica a preguntas
+ *                 abiertas; las cerradas se sirven con su enunciado
+ *                 original (DE-03 ACU-008).
  * ============================================================================
  */
 
@@ -1237,9 +1240,9 @@ class AttemptService
     private function selectVariantForStudent(ExamQuestion $examQuestion, int $seedActor): array
     {
         $question = $examQuestion->question;
-        $paraphrases = $question->relationLoaded('paraphrases')
-            ? $question->paraphrases
-            : $question->paraphrases()->get();
+        $paraphrases = $question->question_type !== 'open'
+            ? collect()
+            : ($question->relationLoaded('paraphrases') ? $question->paraphrases : $question->paraphrases()->get());
 
         if ($paraphrases->isEmpty()) {
             return [

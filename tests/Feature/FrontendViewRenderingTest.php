@@ -29,6 +29,7 @@ use App\Models\ExamQuestion;
 use App\Models\ExamSection;
 use App\Models\Group;
 use App\Models\MultipleChoiceItem;
+use App\Models\OpenItem;
 use App\Models\Question;
 use App\Models\StudentAttempt;
 use App\Models\SubscriptionPackage;
@@ -469,8 +470,20 @@ class FrontendViewRenderingTest extends TestCase
         $groupsShow->assertSee($group->name);
         $groupsShow->assertSee($group->access_folio);
 
-        // 4. questions.index (con múltiples paráfrasis y prevención estricta de lazy loading)
-        $question->paraphrases()->createMany([
+        // 4. questions.index (con múltiples paráfrasis y prevención estricta de lazy loading);
+        //    la paráfrasis solo aplica a preguntas abiertas (DE-03 ACU-008).
+        $openItem = OpenItem::create(['reference_answer' => 'Último en entrar, primero en salir.']);
+        $openQuestion = Question::create([
+            'teacher_id' => $teacher->id,
+            'title' => 'Explica el principio LIFO',
+            'stem' => 'Explica con tus palabras el principio LIFO de una pila.',
+            'question_type' => 'open',
+            'default_points' => 10,
+            'default_time_seconds' => 120,
+            'questionable_type' => OpenItem::class,
+            'questionable_id' => $openItem->id,
+        ]);
+        $openQuestion->paraphrases()->createMany([
             ['stem' => 'Variante anti-copia A sobre estructura LIFO en memoria.'],
             ['stem' => 'Variante anti-copia B sobre comportamiento último en entrar, primero en salir.'],
         ]);
@@ -479,7 +492,9 @@ class FrontendViewRenderingTest extends TestCase
         $questionsIndex = $this->actingAs($teacher)->get(route('questions.index'));
         $questionsIndex->assertOk();
         $questionsIndex->assertSee($question->title);
+        $questionsIndex->assertSee($openQuestion->title);
         $questionsIndex->assertSee('2 paráfrasis');
+        $questionsIndex->assertSee('No aplica');
         $questionsIndex->assertDontSee('@js(', false);
 
         // 5. questions.create
