@@ -60,13 +60,15 @@ class QuestionBankSeeder extends Seeder
         $this->open(
             $teacher,
             '¿Por qué es importante la auditoría de sistemas en una organización?',
-            'La auditoría de sistemas evalúa los controles, riesgos y cumplimiento de los sistemas de información para proteger los activos de la organización y asegurar la integridad de los datos.'
+            'La auditoría de sistemas evalúa los controles, riesgos y cumplimiento de los sistemas de información '
+                . 'para proteger los activos de la organización y asegurar la integridad de los datos.'
         );
 
         $this->open(
             $teacher,
             'Explica la diferencia entre un riesgo y una vulnerabilidad.',
-            'El riesgo es la probabilidad de que una amenaza explote una vulnerabilidad causando un impacto negativo; la vulnerabilidad es la debilidad en sí misma que puede ser explotada.'
+            'El riesgo es la probabilidad de que una amenaza explote una vulnerabilidad causando un impacto negativo; '
+                . 'la vulnerabilidad es la debilidad en sí misma que puede ser explotada.'
         );
 
         $this->code(
@@ -150,8 +152,15 @@ class QuestionBankSeeder extends Seeder
         ]);
     }
 
-    private function code(User $teacher, string $stem, string $language, bool $isFindError, ?string $starterCode, string $referenceSolution, string $instructions): Question
-    {
+    private function code(
+        User $teacher,
+        string $stem,
+        string $language,
+        bool $isFindError,
+        ?string $starterCode,
+        string $referenceSolution,
+        string $instructions,
+    ): Question {
         $item = CodeItem::create([
             'programming_language' => $language,
             'is_find_error' => $isFindError,

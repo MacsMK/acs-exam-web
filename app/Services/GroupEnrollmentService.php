@@ -46,7 +46,8 @@ class GroupEnrollmentService
             if ($creationKey !== null) {
                 $existing = $teacher->groupsAsTeacher()->withTrashed()->where('creation_key', $creationKey)->first();
                 if ($existing?->trashed()) {
-                    throw ValidationException::withMessages(['creation_key' => 'El grupo de este formulario ya fue retirado. Abre una nueva alta para crear otro grupo.']);
+                    throw ValidationException::withMessages(['creation_key' => 'El grupo de este formulario ya fue '
+                        . 'retirado. Abre una nueva alta para crear otro grupo.']);
                 }
                 if ($existing !== null) {
                     return $existing;

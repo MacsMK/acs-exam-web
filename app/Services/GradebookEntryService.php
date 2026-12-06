@@ -87,7 +87,8 @@ class GradebookEntryService
                 $expectedIds = $this->students($group)->forPage($page, self::PAGE_SIZE)
                     ->pluck('acs_users.id')->map(fn ($id) => (int) $id)->all();
                 if ($expectedIds !== $ids) {
-                    throw ValidationException::withMessages(['grades' => 'La lista de estudiantes cambió o la captura llegó incompleta. Recarga la página antes de guardar.']);
+                    throw ValidationException::withMessages(['grades' => 'La lista de estudiantes cambió o la captura '
+                        . 'llegó incompleta. Recarga la página antes de guardar.']);
                 }
             } elseif ($group->students()->where('role', 'student')->whereIn('acs_users.id', $ids)->count() !== count($ids)) {
                 throw ValidationException::withMessages(['grades' => 'Solo puedes calificar a estudiantes inscritos en este grupo']);
@@ -112,10 +113,12 @@ class GradebookEntryService
                     if (($weights[$key] ?? 0) <= 0) {
                         $components[$key] = $old;
                         if (array_key_exists($field, $row) && ! $this->sameGrade($old, $row[$field])) {
-                            throw ValidationException::withMessages(["grades.$index.$field" => 'La ponderación del rubro es 0 %. Su calificación registrada se conserva.']);
+                            throw ValidationException::withMessages(["grades.$index.$field" => 'La ponderación del '
+                                . 'rubro es 0 %. Su calificación registrada se conserva.']);
                         }
                         if (array_key_exists($key, $comments) && $comments[$key] !== ($storedComments[$key] ?? null)) {
-                            throw ValidationException::withMessages(["grades.$index.manual_comments.$key" => 'La ponderación del rubro es 0 %. Su comentario registrado se conserva.']);
+                            throw ValidationException::withMessages(["grades.$index.manual_comments.$key" => 'La '
+                                . 'ponderación del rubro es 0 %. Su comentario registrado se conserva.']);
                         }
                         unset($comments[$key]);
                         continue;

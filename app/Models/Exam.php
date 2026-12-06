@@ -365,7 +365,8 @@ class Exam extends Model
     private function foldAccentsSqlExpression(string $column, string $driver): string
     {
         if ($driver === 'pgsql') {
-            return "translate(lower(COALESCE({$column}, '')), 'áéíóúàèìòùäëïöüâêîôûãõñçÁÉÍÓÚÀÈÌÒÙÄËÏÖÜÂÊÎÔÛÃÕÑÇ', 'aeiouaeiouaeiouaeiouaoncaeiouaeiouaeiouaeiouaonc')";
+            return "translate(lower(COALESCE({$column}, '')), 'áéíóúàèìòùäëïöüâêîôûãõñçÁÉÍÓÚÀÈÌÒÙÄËÏÖÜÂÊÎÔÛÃÕÑÇ', "
+                . "'aeiouaeiouaeiouaeiouaoncaeiouaeiouaeiouaeiouaonc')";
         }
 
         $expr = "LOWER(COALESCE({$column}, ''))";

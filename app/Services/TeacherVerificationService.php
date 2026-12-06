@@ -955,7 +955,8 @@ class TeacherVerificationService
             .$expirationText
             ."\nPuedes registrarte con acreditación inmediata abriendo directamente este enlace:\n"
             ."{$registrationUrl}\n\n"
-            ."Si prefieres ingresarlo manualmente en /register/docente, selecciona \"¿Tienes un código de invitación institucional?\" e introduce el código indicado.\n",
+            ."Si prefieres ingresarlo manualmente en /register/docente, selecciona \"¿Tienes un código de invitación "
+                . "institucional?\" e introduce el código indicado.\n",
             static function ($message) use ($normalizedEmail, $invitationCode): void {
                 $message->to($normalizedEmail)
                     ->subject("Invitación docente ({$invitationCode->institution_name}) - A-Code Solutions");

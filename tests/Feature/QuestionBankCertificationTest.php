@@ -94,7 +94,8 @@ class QuestionBankCertificationTest extends TestCase
         // 4. Importación CSV con variante en minúsculas
         $csv = implode("\n", [
             'tipo,titulo,enunciado,materia,puntos,tiempo_segundos,opciones_o_definiciones,respuesta_correcta_o_solucion,instrucciones_o_rubrica',
-            'open,Reactivo Importado Materia,Explique el ciclo del agua,ciencias   naturales,3.00,90,,Evaporación condensación y precipitación,Mencionar fases.',
+            'open,Reactivo Importado Materia,Explique el ciclo del agua,ciencias   naturales,3.00,90,,Evaporación '
+                . 'condensación y precipitación,Mencionar fases.',
         ]);
         $this->actingAs($teacher)->post(route('questions.import'), [
             'csv_file' => UploadedFile::fake()->createWithContent('materias.csv', $csv),
@@ -399,8 +400,10 @@ class QuestionBankCertificationTest extends TestCase
 
         // 1. CSV con delimitador ';' y columnas opcionales es_encuentra_error y codigo_inicial
         $semicolonCsv = implode("\n", [
-            'tipo;titulo;enunciado;materia;puntos;tiempo_segundos;opciones_o_definiciones;respuesta_correcta_o_solucion;instrucciones_o_rubrica;es_encuentra_error;codigo_inicial',
-            "code;Depurar Condición Python;Corrige el operador de igualdad;Programación;4.00;180;python;\"def ok(x):\n    return x == 10\";Corrige = por ==;1;\"def ok(x):\n    return x = 10\"",
+            'tipo;titulo;enunciado;materia;puntos;tiempo_segundos;opciones_o_definiciones;'
+                . 'respuesta_correcta_o_solucion;instrucciones_o_rubrica;es_encuentra_error;codigo_inicial',
+            "code;Depurar Condición Python;Corrige el operador de igualdad;Programación;4.00;180;python;\"def "
+                . "ok(x):\n    return x == 10\";Corrige = por ==;1;\"def ok(x):\n    return x = 10\"",
             'open;Explicar Polimorfismo;Defina polimorfismo dinámico;Programación;3.00;120;;Enlace tardío en tiempo de ejecución;Mencione herencia;;',
         ]);
 
@@ -468,7 +471,8 @@ class QuestionBankCertificationTest extends TestCase
     public function test_import_rejects_invalid_rows_atomically_without_silent_coercions(): void
     {
         $teacher = $this->createTeacher();
-        $header = 'tipo,titulo,enunciado,materia,puntos,tiempo_segundos,opciones_o_definiciones,respuesta_correcta_o_solucion,instrucciones_o_rubrica,es_encuentra_error,codigo_inicial';
+        $header = 'tipo,titulo,enunciado,materia,puntos,tiempo_segundos,opciones_o_definiciones,'
+            . 'respuesta_correcta_o_solucion,instrucciones_o_rubrica,es_encuentra_error,codigo_inicial';
         $validRow = 'open,Fila Válida Del Lote,Explique la normalización 3FN,BD,2.00,60,,Elimina dependencias transitivas,,0,';
 
         $invalidBatches = [

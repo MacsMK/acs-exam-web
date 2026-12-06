@@ -30,7 +30,8 @@ class StudentResultService
 {
     public const PENDING_MESSAGE = 'Pendiente de evaluación';
 
-    public const REVIEW_LOCKED_MESSAGE = 'Podrás consultar tus respuestas y las soluciones cuando tu calificación esté publicada y haya terminado el plazo de acceso al examen.';
+    public const REVIEW_LOCKED_MESSAGE = 'Podrás consultar tus respuestas y las soluciones cuando tu calificación '
+        . 'esté publicada y haya terminado el plazo de acceso al examen.';
 
     /**
      * Segundos de tolerancia tras `ends_at`: el servidor todavía acepta el

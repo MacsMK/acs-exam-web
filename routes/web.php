@@ -152,7 +152,8 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
             Route::post('groups/{group}/periodos/{period}/ponderaciones', [GradePlanController::class, 'update'])->name('groups.periods.plan.update');
             Route::get('groups/{group}/periodos/{period}/sabana', [EvaluationPeriodController::class, 'gradebook'])->name('groups.periods.gradebook');
             Route::post('groups/{group}/periodos/{period}/sabana', [EvaluationPeriodController::class, 'saveGradebook'])->name('groups.periods.gradebook.save');
-            Route::get('groups/{group}/periodos/{period}/sabana/export', [EvaluationPeriodController::class, 'exportGradebook'])->name('groups.periods.gradebook.export');
+            Route::get('groups/{group}/periodos/{period}/sabana/export', [EvaluationPeriodController::class, 'exportGradebook'])
+                ->name('groups.periods.gradebook.export');
 
             Route::get('questions/template/csv', [QuestionController::class, 'downloadTemplate'])->name('questions.template.csv');
             Route::get('questions/template/xlsx', [QuestionController::class, 'downloadExcelTemplate'])->name('questions.template.xlsx');

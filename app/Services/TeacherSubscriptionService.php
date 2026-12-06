@@ -592,7 +592,8 @@ class TeacherSubscriptionService
 
             // La siguiente renovación aplica el nuevo precio (RF-SUS-011).
             if (! $subscription?->renewsAutomatically()) {
-                throw new DomainException('Para actualizar de nivel tu suscripción debe renovarse con tarjeta. Puedes contratar el nuevo nivel al terminar tu periodo actual.');
+                throw new DomainException('Para actualizar de nivel tu suscripción debe renovarse con tarjeta. Puedes '
+                    . 'contratar el nuevo nivel al terminar tu periodo actual.');
             }
 
             $subscription->update(['subscription_package_id' => $package->id]);

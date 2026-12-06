@@ -945,7 +945,8 @@ class ExamAssemblyService
         if ($candidates->count() < $section->requested_quantity) {
             throw ValidationException::withMessages([
                 'requested_quantity' => [
-                    "El banco solo tiene {$candidates->count()} reactivos de tipo {$section->question_type} disponibles para los filtros seleccionados y se pidieron {$section->requested_quantity}",
+                    "El banco solo tiene {$candidates->count()} reactivos de tipo {$section->question_type} "
+                        . "disponibles para los filtros seleccionados y se pidieron {$section->requested_quantity}",
                 ],
             ]);
         }

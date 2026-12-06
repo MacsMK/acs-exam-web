@@ -116,8 +116,18 @@ class GradeSheetExportService
         // Metadatos Académicos Detallados (Filas 3 a 7)
         $metaData = [
             3 => sprintf('Asignatura: %s | Grupo: %s | Folio Oficial: %s', $group->subject ?? 'Tronco Común', $group->name, $group->access_folio),
-            4 => sprintf('Periodo Evaluado: %s | Vigencia: %s al %s | Fórmula: %s', $period->name, $period->starts_at->format('d/m/Y'), $period->ends_at->format('d/m/Y'), $period->formula),
-            5 => sprintf('Escala Oficial de Evaluación: %s (Aprobatoria: %s)', $group->grading_scale ?? '0–100', $group->formatGrade($group->passing_score) ?? '60.00'),
+            4 => sprintf(
+                'Periodo Evaluado: %s | Vigencia: %s al %s | Fórmula: %s',
+                $period->name,
+                $period->starts_at->format('d/m/Y'),
+                $period->ends_at->format('d/m/Y'),
+                $period->formula,
+            ),
+            5 => sprintf(
+                'Escala Oficial de Evaluación: %s (Aprobatoria: %s)',
+                $group->grading_scale ?? '0–100',
+                $group->formatGrade($group->passing_score) ?? '60.00',
+            ),
             6 => sprintf('Fecha y Hora de Emisión: %s (Hora Oficial del Servidor) (RF-REP-015)', now()->format('Y-m-d H:i:s T')),
             7 => 'Regla de Integridad: Los valores «Pendiente» indican ausencia de evaluación y no se computan como cero (RF-CAL-021).',
         ];

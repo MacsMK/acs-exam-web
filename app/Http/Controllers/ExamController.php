@@ -246,7 +246,8 @@ class ExamController extends Controller
                 $requestedQuantity = (int) ($proposal['requested_quantity'] ?? count($proposal['question_ids']));
                 if (count($sanitizedIds) < $requestedQuantity) {
                     $availableQuantity = count($sanitizedIds);
-                    $proposalWarning = "Quedan {$availableQuantity} de {$requestedQuantity} reactivos de la propuesta. Si la aceptas, solo se agregarán los que aparecen en la lista.";
+                    $proposalWarning = "Quedan {$availableQuantity} de {$requestedQuantity} reactivos de la "
+                        . "propuesta. Si la aceptas, solo se agregarán los que aparecen en la lista.";
                 }
                 $proposal['question_ids'] = $sanitizedIds;
                 $request->session()->put($sessionKey, $proposal);

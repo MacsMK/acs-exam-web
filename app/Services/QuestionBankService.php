@@ -291,7 +291,9 @@ class QuestionBankService
             'initialCorrectOption' => (int) ($oldInput['correct_option_index'] ?? ($questionable->correct_option_index ?? 0)),
             'initialPairs' => $pairs,
             'initialIsFindError' => (bool) ($oldInput['is_find_error'] ?? ($questionable->is_find_error ?? false)),
-            'nextVersionNumber' => $isLinked ? $this->getNextVersionNumber($question) : max(1, count($this->questionRepository->getLineageQuestionIds($question->id))),
+            'nextVersionNumber' => $isLinked
+                ? $this->getNextVersionNumber($question)
+                : max(1, count($this->questionRepository->getLineageQuestionIds($question->id))),
             'isLinkedToExam' => $isLinked,
         ];
     }
@@ -1384,7 +1386,8 @@ class QuestionBankService
             } elseif ($rowErrors === []) {
                 $correctIdx = (int) $rawCorrectIdx;
                 if ($correctIdx < 0 || $correctIdx >= count($options)) {
-                    $rowErrors[] = "Fila {$lineNumber}: El índice de respuesta correcta ({$correctIdx}) está fuera del rango de opciones (0.." . (count($options) - 1) . ').';
+                    $rowErrors[] = "Fila {$lineNumber}: El índice de respuesta correcta ({$correctIdx}) está fuera "
+                        . "del rango de opciones (0.." . (count($options) - 1) . ').';
                 } else {
                     $questionData['options'] = $options;
                     $questionData['correct_option_index'] = $correctIdx;
@@ -1540,7 +1543,9 @@ class QuestionBankService
      *
      * @param array<int, string> $concepts
      * @param array<int, string> $definitions
-     * @return array{left_column_payload: array<int, array{id: string, text: string}>, right_column_payload: array<int, array{id: string, text: string}>, pairs_payload: array<int, array{left_id: string, right_id: string}>}
+     * @return array{left_column_payload: array<int, array{id: string, text: string}>, right_column_payload:
+     *     array<int, array{id: string, text: string}>, pairs_payload: array<int, array{left_id: string, right_id:
+     *     string}>}
      */
     private function buildMatchingPayload(array $concepts, array $definitions): array
     {

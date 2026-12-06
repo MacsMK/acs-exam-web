@@ -452,7 +452,9 @@ class Question extends Model
      */
     private function normalizedSubjectSqlExpression(string $column): string
     {
-        return "trim(regexp_replace(translate(lower(regexp_replace(COALESCE({$column}, ''), E'[\\u200B\\u200C\\u200D\\uFEFF]', '', 'g')), 'áéíóúàèìòùäëïöüâêîôûãõñçÁÉÍÓÚÀÈÌÒÙÄËÏÖÜÂÊÎÔÛÃÕÑÇ', 'aeiouaeiouaeiouaeiouaoncaeiouaeiouaeiouaeiouaonc'), '[^a-z0-9+#]+', ' ', 'g'))";
+        return "trim(regexp_replace(translate(lower(regexp_replace(COALESCE({$column}, ''), "
+            . "E'[\\u200B\\u200C\\u200D\\uFEFF]', '', 'g')), 'áéíóúàèìòùäëïöüâêîôûãõñçÁÉÍÓÚÀÈÌÒÙÄËÏÖÜÂÊÎÔÛÃÕÑÇ', "
+            . "'aeiouaeiouaeiouaeiouaoncaeiouaeiouaeiouaeiouaonc'), '[^a-z0-9+#]+', ' ', 'g'))";
     }
 
     /**

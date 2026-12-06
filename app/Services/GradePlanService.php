@@ -135,7 +135,8 @@ class GradePlanService
                         }
                     })->exists();
                 if (! $compatible) {
-                    throw ValidationException::withMessages(['scale' => 'Las notas existentes requieren una regla autorizada de conversión antes de cambiar su escala']);
+                    throw ValidationException::withMessages(['scale' => 'Las notas existentes requieren una regla '
+                        . 'autorizada de conversión antes de cambiar su escala']);
                 }
             }
             $applicationIds = DB::table('acs_period_exam_weights')->whereIn('period_id', $periodIds)->pluck('application_id');

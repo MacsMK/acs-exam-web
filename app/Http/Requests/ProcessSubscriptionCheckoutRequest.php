@@ -70,7 +70,8 @@ class ProcessSubscriptionCheckoutRequest extends FormRequest
             'card_number' => ['required_if:payment_method,card', 'nullable', 'string', 'regex:/^[0-9]{13,19}$/'],
             'card_expiry' => ['required_if:payment_method,card', 'nullable', 'string', 'regex:/^(0[1-9]|1[0-2])\/[0-9]{2}$/'],
             'card_cvv' => ['required_if:payment_method,card', 'nullable', 'string', 'regex:/^[0-9]{3,4}$/'],
-            'spei_sender_bank' => ['required_if:payment_method,spei', 'nullable', 'string', 'in:BBVA México,Santander,Banorte,Citibanamex,HSBC,Nu México,Mercado Pago,Otro'],
+            'spei_sender_bank' => ['required_if:payment_method,spei', 'nullable', 'string', 'in:BBVA '
+                . 'México,Santander,Banorte,Citibanamex,HSBC,Nu México,Mercado Pago,Otro'],
             'spei_account_holder' => ['required_if:payment_method,spei', 'nullable', 'string', 'min:3', 'max:120'],
             'onboarding_overlay' => ['nullable', 'boolean'],
             // Autorización de cobros domiciliados con la tarjeta (RF-SUS-003)
