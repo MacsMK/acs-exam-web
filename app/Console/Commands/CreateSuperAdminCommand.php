@@ -54,7 +54,11 @@ class CreateSuperAdminCommand extends Command
         $validator = Validator::make($data, [
             'first_name' => ['required', 'string', 'max:100', 'regex:/\A(?=.*\p{L})[\p{L}\p{M} ]+\z/u'],
             'last_name' => ['required', 'string', 'max:100', 'regex:/\A(?=.*\p{L})[\p{L}\p{M} ]+\z/u'],
-            'email' => ['required', 'email', 'max:255', 'unique:acs_users,email'],
+            'email' => ['bail', 'required', 'email', 'max:255', function (string $attribute, string $value, \Closure $fail): void {
+                if (User::matchingEmail($value)->exists()) {
+                    $fail('El correo electrónico ya está registrado');
+                }
+            }],
             'phone' => ['required', 'regex:/^[0-9]{10}$/'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ], [
@@ -66,7 +70,6 @@ class CreateSuperAdminCommand extends Command
             'last_name.max' => 'El apellido no debe exceder los 100 caracteres',
             'email.required' => 'El campo correo electrónico es obligatorio',
             'email.email' => 'El correo electrónico no tiene un formato válido',
-            'email.unique' => 'El correo electrónico ya está registrado',
             'phone.required' => 'El campo teléfono es obligatorio',
             'phone.regex' => 'El teléfono debe contener 10 dígitos',
             'password.required' => 'El campo contraseña es obligatorio',

@@ -5,6 +5,54 @@
     <x-section-header title="Operaciones de la cuenta" :subtitle="$teacher->email" />
     <div class="space-y-5">
         <x-card>
+            <h2 class="text-sm font-semibold text-acode-primary">Suscripción y pagos</h2>
+            @if ($subscription)
+                <p class="mt-2 text-sm">{{ $subscription->package->name }} · {{ $subscription->serviceStatusLabel() }}</p>
+                <p class="text-sm">Pago: {{ $subscription->paymentStatusLabel() }}</p>
+                @if ($subscription->expires_at)
+                    <p class="text-sm">Vigencia hasta {{ $subscription->expires_at->format('d/m/Y H:i') }}</p>
+                @endif
+                @if ($subscription->nextChargeAt())
+                    <p class="text-sm">Cobro previsto el {{ $subscription->nextChargeAt()->format('d/m/Y') }}</p>
+                @else
+                    <p class="text-sm">Sin cobro programado</p>
+                @endif
+                @if ($teacher->isVerifiedTeacher() && $subscription->canBeSuspendedForNonpayment())
+                    <form method="POST" action="{{ route('admin.teachers.subscription.suspend', $teacher) }}" x-data x-cloak
+                        @submit.prevent="
+                            const message = 'Se suspenderán las capacidades de la suscripción. El docente podrá regularizar el pago si su cuenta sigue habilitada.';
+                            const form = $el;
+                            if (window.AcodeAlert) {
+                                window.AcodeAlert.confirm({ title: '¿Suspender suscripción por impago?', text: message, confirmButtonText: 'Suspender suscripción', isDanger: true, onConfirm: () => form.submit() });
+                            } else if (window.confirm(message)) {
+                                form.submit();
+                            }
+                        " class="mt-4 max-w-lg space-y-3">
+                        @csrf
+                        <input type="hidden" name="subscription_id" value="{{ $subscription->id }}">
+                        <x-form.group name="nonpayment_reason" label="Motivo de suspensión por impago" required>
+                            <x-form.textarea name="nonpayment_reason" rows="2" maxlength="500" required />
+                        </x-form.group>
+                        <x-button type="submit" variant="danger" size="sm">Suspender suscripción por impago</x-button>
+                    </form>
+                @endif
+            @else
+                <p class="mt-2 text-sm">{{ $teacher->isVerifiedTeacher() ? 'Sin suscripción de pago' : 'Sin plan' }}</p>
+            @endif
+
+            <h3 class="mt-4 text-sm font-semibold">Operaciones de pago</h3>
+            <ul class="my-2 space-y-1 text-sm">
+                @forelse ($payments as $payment)
+                    <li>{{ ($payment->paid_at ?? $payment->created_at)->format('d/m/Y H:i') }} · {{ $payment->conceptLabel() }} · {{ $payment->package->name }}
+                        · {{ $payment->statusLabel() }} · ${{ number_format((float) $payment->amount, 2) }} {{ $payment->currency }}
+                        · {{ $payment->reference_code }} · {{ $payment->maskedPaymentSummary() }}</li>
+                @empty
+                    <li>Sin operaciones de pago registradas</li>
+                @endforelse
+            </ul>
+            {{ $payments->links() }}
+        </x-card>
+        <x-card>
             <h2>Prueba gratuita</h2>
             @foreach (['group' => 'Grupo', 'exam' => 'Examen'] as $key => $label)
                 @php($usedAt = $teacher->getAttribute('trial_'.$key.'_used_at'))
@@ -39,13 +87,6 @@
             @endforelse
             {{ $movements->links() }}
             <p>El sistema aún no registra abonos mensuales de créditos de IA.</p>
-            <h3>Renovaciones de la suscripción</h3>
-            @forelse ($renewals as $renewal)
-                <p>{{ $renewal->created_at->format('d/m/Y H:i') }} · {{ $renewal->statusLabel() }}</p>
-            @empty
-                <p>Sin renovaciones de suscripción registradas</p>
-            @endforelse
-            {{ $renewals->links() }}
         </x-card>
     </div>
 @endsection

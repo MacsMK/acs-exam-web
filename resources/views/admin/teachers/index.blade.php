@@ -15,7 +15,7 @@
         <div>
             <h1 class="text-2xl font-bold text-acode-primary">Superadministración de Cuentas Docentes</h1>
             <p class="text-sm text-slate-500 mt-1">
-                Panel central para dictaminar acreditaciones docentes, verificar pagos, asignar paquetes SaaS y administrar el acceso de cuentas.
+                Revisa acreditaciones, administra el acceso a las cuentas y consulta suscripciones y pagos.
             </p>
         </div>
 
@@ -109,7 +109,7 @@
         </x-slot:parameters>
 
         <x-slot:filters>
-            <x-form.group name="status" label="Estado" class="sm:w-48">
+            <x-form.group name="status" label="Estado de cuenta" class="sm:w-48">
                 <x-form.select name="status" size="sm">
                     <option value="">Todos los estados</option>
                     <option value="active" @selected(($filters['status'] ?? '') === 'active')>Solo Activos</option>
@@ -135,6 +135,15 @@
                 </thead>
                 <tbody class="divide-y divide-slate-200">
                     @forelse ($teachers as $teacher)
+                        @php
+                            $subscription = $teacher->subscription;
+                            $canAssignPlan = $teacher->canAssignSubscriptionPackage() && $packages->isNotEmpty();
+                            $teacherActionParameters = [
+                                'teacher' => $teacher,
+                                ...$filters,
+                                'page' => $teachers->onFirstPage() ? null : $teachers->currentPage(),
+                            ];
+                        @endphp
                         <tr class="hover:bg-acode-surface/40 transition">
                             {{-- Docente e institución --}}
                             <td class="px-5 py-4 align-top">
@@ -195,38 +204,39 @@
                             {{-- Estado de cuenta --}}
                             <td class="px-5 py-4 align-top">
                                 @if ($teacher->is_active)
-                                    <x-badge variant="success">Activo</x-badge>
+                                    <x-badge variant="success">Habilitada</x-badge>
+                                    @if (! $teacher->isVerifiedTeacher())
+                                        <div class="mt-1 text-xs text-slate-600">Solo verificación</div>
+                                    @endif
                                 @else
-                                    <x-badge variant="danger">Suspendido</x-badge>
+                                    <x-badge variant="danger">Suspendida</x-badge>
                                 @endif
                             </td>
 
                             {{-- Suscripción actual --}}
                             <td class="px-5 py-4 align-top">
                                 <a class="block text-acode-tech underline" href="{{ route('admin.operations.teacher', $teacher) }}">Consultar operaciones</a>
-                                @if ($teacher->teacherSubscriptions->first()?->package)
+                                @if (! $teacher->isVerifiedTeacher())
+                                    <div class="text-xs text-slate-600">{{ $subscription ? 'Plan registrado sin acreditación' : 'Sin plan' }}</div>
+                                @elseif ($subscription)
                                     <div class="text-xs font-bold text-acode-primary">
-                                        {{ $teacher->teacherSubscriptions->first()->package->name }}
+                                        {{ $subscription->package->name }}
                                     </div>
-                                    <div class="text-[11px] text-slate-500 mt-0.5">
-                                        Pago:
-                                        <span class="{{ match ($teacher->teacherSubscriptions->first()->payment_status) {
-                                            'paid' => 'text-acode-accent-dark font-semibold',
-                                            'pending' => 'text-acode-warning-dark font-semibold',
-                                            'overdue', 'suspended' => 'text-acode-danger font-semibold',
-                                            default => 'text-slate-600 font-semibold',
-                                        } }}">
-                                            {{ match ($teacher->teacherSubscriptions->first()->payment_status) {
-                                                'paid' => 'Pagado',
-                                                'pending' => 'Pendiente',
-                                                'overdue' => 'Vencido',
-                                                'suspended' => 'Suspendido',
-                                                default => ucfirst((string) $teacher->teacherSubscriptions->first()->payment_status),
-                                            } }}
-                                        </span>
+                                    <div class="mt-0.5 text-xs text-slate-600">{{ $subscription->serviceStatusLabel() }} · Pago: {{ $subscription->paymentStatusLabel() }}</div>
+                                    <div class="mt-0.5 text-xs text-slate-600">
+                                        @if ($subscription->expires_at)
+                                            Vigencia hasta {{ $subscription->expires_at->format('d/m/Y') }} ·
+                                        @endif
+                                        @if ($subscription->nextChargeAt())
+                                            Cobro previsto el {{ $subscription->nextChargeAt()->format('d/m/Y') }}
+                                        @else
+                                            Sin cobro programado
+                                        @endif
                                     </div>
+                                @elseif ($teacher->needsPlanOnboarding())
+                                    <div class="text-xs text-slate-600">Plan o prueba por elegir</div>
                                 @else
-                                    <span class="text-xs text-slate-400 italic">Prueba Gratuita</span>
+                                    <div class="text-xs text-slate-600">Prueba gratuita</div>
                                 @endif
 
                                 @if ($teacher->latestPaymentTransaction)
@@ -239,14 +249,7 @@
 
                             {{-- Acciones de Gestión --}}
                             <td class="px-5 py-4 text-right align-top">
-                                <div class="relative flex flex-wrap items-center justify-end gap-2" x-data="{ openAssign: false }">
-                                    @php
-                                        $teacherActionParameters = [
-                                            'teacher' => $teacher,
-                                            ...$filters,
-                                            'page' => $teachers->onFirstPage() ? null : $teachers->currentPage(),
-                                        ];
-                                    @endphp
+                                <div class="flex flex-wrap items-center justify-end gap-2" x-data="{ openAction: '', paymentStatus: 'pending' }">
                                     @if ($teacher->isPendingTeacherVerification() || ($teacher->isRejectedTeacherVerification() && $teacher->teacherVerification?->rejection_reason))
                                         <x-button
                                             :variant="$teacher->isPendingTeacherVerification() ? 'primary' : 'neutral'"
@@ -270,9 +273,6 @@
                                                 'resubmissionCount' => (int) ($teacher->teacherVerification?->resubmission_count ?? 0),
                                                 'rejectionReason' => $teacher->teacherVerification?->rejection_reason ?? '',
                                                 'hasDocument' => (bool) ($teacher->teacherVerification?->hasDocument() ?? false),
-                                                'documentMimeType' => $teacher->teacherVerification?->document_mime_type ?? '',
-                                                'documentOriginalName' => $teacher->teacherVerification?->document_original_name ?? '',
-                                                'documentPurgedAt' => $teacher->teacherVerification?->document_purged_at?->format('d/m/Y H:i') ?? '',
                                                 'documentUrl' => route('admin.teachers.verification.document', $teacher),
                                                 'approveUrl' => route('admin.teachers.verification.approve', $teacherActionParameters),
                                                 'rejectUrl' => route('admin.teachers.verification.reject', $teacherActionParameters),
@@ -288,57 +288,68 @@
                                         </x-button>
                                     @endif
 
-                                    {{-- Desplegable inline para asignar paquete --}}
-                                    <x-button variant="secondary" size="sm" type="button" @click="openAssign = !openAssign">
-                                        Asignar plan
+                                    @if ($canAssignPlan)
+                                        <x-button variant="secondary" size="sm" type="button" @click="openAction = openAction === 'plan' ? '' : 'plan'" x-bind:aria-expanded="openAction === 'plan'">
+                                            Asignar plan
+                                        </x-button>
+                                    @endif
+
+                                    <x-button :variant="$teacher->is_active ? 'danger' : 'accent'" size="sm" type="button" @click="openAction = openAction === 'account' ? '' : 'account'" x-bind:aria-expanded="openAction === 'account'">
+                                        {{ $teacher->is_active ? 'Suspender cuenta' : 'Reactivar cuenta' }}
                                     </x-button>
 
-                                    {{-- Botón de suspender o reactivar cuenta con confirmación SweetAlert2 --}}
-                                    <form
-                                        method="POST"
-                                        action="{{ route('admin.teachers.toggle', $teacherActionParameters) }}"
+                                    <form method="POST" action="{{ route('admin.teachers.status', $teacherActionParameters) }}"
+                                        x-show="openAction === 'account'" x-cloak
+                                        class="w-full rounded-xl border border-slate-200 bg-white p-4 text-left space-y-3"
+                                        @submit.prevent="confirmAccountStatus($el)"
                                         data-teacher-name="{{ $teacher->full_name }}"
-                                        data-is-active="{{ $teacher->is_active ? '1' : '0' }}"
-                                        @submit.prevent="confirmToggleAccount($el)"
                                     >
                                         @csrf
-                                        <x-button :variant="$teacher->is_active ? 'danger' : 'accent'" size="sm" type="submit">
-                                            {{ $teacher->is_active ? 'Suspender' : 'Reactivar' }}
-                                        </x-button>
+                                        @method('PATCH')
+                                        <input type="hidden" name="account_status" value="{{ $teacher->is_active ? 'suspended' : 'active' }}">
+                                        <x-form.group :field-id="'account-reason-'.$teacher->id" :label="$teacher->is_active ? 'Motivo de suspensión' : 'Motivo de reactivación'" required>
+                                            <x-form.textarea name="account_status_reason" :id="'account-reason-'.$teacher->id" rows="2" maxlength="500" required />
+                                        </x-form.group>
+                                        <div class="flex justify-end gap-2">
+                                            <x-button variant="neutral" size="sm" type="button" @click="openAction = ''">Cancelar</x-button>
+                                            <x-button :variant="$teacher->is_active ? 'danger' : 'accent'" size="sm" type="submit">{{ $teacher->is_active ? 'Suspender cuenta' : 'Reactivar cuenta' }}</x-button>
+                                        </div>
                                     </form>
 
-                                    {{-- Mini formulario de asignación de plan --}}
-                                    <div
-                                        x-show="openAssign"
-                                        x-cloak
-                                        x-transition.opacity.duration.150ms
-                                        @click.outside="openAssign = false"
-                                        class="absolute right-0 top-full z-30 mt-2 w-80 rounded-xl border border-slate-200 bg-white p-4 text-left shadow-xl"
-                                    >
-                                        <h4 class="text-xs font-bold text-acode-primary mb-2">Asignar Paquete a {{ $teacher->first_name }}</h4>
-                                        <form method="POST" action="{{ route('admin.teachers.assign', $teacherActionParameters) }}" class="space-y-3">
+                                    @if ($canAssignPlan)
+                                        <form method="POST" action="{{ route('admin.teachers.assign', $teacherActionParameters) }}"
+                                            x-show="openAction === 'plan'" x-cloak
+                                            class="w-full rounded-xl border border-slate-200 bg-white p-4 text-left space-y-3"
+                                            @submit.prevent="confirmPlanAssignment($el)">
                                             @csrf
-                                            <x-form.select name="subscription_package_id">
-                                                @forelse ($packages as $pkg)
-                                                    <option value="{{ $pkg->id }}">{{ $pkg->name }} (${{ $pkg->monthly_price }} MXN)</option>
-                                                @empty
-                                                    <option value="" disabled>Sin paquetes disponibles</option>
-                                                @endforelse
-                                            </x-form.select>
+                                            <x-form.group :field-id="'package-'.$teacher->id" label="Paquete" required>
+                                                <x-form.select name="subscription_package_id" :id="'package-'.$teacher->id" required>
+                                                    <option value="" disabled @selected(! $packages->contains('id', $subscription?->subscription_package_id))>Selecciona un paquete</option>
+                                                    @foreach ($packages as $pkg)
+                                                        <option value="{{ $pkg->id }}" @selected($subscription?->subscription_package_id === $pkg->id)>{{ $pkg->name }} (${{ $pkg->monthly_price }} MXN)</option>
+                                                    @endforeach
+                                                </x-form.select>
+                                            </x-form.group>
 
-                                            <x-form.select name="payment_status">
-                                                <option value="paid">Pagado (Acreditado / Vigente)</option>
-                                                <option value="pending">Pendiente de Acreditación</option>
-                                                <option value="overdue">Vencido</option>
-                                                <option value="suspended">Suspendido por Falta de Pago</option>
-                                            </x-form.select>
+                                            <x-form.group :field-id="'payment-status-'.$teacher->id" label="Estado de pago" required>
+                                                <x-form.select name="payment_status" :id="'payment-status-'.$teacher->id" x-model="paymentStatus" required>
+                                                    <option value="pending">Pendiente de pago</option>
+                                                    <option value="paid">Pago confirmado</option>
+                                                </x-form.select>
+                                            </x-form.group>
+
+                                            <div x-show="paymentStatus === 'paid'">
+                                                <x-form.group :field-id="'payment-reference-'.$teacher->id" label="Folio de pago" help-text="Usa un folio de contratación confirmado en Consultar operaciones." required>
+                                                    <x-form.input name="payment_reference" :id="'payment-reference-'.$teacher->id" maxlength="32" x-bind:required="paymentStatus === 'paid'" x-bind:disabled="paymentStatus !== 'paid'" />
+                                                </x-form.group>
+                                            </div>
 
                                             <div class="flex justify-end gap-2 pt-2">
-                                                <x-button variant="neutral" size="sm" type="button" @click="openAssign = false">Cancelar</x-button>
+                                                <x-button variant="neutral" size="sm" type="button" @click="openAction = ''">Cancelar</x-button>
                                                 <x-button variant="primary" size="sm" type="submit">Guardar</x-button>
                                             </div>
                                         </form>
-                                    </div>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
@@ -514,7 +525,7 @@
                     </div>
                 </template>
 
-                {{-- Visor inline del comprobante documental --}}
+                {{-- Consultar la vista previa solo cuando el administrador la solicita. --}}
                 <div class="space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <h4 class="text-xs font-bold uppercase tracking-wider text-acode-primary flex items-center gap-1.5">
@@ -530,36 +541,10 @@
                                 class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-acode-primary transition hover:bg-acode-surface"
                             >
                                 <x-icon name="view" class="h-3.5 w-3.5" />
-                                <span>Abrir archivo</span>
+                                <span>Ver vista previa del comprobante</span>
                             </a>
                         </template>
                     </div>
-
-                    <template x-if="activeTeacher?.hasDocument && isImage(activeTeacher.documentMimeType)">
-                        <div class="rounded-xl border border-slate-200 bg-slate-100/70 p-3 flex items-center justify-center">
-                            <img
-                                :src="activeTeacher.documentUrl"
-                                alt="Comprobante docente"
-                                class="max-h-96 w-full rounded-lg object-contain bg-white"
-                            >
-                        </div>
-                    </template>
-
-                    <template x-if="activeTeacher?.hasDocument && isPdf(activeTeacher.documentMimeType)">
-                        <div class="rounded-xl border border-slate-200 bg-slate-100/70 p-2">
-                            <iframe
-                                :src="activeTeacher.documentUrl"
-                                title="Visor de comprobante docente PDF"
-                                class="h-96 w-full rounded-lg border border-slate-200 bg-white"
-                            ></iframe>
-                        </div>
-                    </template>
-
-                    <template x-if="activeTeacher?.hasDocument && !isImage(activeTeacher.documentMimeType) && !isPdf(activeTeacher.documentMimeType)">
-                        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center text-xs text-slate-600">
-                            El comprobante está disponible en almacenamiento privado. Usa el botón <strong>Abrir archivo</strong> para consultarlo en una nueva pestaña.
-                        </div>
-                    </template>
 
                     <template x-if="!activeTeacher?.hasDocument">
                         <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center text-xs text-slate-500">
@@ -574,9 +559,9 @@
                         {{-- Aprobación directa --}}
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-acode-accent/35 bg-acode-accent/10 p-4">
                             <div class="text-xs text-acode-primary space-y-0.5">
-                                <p class="font-bold">Aprobar solicitud y habilitar panel docente</p>
+                                <p class="font-bold">Aprobar acreditación docente</p>
                                 <p class="text-slate-600">
-                                    Al aceptar, el docente recibirá acceso completo y su comprobante será purgado automáticamente (LFPDPPP).
+                                    El docente recibirá el dictamen por correo. Si le falta elegir un plan, podrá hacerlo cuando su cuenta esté habilitada.
                                 </p>
                             </div>
 
@@ -590,7 +575,7 @@
                                 @csrf
                                 <x-button type="submit" variant="accent" size="md">
                                     <x-icon name="check" class="h-4 w-4" />
-                                    Aceptar solicitud
+                                    Aprobar acreditación
                                 </x-button>
                             </form>
                         </div>
@@ -715,15 +700,6 @@
                 this.rejectionReason = '';
             },
 
-            isImage(mimeType) {
-                const normalized = (mimeType || '').toLowerCase();
-                return ['image/jpeg', 'image/jpg', 'image/png'].includes(normalized);
-            },
-
-            isPdf(mimeType) {
-                return (mimeType || '').toLowerCase() === 'application/pdf';
-            },
-
             copyLicense(license) {
                 if (!license || !navigator.clipboard) {
                     return;
@@ -736,22 +712,38 @@
                 });
             },
 
-            confirmToggleAccount(form) {
+            confirmAccountStatus(form) {
                 const teacherName = form.dataset.teacherName || 'este docente';
-                const isActive = form.dataset.isActive === '1';
+                const isSuspension = form.elements.account_status.value === 'suspended';
+                const action = isSuspension ? 'Suspender cuenta' : 'Reactivar cuenta';
 
-                if (typeof window.AcodeAlert !== 'undefined') {
-                    window.AcodeAlert.confirm({
-                        title: isActive ? '¿Suspender cuenta docente?' : '¿Reactivar cuenta docente?',
-                        text: isActive
-                            ? `La cuenta de ${teacherName} quedará suspendida temporalmente y no podrá iniciar sesión.`
-                            : `La cuenta de ${teacherName} recuperará acceso a la plataforma.`,
-                        confirmButtonText: 'Aceptar',
-                        cancelButtonText: 'Cancelar',
-                        isDanger: isActive,
-                        onConfirm: () => form.submit(),
-                    });
-                } else {
+                this.confirmAction(form, {
+                    title: `¿${action} docente?`,
+                    text: isSuspension
+                        ? `${teacherName} perderá acceso a su cuenta. La suscripción seguirá su propio ciclo de cobro.`
+                        : `${teacherName} podrá iniciar sesión. Su acceso a las herramientas dependerá de la acreditación y de la suscripción.`,
+                    confirmButtonText: action,
+                    isDanger: isSuspension,
+                });
+            },
+
+            confirmPlanAssignment(form) {
+                const packageName = form.elements.subscription_package_id.selectedOptions[0].textContent;
+                const confirmed = form.elements.payment_status.value === 'paid';
+
+                this.confirmAction(form, {
+                    title: '¿Asignar plan?',
+                    text: confirmed
+                        ? `Se activará el paquete ${packageName} con la vigencia del pago confirmado.`
+                        : `El paquete ${packageName} quedará pendiente de pago.`,
+                    confirmButtonText: 'Asignar plan',
+                });
+            },
+
+            confirmAction(form, options) {
+                if (window.AcodeAlert) {
+                    window.AcodeAlert.confirm({ ...options, onConfirm: () => form.submit() });
+                } else if (window.confirm(`${options.title}\n\n${options.text}`)) {
                     form.submit();
                 }
             },
@@ -759,18 +751,11 @@
             confirmApprove(form) {
                 const teacherName = this.activeTeacher?.fullName || 'el docente';
 
-                if (typeof window.AcodeAlert !== 'undefined') {
-                    window.AcodeAlert.confirm({
-                        title: '¿Aceptar acreditación docente?',
-                        text: `Se habilitará la cuenta de ${teacherName} con acceso completo al panel docente y el comprobante adjunto se eliminará automáticamente conforme a la LFPDPPP.`,
-                        confirmButtonText: 'Aceptar',
-                        cancelButtonText: 'Cancelar',
-                        isDanger: false,
-                        onConfirm: () => form.submit(),
-                    });
-                } else {
-                    form.submit();
-                }
+                this.confirmAction(form, {
+                    title: '¿Aprobar acreditación docente?',
+                    text: `Se aprobará la acreditación de ${teacherName} y se eliminará el comprobante conforme a la LFPDPPP. Si le falta elegir plan o prueba, lo hará al ingresar con su cuenta habilitada.`,
+                    confirmButtonText: 'Aprobar acreditación',
+                });
             },
 
             confirmReject(form) {
@@ -787,18 +772,12 @@
 
                 const teacherName = this.activeTeacher?.fullName || 'el docente';
 
-                if (typeof window.AcodeAlert !== 'undefined') {
-                    window.AcodeAlert.confirm({
-                        title: '¿Enviar rechazo de solicitud?',
-                        text: `Se notificará a ${teacherName} el motivo indicado y el comprobante cargado se eliminará automáticamente (LFPDPPP). El docente podrá corregir y reenviar un nuevo archivo.`,
-                        confirmButtonText: 'Enviar',
-                        cancelButtonText: 'Cancelar',
-                        isDanger: true,
-                        onConfirm: () => form.submit(),
-                    });
-                } else {
-                    form.submit();
-                }
+                this.confirmAction(form, {
+                    title: '¿Rechazar solicitud?',
+                    text: `Se notificará a ${teacherName} el motivo indicado y el comprobante cargado se eliminará automáticamente (LFPDPPP). El docente podrá corregir y reenviar un nuevo archivo.`,
+                    confirmButtonText: 'Rechazar solicitud',
+                    isDanger: true,
+                });
             },
         };
     };

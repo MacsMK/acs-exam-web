@@ -26,12 +26,13 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AssignTeacherPackageRequest;
 use App\Http\Requests\RejectTeacherVerificationRequest;
+use App\Http\Requests\SetTeacherAccountStatusRequest;
+use App\Http\Requests\SuspendTeacherSubscriptionRequest;
 use App\Models\User;
 use App\Services\TeacherVerificationService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -86,8 +87,11 @@ class AdminTeacherController extends Controller
             $request->userAgent(),
         );
 
-        return Storage::disk('local')->response($document['path'], $document['filename'], [
+        return response()->stream(static function () use ($document): void {
+            echo $document['contents'];
+        }, 200, [
             'Content-Type' => $document['mime'],
+            'Content-Length' => (string) strlen($document['contents']),
             'Content-Disposition' => 'inline; filename="'.$document['filename'].'"',
             'X-Content-Type-Options' => 'nosniff',
             'X-Frame-Options' => 'SAMEORIGIN',
@@ -148,20 +152,22 @@ class AdminTeacherController extends Controller
     }
 
     /**
-     * Alterna la suspensión o activación de la cuenta del docente (RW-05).
+     * Aplica el estado solicitado a la cuenta del docente (RF-ADM-003/004).
      *
-     * @param Request $request Solicitud HTTP del superadministrador.
+     * @param SetTeacherAccountStatusRequest $request Estado y motivo validados.
      * @param User $teacher Cuenta docente objetivo.
      * @return RedirectResponse
      */
-    public function toggleStatus(Request $request, User $teacher): RedirectResponse
+    public function setAccountStatus(SetTeacherAccountStatusRequest $request, User $teacher): RedirectResponse
     {
         /** @var User $admin */
         $admin = $request->user();
 
-        $updated = $this->verificationService->toggleTeacherActiveStatus(
+        $updated = $this->verificationService->setTeacherActiveStatus(
             $teacher,
             $admin,
+            $request->validated('account_status') === 'active',
+            $request->validated('account_status_reason'),
             $request->ip(),
             $request->userAgent(),
         );
@@ -171,6 +177,23 @@ class AdminTeacherController extends Controller
             : "La cuenta del docente {$updated->full_name} ha sido suspendida exitosamente.";
 
         return $this->redirectToTeachersIndex($request)->with('status', $statusMessage);
+    }
+
+    public function suspendSubscription(SuspendTeacherSubscriptionRequest $request, User $teacher): RedirectResponse
+    {
+        /** @var User $admin */
+        $admin = $request->user();
+
+        $this->verificationService->suspendSubscriptionForNonpayment(
+            $teacher,
+            $admin,
+            (int) $request->validated('subscription_id'),
+            $request->validated('nonpayment_reason'),
+            $request->ip(),
+            $request->userAgent(),
+        );
+
+        return to_route('admin.operations.teacher', $teacher)->with('status', 'La suscripción se suspendió por impago.');
     }
 
     /**

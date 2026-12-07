@@ -32,9 +32,10 @@ use App\Models\TeacherInvitationCode;
 use App\Models\TeacherVerification;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Tests\Support\FakeTeacherEvidenceScanner;
 use Tests\TestCase;
 
 /**
@@ -182,6 +183,7 @@ class AdminInvitationCodeTest extends TestCase
 
     public function test_fast_track_teacher_registration_with_valid_invitation_code_approves_instantly_and_grants_dashboard_after_2fa(): void
     {
+        FakeTeacherEvidenceScanner::install();
         Storage::fake('local');
         Mail::fake();
 
@@ -210,6 +212,7 @@ class AdminInvitationCodeTest extends TestCase
             'invitation_code' => '  tecnm-7k9p-3m4q  ',
         ]);
 
+        Http::assertNothingSent();
         $user = User::where('email', 'sofia.hernandez@tecnm.mx')->firstOrFail();
 
         $registerResponse->assertRedirect(route('auth.verify-2fa.show', ['user' => $user->id]));
@@ -404,6 +407,7 @@ class AdminInvitationCodeTest extends TestCase
 
     public function test_pending_teacher_redeeming_invitation_code_approves_immediately_increments_uses_and_purges_document(): void
     {
+        FakeTeacherEvidenceScanner::install();
         Storage::fake('local');
         Mail::fake();
 
@@ -420,7 +424,7 @@ class AdminInvitationCodeTest extends TestCase
             'institution_name' => 'Preparatoria Federal 1',
             'educational_level' => 'media_superior',
             'credential_type' => 'institutional_id',
-            'verification_document' => UploadedFile::fake()->create('credencial_previa.pdf', 200, 'application/pdf'),
+            'verification_document' => FakeTeacherEvidenceScanner::originalPdf('credencial_previa.pdf'),
         ])->assertSessionHasNoErrors();
 
         $teacher = User::where('email', 'andres.salazar@gmail.com')->firstOrFail();

@@ -53,6 +53,7 @@ class AdminOperationsController extends Controller
     public function teacher(User $teacher, SubscriptionLimitService $limits): View
     {
         abort_unless($teacher->role === 'teacher', 404);
+        $teacher->load('subscription.package');
 
         $groups = Group::withTrashed()->where('teacher_id', $teacher->id)->orderByDesc('id')
             ->paginate(20, ['id', 'is_closed', 'deleted_at'], 'grupos')->withQueryString();
@@ -60,12 +61,12 @@ class AdminOperationsController extends Controller
             ->orderByDesc('id')->paginate(20, ['id', 'is_published', 'starts_at', 'ends_at'], 'examenes')->withQueryString();
         $movements = AiCreditUsage::where('teacher_id', $teacher->id)->where('status', AiCreditUsage::STATUS_CONSUMED)
             ->orderByDesc('id')->paginate(20, ['id', 'created_at', 'credits_consumed'], 'movimientos')->withQueryString();
-        $renewals = PaymentTransaction::where('teacher_id', $teacher->id)->where('concept', PaymentTransaction::CONCEPT_RENEWAL)
-            ->orderByDesc('id')->paginate(20, ['id', 'created_at', 'status'], 'renovaciones')->withQueryString();
+        $payments = PaymentTransaction::where('teacher_id', $teacher->id)->with('package')
+            ->orderByDesc('id')->paginate(20, ['*'], 'pagos')->withQueryString();
 
         return view('admin.operations.teacher', [
             'teacher' => $teacher, 'groups' => $groups, 'exams' => $exams,
-            'movements' => $movements, 'renewals' => $renewals,
+            'movements' => $movements, 'payments' => $payments, 'subscription' => $teacher->subscription,
             'credits' => $limits->getAiCreditQuotaSummary($teacher),
         ]);
     }

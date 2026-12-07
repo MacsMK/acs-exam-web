@@ -50,7 +50,8 @@ class AssignTeacherPackageRequest extends FormRequest
     {
         return [
             'subscription_package_id' => ['required', 'integer', 'exists:acs_subscription_packages,id'],
-            'payment_status' => ['required', 'string', 'in:paid,pending,overdue,suspended'],
+            'payment_status' => ['required', 'string', 'in:pending,paid'],
+            'payment_reference' => ['required_if:payment_status,paid', 'nullable', 'string', 'max:32'],
             'notes' => ['nullable', 'string', 'max:255'],
         ];
     }
@@ -70,6 +71,10 @@ class AssignTeacherPackageRequest extends FormRequest
             'payment_status.required' => 'El campo estado de pago es obligatorio',
             'payment_status.string' => 'El estado de pago no tiene un formato válido',
             'payment_status.in' => 'La opción seleccionada en estado de pago no es válida',
+
+            'payment_reference.required_if' => 'El campo folio de pago es obligatorio',
+            'payment_reference.string' => 'El folio de pago no tiene un formato válido',
+            'payment_reference.max' => 'El campo folio de pago no debe exceder los 32 caracteres',
 
             'notes.string' => 'El campo notas no tiene un formato válido',
             'notes.max' => 'El campo notas no debe exceder los 255 caracteres',
