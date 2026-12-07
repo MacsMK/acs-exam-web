@@ -633,7 +633,7 @@ class TeacherSubscriptionCheckoutTest extends TestCase
         $this->actingAs($teacherTrial->fresh())->get(route('groups.index'))->assertOk();
     }
 
-    public function test_super_admin_manual_paid_package_assignment_completes_plan_onboarding(): void
+    public function test_super_admin_links_confirmed_payment_to_activate_a_pending_package_and_complete_onboarding(): void
     {
         $teacher = $this->createVerifiedTeacherAwaitingOnboarding();
         $proPackage = SubscriptionPackage::where('tier', 'pro')->firstOrFail();
@@ -647,30 +647,58 @@ class TeacherSubscriptionCheckoutTest extends TestCase
         $this->assertTrue($teacher->needsPlanOnboarding());
         $this->assertNull($teacher->teacherVerification()->firstOrFail()->plan_onboarding_completed_at);
 
-        // Asignación en estado 'pending' NO cierra el onboarding
-        $this->actingAs($superAdmin)
-            ->post(route('admin.teachers.assign', $teacher), [
-                'subscription_package_id' => $proPackage->id,
-                'payment_status' => 'pending',
-                'notes' => 'En espera de comprobante',
-            ])
+        $assignUrl = route('admin.teachers.assign', $teacher);
+        $listUrl = route('admin.teachers.index', ['search' => $teacher->email]);
+        $this->actingAs($superAdmin)->get($listUrl)->assertOk()
+            ->assertSeeText('Plan o prueba por elegir')->assertSee('action="'.e($assignUrl), false);
+        $this->post($assignUrl, ['subscription_package_id' => $proPackage->id, 'payment_status' => 'pending'])
             ->assertRedirect();
 
+        $subscription = $teacher->subscription()->firstOrFail();
+        $this->assertNull($subscription->expires_at);
         $this->assertNull($teacher->teacherVerification()->firstOrFail()->plan_onboarding_completed_at);
         $this->assertTrue($teacher->fresh()->needsPlanOnboarding());
 
-        // Asignación en estado 'paid' sí cierra plan_onboarding_completed_at y desbloquea al docente (ADR-060)
-        $this->actingAs($superAdmin)
-            ->post(route('admin.teachers.assign', $teacher), [
-                'subscription_package_id' => $proPackage->id,
-                'payment_status' => 'paid',
-                'notes' => 'Convenio institucional liquidado',
-            ])
+        $payload = ['subscription_package_id' => $proPackage->id, 'payment_status' => 'paid'];
+        $this->post($assignUrl, $payload)->assertSessionHasErrors('payment_reference');
+        $this->post($assignUrl, $payload + ['payment_reference' => 'ACS-PAY-NO-EXISTE'])->assertSessionHasErrors('payment_reference');
+
+        $paidAt = now()->subDays(4)->startOfSecond();
+        $payment = PaymentTransaction::create([
+            'reference_code' => 'ACS-PAY-ADM-CONFIRMADO',
+            'teacher_id' => $teacher->id,
+            'subscription_package_id' => $proPackage->id,
+            'concept' => PaymentTransaction::CONCEPT_SUBSCRIPTION,
+            'payment_method' => PaymentTransaction::METHOD_SPEI,
+            'status' => PaymentTransaction::STATUS_PAID,
+            'amount' => $proPackage->monthly_price,
+            'paid_at' => $paidAt,
+        ]);
+        $this->get(route('admin.operations.teacher', $teacher))->assertOk()->assertSeeText($payment->reference_code);
+
+        $otherPackage = SubscriptionPackage::where('tier', 'basic')->firstOrFail();
+        $this->post($assignUrl, [
+            'subscription_package_id' => $otherPackage->id,
+            'payment_status' => 'paid',
+            'payment_reference' => $payment->reference_code,
+        ])->assertSessionHasErrors('payment_reference');
+        $this->assertSame('pending', $subscription->fresh()->payment_status);
+        $this->assertNull($teacher->teacherVerification()->firstOrFail()->plan_onboarding_completed_at);
+
+        $this->post($assignUrl, $payload + ['payment_reference' => $payment->reference_code])
             ->assertRedirect()
             ->assertSessionHas('status');
 
+        $subscription->refresh();
+        $this->assertSame('paid', $subscription->payment_status);
+        $this->assertTrue($subscription->starts_at->eq($paidAt));
+        $this->assertTrue($subscription->expires_at->eq($paidAt->copy()->addMonthNoOverflow()));
+        $this->assertSame($subscription->id, $payment->fresh()->teacher_subscription_id);
+        $this->assertDatabaseCount('acs_payment_transactions', 1);
         $this->assertNotNull($teacher->teacherVerification()->firstOrFail()->plan_onboarding_completed_at);
         $this->assertFalse($teacher->fresh()->needsPlanOnboarding());
+        $this->post($assignUrl, $payload + ['payment_reference' => $payment->reference_code])
+            ->assertSessionHasErrors('subscription_package_id');
 
         $this->app['auth']->forgetGuards();
         $this->actingAs($teacher->fresh())

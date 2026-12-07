@@ -20,3 +20,5 @@ Schedule::command('groups:purge-expired')->dailyAt('03:00')->withoutOverlapping(
 
 // Renovación mensual domiciliada con reintentos de 3 días (RF-SUS-005).
 Schedule::command('subscriptions:renew')->dailyAt('02:00')->withoutOverlapping();
+// Las reducciones se comprueban al terminar el periodo pagado, también para SPEI.
+Schedule::command('subscriptions:renew --scheduled')->everyMinute()->withoutOverlapping();

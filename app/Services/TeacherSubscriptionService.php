@@ -26,10 +26,7 @@ namespace App\Services;
 use App\Contracts\PaymentGatewayContract;
 use App\Exceptions\SubscriptionLimitExceededException;
 use App\Models\AuditLog;
-use App\Models\Exam;
-use App\Models\Group;
 use App\Models\PaymentTransaction;
-use App\Models\Question;
 use App\Models\SubscriptionPackage;
 use App\Models\TeacherSubscription;
 use App\Models\TeacherVerification;
@@ -38,6 +35,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\ValidationException;
 use DomainException;
 use RuntimeException;
 use Throwable;
@@ -110,7 +108,7 @@ class TeacherSubscriptionService
      */
     public function getSubscriptionOverview(User $teacher, bool $isOnboardingRequest = false): array
     {
-        $teacher->loadMissing(['teacherVerification', 'subscription.subscriptionPackage']);
+        $teacher->loadMissing(['teacherVerification', 'subscription.subscriptionPackage', 'subscription.scheduledPackage']);
 
         $isSuspendedSubscription = false;
 
@@ -127,29 +125,17 @@ class TeacherSubscriptionService
         $isExpiredSubscription = $activePackage === null && ! $isAwaitingRenewal
             && ! $isSuspendedSubscription
             && in_array($currentSubscription?->payment_status, ['paid', 'overdue'], true)
-            && $currentSubscription->expires_at?->isPast();
+            && $currentSubscription->expires_at?->lte(now());
         $canManageRenewal = $activePackage !== null && $currentSubscription?->renewsAutomatically();
 
-        $activeGroupsCount = Group::withoutGlobalScopes()
-            ->where('teacher_id', $teacher->id)
-            ->where('is_closed', false)
-            ->count();
+        $groupOccupancy = $this->subscriptionLimitService->groupOccupancy($teacher);
+        $activeGroupsCount = $groupOccupancy->count();
 
         $cumulativeGroupsCount = $this->subscriptionLimitService->countHistoricalTrialGroups($teacher);
 
-        $questionsQuery = Question::withoutGlobalScopes()
-            ->where('teacher_id', $teacher->id);
+        $questionsCount = $this->subscriptionLimitService->getQuestionQuotaSummary($teacher)['used'];
 
-        if ($activePackage !== null) {
-            $questionsQuery->whereNull('deleted_at');
-        }
-
-        $questionsCount = $questionsQuery->count();
-
-        $examsCount = Exam::withoutGlobalScopes()
-            ->where('teacher_id', $teacher->id)
-            ->where('is_published', true)
-            ->count();
+        $examsCount = $this->subscriptionLimitService->reservedExams($teacher)->count();
 
         $cumulativeExamsCount = $this->subscriptionLimitService->countHistoricalTrialExams($teacher);
 
@@ -195,7 +181,7 @@ class TeacherSubscriptionService
             unitLabel: 'exámenes',
             description: $isFreemium
                 ? 'Histórico acumulado de la prueba gratuita'
-                : ($activePackage?->max_active_exams === null ? 'Exámenes activos ilimitados' : 'Exámenes activos simultáneos'),
+                : 'La reserva empieza al publicar y termina al cierre de admisión, aunque un alumno siga respondiendo.',
         );
 
         $aiCreditsUsed = $aiCreditSummary['used'];
@@ -230,6 +216,8 @@ class TeacherSubscriptionService
             'canCancelRenewal' => $canManageRenewal || $isAwaitingRenewal,
             'isOnboarding' => $isOnboarding,
             'activeGroupsCount' => $activeGroupsCount,
+            'groupOccupancy' => $groupOccupancy,
+            'studentsPerGroup' => $this->subscriptionLimitService->studentLimit($activePackage),
             'cumulativeGroupsCount' => $cumulativeGroupsCount,
             'questionsCount' => $questionsCount,
             'examsCount' => $examsCount,
@@ -244,6 +232,9 @@ class TeacherSubscriptionService
             'packages' => $packages,
             'transactions' => $transactions,
             'nextChargeAt' => $activePackage !== null && ! $isInGracePeriod ? $currentSubscription?->nextChargeAt() : null,
+            'nextRenewalAttemptAt' => ($isInGracePeriod || $isAwaitingRenewal)
+                ? ($this->renewalAttemptedToday($currentSubscription) ? now()->addDay() : now())
+                : null,
             'isInGracePeriod' => $isInGracePeriod,
             'whatsappNumber' => (string) config('services.acode.whatsapp_sales', '5215500000000'),
         ];
@@ -313,6 +304,7 @@ class TeacherSubscriptionService
             'teacher' => $teacher,
             'package' => $package,
             'activePackage' => $activePackage,
+            'fit' => $this->subscriptionLimitService->assessPackageFit($teacher, $package),
             'speiClabe' => self::SIMULATED_CLABE,
             'speiBeneficiary' => self::SIMULATED_BENEFICIARY,
             'whatsappNumber' => (string) config('services.acode.whatsapp_sales', '5215500000000'),
@@ -353,15 +345,11 @@ class TeacherSubscriptionService
             throw new DomainException('Ya tienes una suscripción activa.');
         }
 
-        // Ejecuta la pasarela fuera de DB::transaction() para no retener locks SQL ante I/O externo.
-        $result = $this->paymentGateway->process($package, $teacher, $paymentData);
-
         /** @var PaymentTransaction $transaction */
         $transaction = DB::transaction(function () use (
             $teacher,
             $package,
             $paymentData,
-            $result,
             $ipAddress,
             $userAgent,
         ): PaymentTransaction {
@@ -379,6 +367,11 @@ class TeacherSubscriptionService
                 throw new DomainException('Ya tienes una suscripción activa.');
             }
 
+            $fit = $this->subscriptionLimitService->assessPackageFit($lockedTeacher, $lockedPackage);
+            if (! $fit['compatible']) {
+                throw new DomainException('La contratación supera las cuotas del paquete. '.$fit['issues'][0]['message']);
+            }
+            $result = $this->paymentGateway->process($lockedPackage, $lockedTeacher, $paymentData);
             $referenceCode = $this->generateUniqueReferenceCode();
             $now = now();
 
@@ -388,6 +381,7 @@ class TeacherSubscriptionService
                     && filter_var($paymentData['authorize_recurring'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
                 $subscriptionAttributes = [
+                    ...TeacherSubscription::CLEAR_PLAN_CHANGE,
                     'subscription_package_id' => $lockedPackage->id,
                     'payment_status' => 'paid',
                     'starts_at' => $now,
@@ -400,6 +394,7 @@ class TeacherSubscriptionService
                     'card_brand' => $isRecurringCard ? $result['card_brand'] : null,
                     'card_last4' => $isRecurringCard ? $result['card_last4'] : null,
                     'card_holder_name' => $isRecurringCard ? $result['card_holder_name'] : null,
+                    'card_reference' => $isRecurringCard ? $result['card_reference'] : null,
                 ];
 
                 if ($subscription !== null) {
@@ -510,6 +505,7 @@ class TeacherSubscriptionService
         });
 
         if ($transaction->status === PaymentTransaction::STATUS_PAID) {
+            $teacher->unsetRelation('subscription');
             $this->sendPaymentReceiptEmail($teacher, $package, $transaction);
         }
 
@@ -597,6 +593,9 @@ class TeacherSubscriptionService
                     . 'contratar el nuevo nivel al terminar tu periodo actual.');
             }
 
+            if ($subscription->plan_change_status === TeacherSubscription::CHANGE_SCHEDULED) {
+                throw new DomainException('Cancela la reducción programada antes de actualizar de nivel.');
+            }
             $subscription->update(['subscription_package_id' => $package->id]);
 
             $transaction = PaymentTransaction::create([
@@ -647,6 +646,7 @@ class TeacherSubscriptionService
             }
 
             $subscription->update([
+                ...TeacherSubscription::CLEAR_PLAN_CHANGE,
                 'auto_renew' => false,
                 'cancelled_at' => now(),
             ]);
@@ -665,6 +665,54 @@ class TeacherSubscriptionService
         });
     }
 
+    /** Autoriza o sustituye la tarjeta de un periodo pagado sin crear una operación de cobro. */
+    public function updateRenewalCard(User $teacher, array $data, ?string $ipAddress, ?string $userAgent): void
+    {
+        abort_unless($teacher->role === 'teacher' && $teacher->is_active && $teacher->isVerifiedTeacher(), 403);
+        if (! filter_var($data['authorize_recurring'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+            throw new DomainException('Debes autorizar la renovación automática mensual');
+        }
+
+        DB::transaction(function () use ($teacher, $data, $ipAddress, $userAgent): void {
+            $locked = User::whereKey($teacher->id)->lockForUpdate()->firstOrFail();
+            $subscription = $locked->teacherSubscriptions()->lockForUpdate()->first();
+            if (! $subscription?->canManageRenewalCard()) {
+                throw new DomainException('Se necesita un periodo pagado o una renovación en reintento para autorizar la tarjeta');
+            }
+            if (! hash_equals($subscription->renewalCardContext(), $data['card_context'] ?? '')) {
+                throw new DomainException('La suscripción cambió. Revisa sus datos antes de autorizar la tarjeta');
+            }
+
+            $result = $this->paymentGateway->authorizeRenewalCard($locked, $data);
+            if (! $result['approved'] || empty($result['card_reference'])) {
+                throw ValidationException::withMessages([
+                    'payment_gateway' => $result['failure_message'] ?? 'La pasarela no autorizó la tarjeta',
+                ]);
+            }
+
+            $old = $subscription->only(['auto_renew', 'card_brand', 'card_last4']);
+            $subscription->update([
+                'auto_renew' => true,
+                'cancelled_at' => null,
+                'card_brand' => $result['card_brand'],
+                'card_last4' => $result['card_last4'],
+                'card_holder_name' => $result['card_holder_name'],
+                'card_reference' => $result['card_reference'],
+            ]);
+
+            AuditLog::create([
+                'user_id' => $locked->id,
+                'action' => 'subscription.renewal_card_authorized',
+                'auditable_type' => TeacherSubscription::class,
+                'auditable_id' => $subscription->id,
+                'old_values' => $old,
+                'new_values' => $subscription->only(['auto_renew', 'card_brand', 'card_last4']),
+                'ip_address' => $ipAddress,
+                'user_agent' => $this->truncateUserAgent($userAgent),
+            ]);
+        });
+    }
+
     /**
      * Cobra las renovaciones vencidas con la tarjeta domiciliada (RF-SUS-005). Un cobro
      * rechazado se reintenta una vez al día durante 3 días, con el plan vigente; al tercer
@@ -672,97 +720,166 @@ class TeacherSubscriptionService
      *
      * @return array{renewed: int, failed: int}
      */
-    public function processRenewals(): array
+    public function processRenewals(bool $scheduledOnly = false): array
     {
         $counts = ['renewed' => 0, 'failed' => 0];
 
-        $dueSubscriptions = TeacherSubscription::with(['subscriptionPackage', 'teacher'])
-            ->where('auto_renew', true)
-            ->whereNull('cancelled_at')
-            ->whereNotNull('card_last4')
+        $due = TeacherSubscription::query()
             ->whereIn('payment_status', ['paid', 'overdue'])
             ->where('expires_at', '<=', now())
-            ->get();
+            ->where(function ($query) use ($scheduledOnly): void {
+                $query->where('plan_change_status', TeacherSubscription::CHANGE_SCHEDULED);
+                if ($scheduledOnly) {
+                    $query->where('renewal_attempts', 0);
+                } else {
+                    $query->orWhere(fn ($q) => $q->where('auto_renew', true)->whereNull('cancelled_at')->whereNotNull('card_last4'));
+                }
+            });
 
-        foreach ($dueSubscriptions as $subscription) {
-            if ($this->renewalAttemptedToday($subscription)) {
-                continue;
+        foreach ($due->lazyById(100) as $candidate) {
+            $result = $this->processDueRenewal($candidate, $scheduledOnly);
+            if ($result !== null) {
+                $counts[$result]++;
+            }
+        }
+        return $counts;
+    }
+
+    /** Procesa el corte vigente de esta suscripción bajo bloqueo y devuelve el resultado del cargo. */
+    public function processDueRenewal(TeacherSubscription $candidate, bool $scheduledOnly = false): ?string
+    {
+        return DB::transaction(function () use ($candidate, $scheduledOnly): ?string {
+            $teacher = User::whereKey($candidate->teacher_id)->lockForUpdate()->first();
+            $subscription = $teacher?->teacherSubscriptions()->lockForUpdate()->first();
+            if (! $subscription || ! $subscription->is($candidate)
+                || ! in_array($subscription->payment_status, ['paid', 'overdue'], true)
+                || $subscription->expires_at === null || $subscription->expires_at->isFuture()) {
+                return null;
             }
 
-            $package = $subscription->subscriptionPackage;
+            $scheduled = $subscription->plan_change_status === TeacherSubscription::CHANGE_SCHEDULED;
+            if ($scheduledOnly && (! $scheduled || $subscription->renewal_attempts > 0)) {
+                return null;
+            }
+            if (! $scheduled && ! $subscription->isRenewalDue()) {
+                return null;
+            }
+            $package = $scheduled
+                ? $subscription->scheduledPackage()->lockForUpdate()->firstOrFail()
+                : $subscription->subscriptionPackage()->lockForUpdate()->firstOrFail();
+            if ($scheduled) {
+                $priceUnchanged = $package->is_active && $package->monthly_price === $subscription->scheduled_monthly_price;
+                $fit = $this->subscriptionLimitService->assessPackageFit($teacher, $package);
+                if (! $priceUnchanged || ! $fit['compatible']) {
+                    $this->deferPlanChange($subscription, $package, TeacherSubscription::CHANGE_BLOCKED);
+                    return null;
+                }
+                if (! $subscription->renewsAutomatically()) {
+                    $this->deferPlanChange($subscription, $package, TeacherSubscription::CHANGE_AWAITING_PAYMENT);
+                    return null;
+                }
+            }
+            if ($this->renewalAttemptedToday($subscription)) {
+                return null;
+            }
+
+            // La pasarela es simulada y local. El bloqueo compartido con cancelación,
+            // contratación y cambios de cupo cubre también la decisión de cobrar.
             $result = $this->paymentGateway->chargeStoredCard(
                 $package,
-                $subscription->teacher,
+                $teacher,
                 (string) $subscription->card_brand,
                 (string) $subscription->card_last4,
                 $subscription->card_holder_name,
+                $subscription->card_reference,
             );
+            $approved = (bool) $result['approved'];
+            $attempts = $approved ? 0 : $subscription->renewal_attempts + 1;
 
-            DB::transaction(function () use ($subscription, $package, $result, &$counts): void {
-                $current = TeacherSubscription::whereKey($subscription->id)->lockForUpdate()->first();
+            PaymentTransaction::create([
+                'reference_code' => $this->generateUniqueReferenceCode(),
+                'teacher_id' => $teacher->id,
+                'subscription_package_id' => $package->id,
+                'teacher_subscription_id' => $subscription->id,
+                'gateway_provider' => $result['provider'],
+                'payment_method' => $result['method'],
+                'status' => $approved ? PaymentTransaction::STATUS_PAID : PaymentTransaction::STATUS_FAILED,
+                'concept' => PaymentTransaction::CONCEPT_RENEWAL,
+                'amount' => $package->monthly_price,
+                'currency' => 'MXN',
+                'card_brand' => $result['card_brand'],
+                'card_last4' => $result['card_last4'],
+                'card_holder_name' => $result['card_holder_name'],
+                'failure_code' => $result['failure_code'],
+                'failure_message' => $result['failure_message'],
+                'metadata' => $result['metadata'],
+                'paid_at' => $approved ? now() : null,
+            ]);
 
-                if (! $current?->isRenewalDue()
-                    || $current->subscription_package_id !== $subscription->subscription_package_id
-                    || $current->card_last4 !== $subscription->card_last4
-                    || ! $current->expires_at->eq($subscription->expires_at)
-                    || $this->renewalAttemptedToday($current)) {
-                    return;
+            if ($approved) {
+                $cycleStart = $subscription->expires_at;
+                if ($cycleStart->copy()->addMonthNoOverflow()->lte(now())) {
+                    $cycleStart = now();
                 }
-
-                $subscription = $current;
-                $approved = (bool) $result['approved'];
-                $attempts = $approved ? 0 : $subscription->renewal_attempts + 1;
-
-                PaymentTransaction::create([
-                    'reference_code' => $this->generateUniqueReferenceCode(),
-                    'teacher_id' => $subscription->teacher_id,
+                $subscription->update([
+                    ...TeacherSubscription::CLEAR_PLAN_CHANGE,
                     'subscription_package_id' => $package->id,
-                    'teacher_subscription_id' => $subscription->id,
-                    'gateway_provider' => $result['provider'],
-                    'payment_method' => $result['method'],
-                    'status' => $approved ? PaymentTransaction::STATUS_PAID : PaymentTransaction::STATUS_FAILED,
-                    'concept' => PaymentTransaction::CONCEPT_RENEWAL,
-                    'amount' => $package->monthly_price,
-                    'currency' => 'MXN',
-                    'card_brand' => $result['card_brand'],
-                    'card_last4' => $result['card_last4'],
-                    'card_holder_name' => $result['card_holder_name'],
+                    'starts_at' => $scheduled ? $cycleStart : $subscription->starts_at,
+                    'payment_status' => 'paid',
+                    'expires_at' => $cycleStart->copy()->addMonthNoOverflow(),
+                    'renewal_attempts' => 0,
+                ]);
+            } else {
+                $canRetry = $attempts < TeacherSubscription::RENEWAL_GRACE_DAYS;
+                $subscription->update([
+                    'payment_status' => 'overdue',
+                    'renewal_attempts' => $attempts,
+                    'auto_renew' => $canRetry,
+                    'plan_change_status' => $scheduled && ! $canRetry
+                        ? TeacherSubscription::CHANGE_AWAITING_PAYMENT : $subscription->plan_change_status,
+                ]);
+            }
+
+            AuditLog::create([
+                'user_id' => $teacher->id,
+                'action' => $approved ? 'subscription.renewed' : 'subscription.renewal_failed',
+                'auditable_type' => TeacherSubscription::class,
+                'auditable_id' => $subscription->id,
+                'new_values' => [
+                    'subscription_package_id' => $package->id,
+                    'amount' => (string) $package->monthly_price,
+                    'scheduled_change' => $scheduled,
+                    'attempt' => $approved ? null : $attempts,
                     'failure_code' => $result['failure_code'],
-                    'failure_message' => $result['failure_message'],
-                    'metadata' => $result['metadata'],
-                    'paid_at' => $approved ? now() : null,
-                ]);
+                ],
+            ]);
 
-                $subscription->update($approved
-                    ? [
-                        'payment_status' => 'paid',
-                        'expires_at' => $subscription->expires_at->copy()->addMonth(),
-                        'renewal_attempts' => 0,
-                    ]
-                    : [
-                        'payment_status' => 'overdue',
-                        'renewal_attempts' => $attempts,
-                        // Tercer rechazo: termina la renovación (RF-SUS-005)
-                        'auto_renew' => $attempts < TeacherSubscription::RENEWAL_GRACE_DAYS,
-                    ]);
+            return $approved ? 'renewed' : 'failed';
+        });
+    }
 
-                AuditLog::create([
-                    'user_id' => $subscription->teacher_id,
-                    'action' => $approved ? 'subscription.renewed' : 'subscription.renewal_failed',
-                    'auditable_type' => TeacherSubscription::class,
-                    'auditable_id' => $subscription->id,
-                    'new_values' => [
-                        'amount' => (string) $package->monthly_price,
-                        'attempt' => $approved ? null : $attempts,
-                        'failure_code' => $result['failure_code'],
-                    ],
-                ]);
+    private function deferPlanChange(TeacherSubscription $subscription, SubscriptionPackage $package, string $state): void
+    {
+        $subscription->update(['auto_renew' => false, 'plan_change_status' => $state]);
+        AuditLog::create([
+            'user_id' => $subscription->teacher_id,
+            'action' => 'subscription.downgrade_deferred',
+            'auditable_type' => TeacherSubscription::class,
+            'auditable_id' => $subscription->id,
+            'new_values' => ['target_package_id' => $package->id, 'status' => $state],
+        ]);
 
-                $counts[$approved ? 'renewed' : 'failed']++;
-            });
-        }
-
-        return $counts;
+        DB::afterCommit(function () use ($subscription, $package, $state): void {
+            $message = $state === TeacherSubscription::CHANGE_BLOCKED
+                ? 'El paquete o el uso de tu cuenta cambió. Revisa los límites y el precio antes de contratar.'
+                : 'Para activar el siguiente periodo, completa el pago desde Mi suscripción.';
+            try {
+                Mail::raw("Terminó tu periodo pagado. No se realizó ningún cargo para el cambio a {$package->name}. {$message}",
+                    static fn ($mail) => $mail->to($subscription->teacher->email)->subject('Cambio de plan pendiente'));
+            } catch (Throwable $exception) {
+                Log::warning('No se pudo enviar el aviso de cambio de plan.', ['subscription_id' => $subscription->id]);
+            }
+        });
     }
 
     private function renewalAttemptedToday(TeacherSubscription $subscription): bool

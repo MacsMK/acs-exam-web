@@ -23,6 +23,7 @@ namespace Tests\Feature;
 use App\Exceptions\SubscriptionLimitExceededException;
 use App\Models\AiCreditUsage;
 use App\Models\Group;
+use App\Models\Exam;
 use App\Models\MultipleChoiceItem;
 use App\Models\Question;
 use App\Models\SubscriptionPackage;
@@ -34,6 +35,7 @@ use App\Services\TeacherSubscriptionService;
 use Database\Seeders\SubscriptionPackageSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class SubscriptionLimitServiceTest extends TestCase
@@ -213,6 +215,115 @@ class SubscriptionLimitServiceTest extends TestCase
         $this->expectExceptionMessage('Tu suscripción docente se encuentra temporalmente suspendida por falta de pago.');
 
         $this->limitService->ensureCanCreateGroup($this->teacher);
+    }
+
+    public static function studentCaps(): array
+    {
+        return [['basic', 40], ['advanced', 120], ['pro', 500]];
+    }
+
+    public function test_the_old_plan_stops_granting_its_capacity_at_the_exact_end_of_the_period(): void
+    {
+        $this->freezeSecond();
+        $package = SubscriptionPackage::where('tier', 'advanced')->sole();
+        TeacherSubscription::create([
+            'teacher_id' => $this->teacher->id, 'subscription_package_id' => $package->id,
+            'payment_status' => 'paid', 'starts_at' => now()->subMonth(), 'expires_at' => now(),
+        ]);
+        $this->assertNull($this->limitService->resolveActivePackage($this->teacher));
+    }
+
+    public function test_the_paid_plan_counts_a_scheduled_and_an_open_exam_and_keeps_finished_records(): void
+    {
+        $package = SubscriptionPackage::where('tier', 'basic')->sole();
+        $package->update(['max_active_exams' => 2]);
+        TeacherSubscription::create([
+            'teacher_id' => $this->teacher->id, 'subscription_package_id' => $package->id,
+            'payment_status' => 'paid', 'starts_at' => now(), 'expires_at' => now()->addMonth(),
+        ]);
+        $create = fn (string $name, $start, $end, bool $published): Exam => Exam::create([
+            'teacher_id' => $this->teacher->id, 'title' => $name, 'grading_scale' => '0-100',
+            'starts_at' => $start, 'ends_at' => $end, 'is_published' => $published,
+            'share_token' => bin2hex(random_bytes(12)), 'result_visibility_mode' => 'final_score',
+        ]);
+        $finished = $create('Concluido', now()->subDay(), now()->subSecond(), true);
+        $open = $create('Vigente', now()->subHour(), now()->addHour(), true);
+        $create('Programado', now()->addDay(), now()->addDays(2), true);
+        $draft = $create('Borrador', now(), now()->addDay(), false);
+        $this->assertSame(2, app(TeacherSubscriptionService::class)->getSubscriptionOverview($this->teacher)['examsCount']);
+        try {
+            $this->limitService->ensureCanPublishExam($this->teacher, $draft);
+            $this->fail('Se admitió un tercer examen con cupo completo.');
+        } catch (SubscriptionLimitExceededException $error) {
+            $this->assertSame('exams', $error->getLimitType());
+        }
+        $open->update(['ends_at' => now()]);
+        $this->limitService->ensureCanPublishExam($this->teacher, $draft);
+        $this->assertSame(1, $this->limitService->assessPackageFit($this->teacher, $package)['quotas']['exams']['used']);
+        $this->assertTrue($finished->fresh()->is_published);
+        $this->assertTrue($open->fresh()->is_published);
+    }
+
+    #[DataProvider('studentCaps')]
+    public function test_enrollment_and_reopening_use_the_same_per_group_capacity(string $tier, int $limit): void
+    {
+        $package = SubscriptionPackage::where('tier', $tier)->sole();
+        TeacherSubscription::create([
+            'teacher_id' => $this->teacher->id, 'subscription_package_id' => $package->id,
+            'payment_status' => 'paid', 'starts_at' => now(), 'expires_at' => now()->addMonth(),
+        ]);
+        $group = Group::create(['teacher_id' => $this->teacher->id, 'name' => 'Grupo límite', 'access_folio' => 'GRPLIMIT']);
+        $students = User::factory()->student()->count($limit + 1)->create();
+        $group->students()->attach($students->take($limit - 1)->modelKeys(), ['joined_at' => now()]);
+        $enrollment = app(GroupEnrollmentService::class);
+        $enrollment->joinByFolio($students[$limit - 1], $group->access_folio);
+        try {
+            $enrollment->joinByFolio($students[$limit], $group->access_folio);
+            $this->fail('Se aceptó la matrícula que excede el cupo.');
+        } catch (SubscriptionLimitExceededException $error) {
+            $this->assertSame('students', $error->getLimitType());
+            $this->assertSame($limit, $error->getCurrentUsage());
+        }
+
+        $overview = app(TeacherSubscriptionService::class)->getSubscriptionOverview($this->teacher);
+        $this->assertSame($limit, $overview['studentsPerGroup']);
+        $this->assertSame($limit, $overview['groupOccupancy']->sole()->students_count);
+        $enrollment->closeGroup($group);
+        $enrollment->reopenGroup($group);
+        $this->assertFalse($group->fresh()->is_closed);
+
+        $enrollment->closeGroup($group);
+        $group->students()->attach($students[$limit], ['joined_at' => now()]);
+        try {
+            $enrollment->reopenGroup($group);
+            $this->fail('Se reabrió el grupo excedido.');
+        } catch (SubscriptionLimitExceededException $error) {
+            $this->assertSame($limit + 1, $error->getCurrentUsage());
+        }
+        $this->assertTrue($group->fresh()->is_closed);
+        $this->assertSame($limit + 1, $group->students()->count());
+    }
+
+    public function test_closing_the_overfull_group_resolves_both_target_excesses_without_removing_students(): void
+    {
+        $target = SubscriptionPackage::where('tier', 'basic')->sole();
+        $target->forceFill(['max_groups' => 1, 'max_concurrent_students' => 2]);
+        $full = Group::create(['teacher_id' => $this->teacher->id, 'name' => '2B', 'access_folio' => 'PLAN2B']);
+        $second = Group::create(['teacher_id' => $this->teacher->id, 'name' => '2A', 'access_folio' => 'PLAN2A']);
+        $students = User::factory()->student()->count(3)->create();
+        $full->students()->attach($students->modelKeys(), ['joined_at' => now()]);
+        $second->students()->attach($students->take(2)->modelKeys(), ['joined_at' => now()]);
+
+        $review = $this->limitService->assessPackageFit($this->teacher, $target);
+        $this->assertFalse($review['compatible']);
+        $this->assertCount(2, $review['issues']);
+        $this->assertSame([$full->id], array_column($review['overfull_groups'], 'id'));
+        $this->assertSame(route('groups.show', $full), $review['suggestions'][0]['url']);
+        app(GroupEnrollmentService::class)->closeGroup($full);
+        $review = $this->limitService->assessPackageFit($this->teacher, $target);
+        $this->assertTrue($review['compatible']);
+        $this->assertEmpty($review['overfull_groups']);
+        $this->assertSame(3, $full->students()->count());
     }
 
     public function test_paid_ai_credits_reset_each_month_and_keep_the_original_activation_day(): void

@@ -28,7 +28,7 @@
         <div class="trial">
             <div>
                 <h3>Prueba gratuita sin tarjeta</h3>
-                <p>Incluye {{ $freemiumLimits['max_groups'] }} grupo y {{ $freemiumLimits['max_exams'] }} examen en total, hasta {{ $freemiumLimits['max_students'] }} alumnos por grupo, {{ $freemiumLimits['max_questions'] }} reactivos y {{ $freemiumLimits['max_ai_evaluations'] }} créditos de IA.</p>
+                <p>Incluye {{ $freemiumLimits['max_groups'] }} grupo y {{ $freemiumLimits['max_exams'] }} examen en total, hasta {{ $freemiumLimits['max_students'] }} alumnos inscritos por grupo, {{ $freemiumLimits['max_questions'] }} reactivos y {{ $freemiumLimits['max_ai_evaluations'] }} créditos de IA.</p>
             </div>
             <a class="button button--primary" href="{{ route('auth.register.teacher.show') }}">Probar gratis</a>
         </div>

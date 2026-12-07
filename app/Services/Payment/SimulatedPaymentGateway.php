@@ -26,6 +26,8 @@ use App\Contracts\PaymentGatewayContract;
 use App\Models\PaymentTransaction;
 use App\Models\SubscriptionPackage;
 use App\Models\User;
+use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Support\Facades\Crypt;
 
 /**
  * Pasarela de pago simulada dual (Tarjeta Luhn y SPEI instantáneo).
@@ -63,6 +65,7 @@ class SimulatedPaymentGateway implements PaymentGatewayContract
      *     card_brand: ?string,
      *     card_last4: ?string,
      *     card_holder_name: ?string,
+     *     card_reference?: string,
      *     spei_tracking_key: ?string,
      *     failure_code: ?string,
      *     failure_message: ?string,
@@ -75,7 +78,9 @@ class SimulatedPaymentGateway implements PaymentGatewayContract
         $method = is_string($rawMethod) ? strtolower(trim($rawMethod)) : '';
 
         return match ($method) {
-            PaymentTransaction::METHOD_CARD => $this->processCard($paymentData),
+            PaymentTransaction::METHOD_CARD => filter_var($paymentData['authorize_recurring'] ?? false, FILTER_VALIDATE_BOOLEAN)
+                ? $this->authorizeRenewalCard($teacher, $paymentData)
+                : $this->processCard($paymentData),
             PaymentTransaction::METHOD_SPEI => $this->processSpei($paymentData),
             default => [
                 'approved' => false,
@@ -90,6 +95,21 @@ class SimulatedPaymentGateway implements PaymentGatewayContract
                 'metadata' => ['simulated' => true],
             ],
         };
+    }
+
+    public function authorizeRenewalCard(User $teacher, array $paymentData): array
+    {
+        $result = $this->processCard($paymentData);
+        if ($result['approved']) {
+            // El simulador sella únicamente el titular y los datos enmascarados de la autorización.
+            $result['card_reference'] = Crypt::encryptString(json_encode([
+                'teacher_id' => $teacher->id,
+                'brand' => $result['card_brand'],
+                'last4' => $result['card_last4'],
+            ], JSON_THROW_ON_ERROR));
+        }
+
+        return $result;
     }
 
     /**
@@ -202,6 +222,7 @@ class SimulatedPaymentGateway implements PaymentGatewayContract
         string $cardBrand,
         string $cardLast4,
         ?string $cardHolderName,
+        ?string $cardReference = null,
     ): array {
         $base = [
             'provider' => self::PROVIDER_CARD,
@@ -211,6 +232,24 @@ class SimulatedPaymentGateway implements PaymentGatewayContract
             'card_holder_name' => $cardHolderName,
             'spei_tracking_key' => null,
         ];
+
+        // Las domiciliaciones históricas del simulador solo guardaban la marca y la terminación.
+        if ($cardReference !== null) {
+            try {
+                $authorization = json_decode(Crypt::decryptString($cardReference), true, flags: JSON_THROW_ON_ERROR);
+            } catch (DecryptException|\JsonException) {
+                $authorization = null;
+            }
+
+            if ($authorization !== ['teacher_id' => $teacher->id, 'brand' => $cardBrand, 'last4' => $cardLast4]) {
+                return $base + [
+                    'approved' => false,
+                    'failure_code' => 'invalid_card_reference',
+                    'failure_message' => 'Autoriza de nuevo la tarjeta de renovación',
+                    'metadata' => ['simulated' => true, 'recurring' => true],
+                ];
+            }
+        }
 
         if ($cardLast4 === '0002') {
             return $base + [

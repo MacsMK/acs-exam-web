@@ -48,6 +48,9 @@ class TeacherSubscription extends Model
     protected $fillable = [
         'teacher_id',
         'subscription_package_id',
+        'scheduled_package_id',
+        'scheduled_monthly_price',
+        'plan_change_status',
         'payment_status',
         'starts_at',
         'expires_at',
@@ -59,13 +62,48 @@ class TeacherSubscription extends Model
         'card_brand',
         'card_last4',
         'card_holder_name',
+        'card_reference',
     ];
+
+    protected $hidden = ['card_reference'];
+
+    public function canManageRenewalCard(): bool
+    {
+        if ($this->expires_at === null) {
+            return false;
+        }
+
+        return ($this->payment_status === 'paid' && $this->expires_at->isFuture())
+            || $this->isInRenewalGracePeriod()
+            || ($this->payment_status === 'paid' && $this->isRenewalDue());
+    }
+
+    /** Identifica el periodo y la autorización que el docente vio al abrir el formulario. */
+    public function renewalCardContext(): string
+    {
+        return hash('sha256', json_encode([
+            $this->id, $this->subscription_package_id, $this->scheduled_package_id,
+            $this->scheduled_monthly_price, $this->plan_change_status,
+            $this->expires_at?->toIso8601String(), $this->auto_renew,
+            $this->cancelled_at?->toIso8601String(), $this->card_last4, $this->card_reference,
+        ], JSON_THROW_ON_ERROR));
+    }
 
     /**
      * Días de reintento del cobro de renovación rechazado, durante los cuales
      * el plan sigue vigente (RF-SUS-005).
      */
     public const RENEWAL_GRACE_DAYS = 3;
+
+    public const CHANGE_SCHEDULED = 'scheduled';
+    public const CHANGE_BLOCKED = 'blocked';
+    public const CHANGE_AWAITING_PAYMENT = 'awaiting_payment';
+
+    public const CLEAR_PLAN_CHANGE = [
+        'scheduled_package_id' => null,
+        'scheduled_monthly_price' => null,
+        'plan_change_status' => null,
+    ];
 
     /**
      * Conversión de atributos.
@@ -75,6 +113,7 @@ class TeacherSubscription extends Model
     protected function casts(): array
     {
         return [
+            'scheduled_monthly_price' => 'decimal:2',
             'starts_at' => 'datetime',
             'expires_at' => 'datetime',
             'suspended_at' => 'datetime',
@@ -102,6 +141,16 @@ class TeacherSubscription extends Model
     public function subscriptionPackage(): BelongsTo
     {
         return $this->belongsTo(SubscriptionPackage::class);
+    }
+
+    public function scheduledPackage(): BelongsTo
+    {
+        return $this->belongsTo(SubscriptionPackage::class, 'scheduled_package_id');
+    }
+
+    public function canSchedulePlanChange(): bool
+    {
+        return $this->payment_status === 'paid' && $this->expires_at?->isFuture() === true;
     }
 
     /**
@@ -135,7 +184,9 @@ class TeacherSubscription extends Model
      */
     public function nextChargeAt(): ?CarbonInterface
     {
-        return $this->renewsAutomatically() ? $this->expires_at : null;
+        return $this->renewsAutomatically() && in_array($this->payment_status, ['paid', 'overdue'], true)
+            ? $this->expires_at
+            : null;
     }
 
     /**
@@ -147,6 +198,34 @@ class TeacherSubscription extends Model
             && $this->renewsAutomatically()
             && $this->expires_at !== null
             && $this->expires_at->copy()->addDays(self::RENEWAL_GRACE_DAYS)->isFuture();
+    }
+
+    public function canBeSuspendedForNonpayment(): bool
+    {
+        return in_array($this->payment_status, ['paid', 'overdue'], true)
+            && $this->expires_at !== null && $this->expires_at->lte(now())
+            && ! $this->isInRenewalGracePeriod();
+    }
+
+    public function serviceStatusLabel(): string
+    {
+        return match ($this->payment_status) {
+            'suspended' => 'Suspendida por impago',
+            'pending' => 'Pendiente de pago',
+            'overdue' => $this->isInRenewalGracePeriod() ? 'Vigente durante los reintentos de cobro' : 'Vencida',
+            'paid' => $this->expires_at?->lte(now()) ? 'Vencida' : 'Vigente',
+            default => 'Sin estado disponible',
+        };
+    }
+
+    public function paymentStatusLabel(): string
+    {
+        return match ($this->payment_status) {
+            'paid' => 'Pagado',
+            'pending' => 'Pendiente de pago',
+            'overdue', 'suspended' => 'Impago',
+            default => 'Sin estado disponible',
+        };
     }
 
     /**

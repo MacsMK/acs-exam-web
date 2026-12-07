@@ -44,6 +44,7 @@ interface PaymentGatewayContract
      *     card_brand: ?string,
      *     card_last4: ?string,
      *     card_holder_name: ?string,
+     *     card_reference?: string,
      *     spei_tracking_key: ?string,
      *     failure_code: ?string,
      *     failure_message: ?string,
@@ -53,10 +54,25 @@ interface PaymentGatewayContract
     public function process(SubscriptionPackage $package, User $teacher, array $paymentData): array;
 
     /**
+     * Autoriza una tarjeta sin iniciar un pago. Una aprobación incluye la referencia opaca del proveedor.
+     *
+     * @param array<string, mixed> $paymentData
+     * @return array<string, mixed>
+     */
+    public function authorizeRenewalCard(User $teacher, array $paymentData): array;
+
+    /**
      * Cobra la renovación mensual con el medio de pago domiciliado (RF-SUS-005).
      * Devuelve la misma estructura que process().
      *
      * @return array<string, mixed>
      */
-    public function chargeStoredCard(SubscriptionPackage $package, User $teacher, string $cardBrand, string $cardLast4, ?string $cardHolderName): array;
+    public function chargeStoredCard(
+        SubscriptionPackage $package,
+        User $teacher,
+        string $cardBrand,
+        string $cardLast4,
+        ?string $cardHolderName,
+        ?string $cardReference = null,
+    ): array;
 }

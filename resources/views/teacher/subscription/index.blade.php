@@ -18,7 +18,7 @@
     $quotaRows = [
         'groups' => [$activePackage ? 'Grupos activos simultáneos' : 'Grupos escolares', 'grupos'],
         'questions' => ['Reactivos en banco de preguntas', 'reactivos'],
-        'exams' => [$activePackage ? 'Exámenes activos simultáneos' : 'Exámenes', 'exámenes'],
+        'exams' => [$activePackage ? 'Exámenes publicados con cupo reservado' : 'Exámenes', 'exámenes'],
         'aiCredits' => ['Créditos de IA', 'créditos de IA'],
     ];
 
@@ -170,33 +170,11 @@
                             <dt>Precio mensual</dt>
                             <dd class="font-semibold text-acode-primary tabular-nums">${{ number_format((float) $activePackage->monthly_price, 2) }} MXN</dd>
                         </div>
-                        <div class="flex flex-wrap justify-between gap-x-3">
-                            <dt>Renovación automática</dt>
-                            <dd class="font-medium text-acode-primary">
-                                @if ($currentSubscription?->renewsAutomatically())
-                                    Activa
-                                @elseif ($currentSubscription?->cancelled_at)
-                                    Cancelada
-                                @else
-                                    Desactivada
-                                @endif
-                            </dd>
-                        </div>
-                        @if ($currentSubscription?->maskedCard() && $currentSubscription->renewsAutomatically())
-                            <div class="flex flex-wrap justify-between gap-x-3">
-                                <dt>Tarjeta domiciliada</dt>
-                                <dd class="font-medium text-acode-primary">{{ $currentSubscription->maskedCard() }}</dd>
-                            </div>
-                        @endif
-                        @if ($currentSubscription?->renewsAutomatically())
-                            <div class="flex flex-wrap justify-between gap-x-3">
-                                <dt>{{ $isInGracePeriod ? 'Próximo intento de cobro' : 'Próximo cobro' }}</dt>
-                                <dd class="font-medium text-acode-primary tabular-nums">
-                                    {{ $nextChargeAt?->format('d/m/Y') ?? 'Fecha sin confirmar' }}
-                                </dd>
-                            </div>
-                        @endif
                     </dl>
+                @endif
+
+                @if ($currentSubscription?->canManageRenewalCard())
+                    @include('teacher.subscription._renewal-method')
                 @endif
 
                 @if ($isInGracePeriod)
@@ -215,7 +193,7 @@
                             ? 'Se detendrán los cobros de esta renovación. Como ya venció el periodo pagado, solo se aplicarán los límites históricos de la prueba gratuita.'
                             : ($expiresAt
                                 ? 'No se harán más cobros. Tu plan seguirá activo hasta el ' . $expiresAt->format('d/m/Y') . '.'
-                                : 'Se desactivará la renovación automática de tu plan.') }}"
+                                : 'Se desactivará la renovación automática de tu plan.') }}{{ $currentSubscription->scheduled_package_id ? ' También se cancelará la reducción de plan programada.' : '' }}"
                         data-confirm-action="Cancelar renovación"
                         data-confirm-danger="true"
                         x-on:submit.prevent="confirmAndSubmit($el)"
@@ -292,7 +270,7 @@
                                 @if ($isFinite)
                                     <x-progress-bar :value="$used" :max="$limit" :variant="$quota['variant']" aria-hidden="true" />
                                 @endif
-                                @if (! $activePackage || $isAiQuota)
+                                @if (! $activePackage || $isAiQuota || $key === 'exams')
                                     <p class="text-xs text-slate-700">{{ $description }}</p>
                                 @endif
                                 @if ($isAiQuota && $nextAiResetAt && $isFinite)
@@ -310,10 +288,13 @@
                             </li>
                         @endforeach
                     </ul>
+                    @include('teacher.subscription.group-occupancy')
                 @endif
             </div>
         </x-card>
     </div>
+
+    @include('teacher.subscription._scheduled-change')
 
     <section class="space-y-4" aria-labelledby="subscription-catalog-heading">
         <x-section-header
@@ -372,6 +353,10 @@
                                         Actualizar a este nivel<span class="sr-only">: {{ $pkg->name }}</span>
                                     </x-button>
                                 </form>
+                            @elseif ($activePackage && ! $isHigherTier && $currentSubscription?->canSchedulePlanChange() && (float) $pkg->monthly_price < (float) $activePackage->monthly_price)
+                                <x-button :href="route('teacher.subscription.change', $pkg)" variant="neutral" class="w-full">
+                                    Revisar cambio a {{ $pkg->name }}
+                                </x-button>
                             @elseif ($activePackage)
                                 <p class="text-sm text-slate-700">
                                     @if ($isHigherTier && $expiresAt)

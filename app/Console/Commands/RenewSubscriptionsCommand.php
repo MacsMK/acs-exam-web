@@ -27,13 +27,13 @@ use Illuminate\Console\Command;
 
 class RenewSubscriptionsCommand extends Command
 {
-    protected $signature = 'subscriptions:renew';
+    protected $signature = 'subscriptions:renew {--scheduled : Procesa solo el primer corte de reducciones programadas}';
 
     protected $description = 'Cobra las renovaciones mensuales domiciliadas vencidas (RF-SUS-005).';
 
     public function handle(TeacherSubscriptionService $subscriptions): int
     {
-        $counts = $subscriptions->processRenewals();
+        $counts = $subscriptions->processRenewals(scheduledOnly: (bool) $this->option('scheduled'));
 
         $this->info("Renovadas: {$counts['renewed']}. Rechazadas: {$counts['failed']}.");
 

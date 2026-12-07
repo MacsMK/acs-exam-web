@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 use App\Exceptions\SubscriptionLimitExceededException;
@@ -29,6 +31,7 @@ use App\Models\AiCreditUsage;
 use App\Models\Exam;
 use App\Models\Group;
 use App\Models\Question;
+use App\Models\Scopes\TenantTeacherScope;
 use App\Models\SubscriptionPackage;
 use App\Models\TeacherSubscription;
 use App\Models\User;
@@ -62,19 +65,18 @@ class SubscriptionLimitService
      *
      * @throws SubscriptionLimitExceededException Si reabrir excede el límite.
      */
-    public function ensureCanReopenGroup(User $teacher): void
+    public function ensureCanReopenGroup(User $teacher, Group $group): void
     {
         $package = $this->resolveActivePackage($teacher);
         $maxGroups = $package === null ? self::FREEMIUM_MAX_CUMULATIVE_GROUPS : $package->max_groups;
+
+        $this->ensureGroupHasCapacity($group, $package, reopening: true);
 
         if ($maxGroups === null) {
             return; // Ilimitado
         }
 
-        $activeGroups = Group::withoutGlobalScopes()
-            ->where('teacher_id', $teacher->id)
-            ->where('is_closed', false)
-            ->count();
+        $activeGroups = $this->activeGroups($teacher)->count();
 
         if ($activeGroups >= $maxGroups) {
             throw new SubscriptionLimitExceededException(
@@ -126,10 +128,7 @@ class SubscriptionLimitService
             return; // Ilimitado (Nivel Institucional / Pro)
         }
 
-        $activeGroups = Group::withoutGlobalScopes()
-            ->where('teacher_id', $teacher->id)
-            ->where('is_closed', false)
-            ->count();
+        $activeGroups = $this->activeGroups($teacher)->count();
 
         if ($activeGroups >= $package->max_groups) {
             throw new SubscriptionLimitExceededException(
@@ -259,10 +258,7 @@ class SubscriptionLimitService
             ];
         }
 
-        $usedActive = Question::withoutGlobalScopes()
-            ->where('teacher_id', $teacher->id)
-            ->whereNull('deleted_at')
-            ->count();
+        $usedActive = $this->activeQuestions($teacher)->count();
 
         $limit = $package->max_questions;
 
@@ -354,15 +350,12 @@ class SubscriptionLimitService
             return;
         }
 
-        $publishedExams = Exam::withoutGlobalScopes()
-            ->where('teacher_id', $teacher->id)
-            ->where('is_published', true)
-            ->count();
+        $publishedExams = $this->reservedExams($teacher)->count();
 
         if ($publishedExams >= $package->max_active_exams) {
             throw new SubscriptionLimitExceededException(
                 sprintf(
-                    'Has alcanzado el límite de %d exámenes activos simultáneos de tu paquete %s. Cierra o despublica exámenes inactivos para continuar.',
+                    'Has alcanzado el límite de %d exámenes publicados vigentes o programados de tu paquete %s. Al concluir su ventana se libera el cupo.',
                     $package->max_active_exams,
                     $package->name
                 ),
@@ -382,21 +375,135 @@ class SubscriptionLimitService
     public function ensureCanEnrollStudent(Group $group): void
     {
         $group->loadMissing('teacher');
-        $teacher = $group->teacher;
-        $package = $this->resolveActivePackage($teacher);
-        $currentStudents = $group->students()->count();
+        $this->ensureGroupHasCapacity($group, $this->resolveActivePackage($group->teacher), reopening: false);
+    }
 
-        $maxStudents = $package?->max_concurrent_students ?? self::FREEMIUM_MAX_STUDENTS_PER_GROUP;
-
-        if ($currentStudents >= $maxStudents) {
-            throw new SubscriptionLimitExceededException(
-                sprintf('Este grupo escolar ha alcanzado su capacidad máxima permitida de %d alumnos.', $maxStudents),
-                'students',
-                $currentStudents,
-                $maxStudents,
-                $package?->tier ?? 'freemium'
-            );
+    private function ensureGroupHasCapacity(Group $group, ?SubscriptionPackage $package, bool $reopening): void
+    {
+        $limit = $this->studentLimit($package);
+        $used = $group->students()->count();
+        // Una reapertura conserva las matrículas; una inscripción ocupa otro lugar.
+        if ($used + ($reopening ? 0 : 1) <= $limit) {
+            return;
         }
+
+        throw new SubscriptionLimitExceededException(
+            $reopening
+                ? sprintf('No puedes reabrir %s: tiene %d alumnos inscritos y tu plan admite %d por grupo.', $group->name, $used, $limit)
+                : sprintf('Este grupo escolar ha alcanzado su capacidad máxima permitida de %d alumnos.', $limit),
+            'students',
+            $used,
+            $limit,
+            $package?->tier ?? 'freemium'
+        );
+    }
+
+    public function studentLimit(?SubscriptionPackage $package): int
+    {
+        return $package?->max_concurrent_students ?? self::FREEMIUM_MAX_STUDENTS_PER_GROUP;
+    }
+
+    private function activeGroups(User $teacher): Builder
+    {
+        return Group::withoutGlobalScope(TenantTeacherScope::class)->forTeacher($teacher->id)->active();
+    }
+
+    private function activeQuestions(User $teacher): Builder
+    {
+        return Question::withoutGlobalScope(TenantTeacherScope::class)->forTeacher($teacher->id);
+    }
+
+    public function reservedExams(User $teacher): Builder
+    {
+        // Los publicados sin cierre explícito siguen disponibles (datos históricos).
+        return Exam::withoutGlobalScope(TenantTeacherScope::class)->forTeacher($teacher->id)->published()
+            ->where(static fn (Builder $query) => $query->whereNull('ends_at')->orWhere('ends_at', '>', now()));
+    }
+
+    /** Grupos vigentes del titular, en orden de ocupación, sin consultas por fila. */
+    public function groupOccupancy(User $teacher): Collection
+    {
+        return $this->activeGroups($teacher)->select(['id', 'name'])->withCount('students')
+            ->orderByDesc('students_count')->orderBy('name')->orderBy('id')->get();
+    }
+
+    /**
+     * Evalúa las cuotas académicas del paquete de destino con la ocupación actual.
+     * El cobro vuelve a llamar a este método bajo el bloqueo del docente.
+     */
+    public function assessPackageFit(User $teacher, SubscriptionPackage $target): array
+    {
+        $groups = $this->groupOccupancy($teacher);
+        $questions = $this->activeQuestions($teacher);
+        $exams = $this->reservedExams($teacher);
+        $quotas = [
+            'groups' => $this->quotaUsage($groups->count(), $target->max_groups),
+            'questions' => $this->quotaUsage($questions->count(), $target->max_questions),
+            'exams' => $this->quotaUsage($exams->count(), $target->max_active_exams),
+        ];
+        $issues = [];
+        $suggestions = [];
+        $overfull = [];
+        $perGroup = $this->studentLimit($target);
+        foreach (['groups' => 'grupos activos', 'questions' => 'reactivos en el banco', 'exams' => 'exámenes publicados vigentes o programados'] as $key => $label) {
+            $quota = $quotas[$key];
+            if ($quota['excess'] > 0) {
+                $issues[] = [
+                    'message' => sprintf('Tienes %d %s. %s admite %d.', $quota['used'], $label, $target->name, $quota['limit']),
+                    'url' => route($key.'.index'),
+                ];
+            }
+        }
+
+        foreach ($groups as $group) {
+            $used = $group->students_count;
+            if ($used > $perGroup) {
+                $overfull[] = ['id' => $group->id, 'name' => $group->name, ...$this->quotaUsage($used, $perGroup)];
+                $issues[] = [
+                    'message' => sprintf('%s tiene %d alumnos inscritos. El cupo por grupo será de %d.', $group->name, $used, $perGroup),
+                    'url' => route('groups.show', $group),
+                ];
+            }
+        }
+
+        if ($quotas['groups']['excess'] > 0) {
+            $groups->loadExists('studentAttempts');
+            // Un grupo excedido puede resolver tanto cupo de grupos como matrículas.
+            $inactive = $groups->where('student_attempts_exists', false)->sortBy('students_count');
+            [$aboveLimit, $withinLimit] = $inactive->partition(fn (Group $group) => $group->students_count > $perGroup);
+            $candidates = $aboveLimit->concat($withinLimit)->take(min(5, $quotas['groups']['excess']));
+            foreach ($candidates as $group) {
+                $suggestions[] = [
+                    'message' => sprintf('Revisa %s, con %d inscritos y sin intentos registrados. Cerrarlo liberaría un grupo activo.', $group->name, $group->students_count),
+                    'url' => route('groups.show', $group),
+                ];
+            }
+        } else {
+            foreach ($overfull as $group) {
+                $suggestions[] = [
+                    'message' => sprintf('Revisa el padrón de %s. Faltan %d bajas para ajustar el cupo al plan.', $group['name'], $group['excess']),
+                    'url' => route('groups.show', $group['id']),
+                ];
+            }
+        }
+
+        if ($quotas['questions']['excess'] > 0) {
+            foreach ($questions->whereDoesntHave('examQuestions')->orderBy('id')->limit(min(5, $quotas['questions']['excess']))->get(['id', 'title']) as $question) {
+                $suggestions[] = ['message' => sprintf('Revisa «%s». No está en ningún examen y retirarlo liberaría un reactivo.', $question->title), 'url' => route('questions.show', $question)];
+            }
+        }
+        if ($quotas['exams']['excess'] > 0) {
+            foreach ($exams->whereNotNull('ends_at')->orderBy('ends_at')->limit(min(5, $quotas['exams']['excess']))->get(['id', 'title', 'ends_at']) as $exam) {
+                $suggestions[] = ['message' => sprintf('«%s» liberará un cupo al concluir el %s.', $exam->title, $exam->ends_at->format('d/m/Y H:i')), 'url' => route('exams.review', $exam)];
+            }
+        }
+
+        return ['compatible' => $issues === [], 'issues' => $issues, 'suggestions' => $suggestions, 'quotas' => $quotas, 'overfull_groups' => $overfull];
+    }
+
+    private function quotaUsage(int $used, ?int $limit): array
+    {
+        return ['used' => $used, 'limit' => $limit, 'excess' => $limit === null ? 0 : max(0, $used - $limit)];
     }
 
     /**
@@ -631,7 +738,7 @@ class SubscriptionLimitService
             return null;
         }
 
-        if ($subscription->expires_at !== null && $subscription->expires_at->isPast()) {
+        if ($subscription->expires_at !== null && $subscription->expires_at->lte(now())) {
             return null; // Vencida -> degrada a freemium
         }
 
@@ -676,10 +783,7 @@ class SubscriptionLimitService
             return; // Ilimitado
         }
 
-        $activeQuestions = Question::withoutGlobalScopes()
-            ->where('teacher_id', $teacher->id)
-            ->whereNull('deleted_at')
-            ->count();
+        $activeQuestions = $this->activeQuestions($teacher)->count();
 
         if (($activeQuestions + $quantity) > $package->max_questions) {
             throw new SubscriptionLimitExceededException(

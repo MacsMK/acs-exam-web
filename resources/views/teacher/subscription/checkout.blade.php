@@ -5,14 +5,16 @@
 
 @section('content')
 <div
-    x-data="acodeSubscriptionPayment(@js([
-        'defaultHolder' => $teacher->full_name,
-        'paymentMethod' => old('payment_method') === 'spei' ? 'spei' : 'card',
-        'cardHolderName' => (string) old('card_holder_name', $teacher->full_name),
-        'speiSenderBank' => (string) old('spei_sender_bank', ''),
-        'speiAccountHolder' => (string) old('spei_account_holder', $teacher->full_name),
-    ]))"
-    x-on:pageshow.window="isSubmitting = false"
+    @if ($fit['compatible'])
+        x-data="acodeSubscriptionPayment(@js([
+            'defaultHolder' => $teacher->full_name,
+            'paymentMethod' => old('payment_method') === 'spei' ? 'spei' : 'card',
+            'cardHolderName' => (string) old('card_holder_name', $teacher->full_name),
+            'speiSenderBank' => (string) old('spei_sender_bank', ''),
+            'speiAccountHolder' => (string) old('spei_account_holder', $teacher->full_name),
+        ]))"
+        x-on:pageshow.window="isSubmitting = false"
+    @endif
     class="space-y-6"
 >
     <x-page-header
@@ -20,7 +22,7 @@
         :institutional="true"
     >
         <x-slot:actions>
-            <div x-show="!isSubmitting">
+            <div @if ($fit['compatible']) x-show="!isSubmitting" @endif>
                 <x-button :href="route('teacher.subscription.index')" variant="neutral">
                     <x-icon name="arrowLeft" class="h-4 w-4" />
                     Volver
@@ -34,12 +36,16 @@
             <x-subscription.package-summary :package="$package" />
         </div>
         <div class="min-w-0 lg:col-span-7">
-            <x-subscription.payment-form
-                :action="route('teacher.subscription.pay', $package)"
-                :spei-beneficiary="$speiBeneficiary"
-                :spei-clabe="$speiClabe"
-                :cancel-url="route('teacher.subscription.index')"
-            />
+            @if (! $fit['compatible'])
+                <x-card>@include('teacher.subscription._plan-fit')</x-card>
+            @else
+                <x-subscription.payment-form
+                    :action="route('teacher.subscription.pay', $package)"
+                    :spei-beneficiary="$speiBeneficiary"
+                    :spei-clabe="$speiClabe"
+                    :cancel-url="route('teacher.subscription.index')"
+                />
+            @endif
         </div>
     </div>
 </div>

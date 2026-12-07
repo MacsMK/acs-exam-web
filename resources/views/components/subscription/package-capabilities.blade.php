@@ -25,9 +25,9 @@
     <li class="flex items-start gap-2">
         <x-icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-acode-accent-dark" />
         @if ($package->max_active_exams === null)
-            <span><strong>Ilimitados</strong> exámenes activos simultáneos</span>
+            <span><strong>Ilimitados</strong> exámenes con cupo reservado desde su publicación</span>
         @else
-            <span>Hasta <strong>{{ number_format((int) $package->max_active_exams) }}</strong> exámenes activos simultáneos</span>
+            <span>Hasta <strong>{{ number_format((int) $package->max_active_exams) }}</strong> exámenes con cupo reservado desde su publicación</span>
         @endif
     </li>
     <li class="flex items-start gap-2">

@@ -44,7 +44,7 @@ class LandingPageTest extends TestCase
                 SubscriptionLimitService::FREEMIUM_MAX_CUMULATIVE_GROUPS . ' grupo y '
                 . SubscriptionLimitService::FREEMIUM_MAX_CUMULATIVE_EXAMS . ' examen en total'
             )
-            ->assertSeeText(SubscriptionLimitService::FREEMIUM_MAX_STUDENTS_PER_GROUP . ' alumnos por grupo')
+            ->assertSeeText(SubscriptionLimitService::FREEMIUM_MAX_STUDENTS_PER_GROUP . ' alumnos inscritos por grupo')
             ->assertSeeText(
                 SubscriptionLimitService::FREEMIUM_MAX_QUESTIONS . ' reactivos y '
                 . SubscriptionLimitService::FREEMIUM_MAX_AI_EVALUATIONS . ' créditos de IA'
@@ -81,7 +81,7 @@ class LandingPageTest extends TestCase
             ->assertSeeText('19 grupos escolares activos')
             ->assertSeeText('2,134 reactivos en banco')
             ->assertSeeText('87 alumnos inscritos por grupo')
-            ->assertSeeText('31 exámenes activos simultáneos')
+            ->assertSeeText('31 exámenes con cupo reservado desde su publicación')
             ->assertSeeText('729 créditos de IA por ciclo mensual')
             ->assertDontSeeText('Paquete retirado')
             ->assertDontSeeText('$599.00')
