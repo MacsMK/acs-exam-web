@@ -128,7 +128,7 @@
             </div>
         @endif
 
-        <form id="edit-exam-form" method="POST" action="{{ route('exams.update', $exam) }}" class="space-y-6">
+        <form id="edit-exam-form" method="POST" action="{{ route('exams.update', $exam) }}" class="space-y-6" data-validation-es>
             @csrf
             @method('PUT')
             <input type="hidden" name="require_webcam" value="0">

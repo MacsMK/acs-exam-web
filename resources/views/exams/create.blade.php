@@ -103,7 +103,7 @@
             @submit="submit($event)"
             @pageshow.window="saving = false; refreshMinimumStart()"
             class="space-y-5"
-        >
+         data-validation-es>
             @csrf
             <input type="hidden" name="require_webcam" value="0">
 

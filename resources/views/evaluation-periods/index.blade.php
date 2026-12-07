@@ -201,7 +201,7 @@
                 </x-slot:actions>
 
                 <form method="POST" action="{{ route('groups.periods.store', [$group, ...$catalogContext]) }}" class="space-y-5"
-                      x-ref="createPeriodForm" @submit="if (saving) $event.preventDefault(); else saving = true">
+                      x-ref="createPeriodForm" @submit="if (saving) $event.preventDefault(); else saving = true" data-validation-es>
                     @csrf
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">

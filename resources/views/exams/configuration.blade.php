@@ -191,7 +191,7 @@
         @endif
 
         <form id="exam-configuration-form" method="POST" action="{{ route('exams.configuration.update', $exam) }}"
-              class="space-y-6" x-ref="form" @submit="startSaving($event)">
+              class="space-y-6" x-ref="form" @submit="startSaving($event)" data-validation-es>
             @csrf
             @method('PUT')
             <input type="hidden" name="require_webcam" value="0">

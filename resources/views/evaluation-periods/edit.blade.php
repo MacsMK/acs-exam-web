@@ -60,7 +60,7 @@
               }"
               x-init="$nextTick(() => $el.querySelector('[aria-invalid=true]')?.focus())"
               @pageshow.window="saving = false"
-              @submit="if (saving) $event.preventDefault(); else saving = true">
+              @submit="if (saving) $event.preventDefault(); else saving = true" data-validation-es>
             @csrf
             @method('PATCH')
 

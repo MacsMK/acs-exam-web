@@ -60,6 +60,7 @@
     </style>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="{{ asset('js/alerts.js') }}"></script>
+    <script src="{{ asset('js/form-validation.js') }}" defer></script>
 </head>
 <body class="min-h-screen bg-acode-surface font-sans text-slate-700 antialiased">
     <main class="min-h-screen lg:grid lg:grid-cols-2">

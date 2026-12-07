@@ -18,7 +18,7 @@
         </x-slot:actions>
     </x-page-header>
 
-    <form id="teacher-profile-form" method="POST" action="{{ route('teacher.profile.update') }}" class="space-y-6">
+    <form id="teacher-profile-form" method="POST" action="{{ route('teacher.profile.update') }}" class="space-y-6" data-validation-es>
         @csrf
         @method('PUT')
 

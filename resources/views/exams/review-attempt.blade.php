@@ -213,7 +213,7 @@
             method="POST"
             class="space-y-5"
             @submit="submitReview($event)"
-        >
+         data-validation-es>
             @csrf
 
             @php

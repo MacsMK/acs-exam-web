@@ -27,7 +27,7 @@
                             } else if (window.confirm(message)) {
                                 form.submit();
                             }
-                        " class="mt-4 max-w-lg space-y-3">
+                        " class="mt-4 max-w-lg space-y-3" data-validation-es>
                         @csrf
                         <input type="hidden" name="subscription_id" value="{{ $subscription->id }}">
                         <x-form.group name="nonpayment_reason" label="Motivo de suspensión por impago" required>

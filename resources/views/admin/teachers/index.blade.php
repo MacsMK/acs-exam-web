@@ -303,7 +303,7 @@
                                         class="w-full rounded-xl border border-slate-200 bg-white p-4 text-left space-y-3"
                                         @submit.prevent="confirmAccountStatus($el)"
                                         data-teacher-name="{{ $teacher->full_name }}"
-                                    >
+                                     data-validation-es>
                                         @csrf
                                         @method('PATCH')
                                         <input type="hidden" name="account_status" value="{{ $teacher->is_active ? 'suspended' : 'active' }}">
@@ -320,7 +320,7 @@
                                         <form method="POST" action="{{ route('admin.teachers.assign', $teacherActionParameters) }}"
                                             x-show="openAction === 'plan'" x-cloak
                                             class="w-full rounded-xl border border-slate-200 bg-white p-4 text-left space-y-3"
-                                            @submit.prevent="confirmPlanAssignment($el)">
+                                            @submit.prevent="confirmPlanAssignment($el)" data-validation-es>
                                             @csrf
                                             <x-form.group :field-id="'package-'.$teacher->id" label="Paquete" required>
                                                 <x-form.select name="subscription_package_id" :id="'package-'.$teacher->id" required>
@@ -619,7 +619,7 @@
                                 :action="activeTeacher.rejectUrl"
                                 @submit.prevent="confirmReject($el)"
                                 class="space-y-3"
-                            >
+                             data-validation-es>
                                 @csrf
 
                                 <x-form.group name="rejection_reason" label="Motivo de rechazo" required>

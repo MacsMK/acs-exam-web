@@ -35,7 +35,7 @@
             method="POST"
             action="{{ route('groups.store', $catalogContext) }}"
             class="space-y-6"
-        >
+         data-validation-es>
             @csrf
             <input type="hidden" name="creation_key" value="{{ $creationKey ?? \Illuminate\Support\Str::uuid() }}">
 

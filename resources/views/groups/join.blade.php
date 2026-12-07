@@ -35,7 +35,7 @@
             <form method="POST" action="{{ route('student.groups.join') }}" class="space-y-6"
                   x-data="{ submitting: false }"
                   x-on:submit="submitting ? $event.preventDefault() : submitting = true"
-                  x-on:pageshow.window="submitting = false">
+                  x-on:pageshow.window="submitting = false" data-validation-es>
                 @csrf
 
                 <x-form.group

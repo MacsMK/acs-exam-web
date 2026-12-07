@@ -4,7 +4,7 @@
 @section('content')
     <x-section-header title="Términos y condiciones" />
     <x-card>
-        <form method="post" action="{{ route('admin.terms.store') }}" class="grid gap-3">
+        <form method="post" action="{{ route('admin.terms.store') }}" class="grid gap-3" data-validation-es>
             @csrf
             <label>Versión <input name="version" maxlength="60" required value="{{ old('version') }}"></label>
             <label>Entrada en vigor <input type="datetime-local" name="effective_at" required value="{{ old('effective_at') }}"></label>

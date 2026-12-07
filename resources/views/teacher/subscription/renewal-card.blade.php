@@ -21,7 +21,7 @@
         </x-slot:actions>
     </x-page-header>
     <x-card padding="p-4 sm:p-6">
-        <form method="POST" action="{{ route('teacher.subscription.card.update') }}" class="space-y-4" @submit="beginPayment($event)">
+        <form method="POST" action="{{ route('teacher.subscription.card.update') }}" class="space-y-4" @submit="beginPayment($event)" data-validation-es>
             @csrf
             @method('PUT')
             <input type="hidden" name="card_context" value="{{ $subscription->renewalCardContext() }}">

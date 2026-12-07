@@ -765,6 +765,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="{{ asset('js/alerts.js') }}"></script>
+<script src="{{ asset('js/form-validation.js') }}" defer></script>
 @auth
     @if (auth()->user()->role === 'teacher')
         <script>

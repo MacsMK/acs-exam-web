@@ -1,4 +1,4 @@
-// Mensajes de validación HTML5 del banco y la recuperación (MPW-V3 §8.11).
+// Mensajes de validación HTML5 en español para los formularios marcados con data-validation-es (MPW-V3 §8.11).
 (() => {
     const messages = new WeakMap();
     let nextId = 0;
@@ -8,8 +8,8 @@
         const validity = field.validity;
         if (validity.customError) return field.validationMessage;
 
-        const label = field.labels?.[0]?.textContent || 'valor';
-        const name = label.replace(/\s*\([^)]*\)|\*/g, '').trim().toLocaleLowerCase('es');
+        const label = field.labels?.[0]?.textContent || field.getAttribute('aria-label') || 'valor';
+        const name = label.replace(/\s*\([^)]*\)|\*/g, '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('es');
         const subject = field.dataset.validationSubject || 'El campo ' + name;
         if (validity.badInput || validity.typeMismatch || validity.patternMismatch) {
             return subject + ' no tiene un formato válido';

@@ -25,7 +25,7 @@
 
                 @if ($user->role === 'student')
                     {{-- Reemplazo de la fotografía: JPG o PNG de hasta 5 MB (RF-AUT-014) --}}
-                    <form method="POST" action="{{ route('account.profile.photo') }}" enctype="multipart/form-data" class="mt-2 flex flex-col sm:flex-row sm:items-center gap-2">
+                    <form method="POST" action="{{ route('account.profile.photo') }}" enctype="multipart/form-data" class="mt-2 flex flex-col sm:flex-row sm:items-center gap-2" data-validation-es>
                         @csrf
                         <input
                             type="file"

@@ -597,7 +597,7 @@
                     </div>
                 </div>
 
-                <form method="POST" x-bind:action="paraphraseForm.actionUrl" class="space-y-3">
+                <form method="POST" x-bind:action="paraphraseForm.actionUrl" class="space-y-3" data-validation-es>
                     @csrf
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
@@ -680,7 +680,7 @@
                 </div>
 
                 {{-- Formulario de carga y previsualización --}}
-                <form method="POST" action="{{ route('questions.import') }}" enctype="multipart/form-data" class="space-y-4">
+                <form method="POST" action="{{ route('questions.import') }}" enctype="multipart/form-data" class="space-y-4" data-validation-es>
                     @csrf
 
                     <div>
@@ -850,7 +850,7 @@
                         message="Asigna una materia al crear o editar tus reactivos para agruparlas aquí."
                     />
                 @else
-                    <form method="POST" action="{{ route('questions.subjects.merge') }}" class="space-y-4">
+                    <form method="POST" action="{{ route('questions.subjects.merge') }}" class="space-y-4" data-validation-es>
                         @csrf
 
                         @error('source_subject_ids')

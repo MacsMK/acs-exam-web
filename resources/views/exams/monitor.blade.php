@@ -123,7 +123,7 @@
             </div>
 
             <form method="GET" action="{{ $monitorUrl }}" role="search" aria-label="Estudiantes supervisados"
-                  x-on:submit="if (ready) { $event.preventDefault(); focusResults() }">
+                  x-on:submit="if (ready) { $event.preventDefault(); focusResults() }" data-validation-es>
                 <x-search-panel>
                     <x-slot:field>
                         <x-form.group field-id="monitor-search" label="Buscar por nombre o correo">

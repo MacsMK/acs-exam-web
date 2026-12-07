@@ -72,7 +72,7 @@
         <x-slot:title>Generar nuevo código institucional</x-slot:title>
         <x-slot:subtitle>Los docentes que se registren o canjeen un código vigente quedarán verificados al instante tras su 2FA</x-slot:subtitle>
 
-        <form method="POST" action="{{ route('admin.invitations.store') }}" id="create-invitation-form" class="space-y-4">
+        <form method="POST" action="{{ route('admin.invitations.store') }}" id="create-invitation-form" class="space-y-4" data-validation-es>
             @csrf
 
             <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
@@ -331,7 +331,7 @@
 
     {{-- Modal para enviar invitación institucional por correo electrónico --}}
     <x-modal name="send-invitation-modal" title="Enviar invitación institucional" maxWidth="md">
-        <form method="POST" :action="sendActionUrl" class="space-y-4">
+        <form method="POST" :action="sendActionUrl" class="space-y-4" data-validation-es>
             @csrf
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-600 space-y-1">
                 <p>Institución: <strong class="text-acode-primary" x-text="sendInstitution"></strong></p>

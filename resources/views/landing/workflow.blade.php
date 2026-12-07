@@ -27,7 +27,7 @@
             <div class="demo-bar">
                 <span class="demo-bar-title"><x-icon name="document" /> Evaluación de ejemplo</span>
             </div>
-            <form class="demo-body" data-exam-demo>
+            <form class="demo-body" data-exam-demo data-validation-es>
                 <div class="demo-meta">
                     <span>Opción múltiple</span>
                     <span>1 punto</span>

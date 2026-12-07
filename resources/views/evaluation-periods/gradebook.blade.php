@@ -133,7 +133,7 @@
 
             @if ($canSave)
                 <form id="gradebook-form" method="POST" action="{{ route('groups.periods.gradebook.save', [$group, $period, ...$catalogContext]) }}"
-                      class="space-y-4" @submit="if (saving) $event.preventDefault(); else saving = true">
+                      class="space-y-4" @submit="if (saving) $event.preventDefault(); else saving = true" data-validation-es>
                     @csrf
                     <input type="hidden" name="gradebook_page" value="{{ $students->currentPage() }}">
             @endif

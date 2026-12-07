@@ -65,7 +65,7 @@
               }
           }"
           x-init="refreshTotals(); $nextTick(() => $el.querySelector('[aria-invalid=true]')?.focus())"
-          @input="refreshTotals()">
+          @input="refreshTotals()" data-validation-es>
         @csrf
         @if ($period)
             <x-card>

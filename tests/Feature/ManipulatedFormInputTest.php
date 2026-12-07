@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      tests/Feature/ManipulatedFormInputTest.php
  * Requerimiento:  RNF-SEG-010, RF-ADM-015
  * Autor:          Meneses Mendoza Elizabeth (A-Code Solutions)
- * Versión:        1.0.0
+ * Versión:        1.0.1
  * Fecha Creación: 05/12/2026
  * Descripción:    Verifica que los formularios respondan con sus mensajes de
  *                 validación, y no con un error 500, cuando un campo se envía
@@ -112,9 +112,10 @@ class ManipulatedFormInputTest extends TestCase
                 'content' => 'El campo texto de los términos es obligatorio',
             ]);
 
+        // Se revisa el texto visible: el HTML incluye la ruta js/form-validation.js.
         $this->actingAs($admin)->get('/admin/terminos')
             ->assertOk()
-            ->assertDontSee('validation.');
+            ->assertDontSeeText('validation.');
     }
 
     /**

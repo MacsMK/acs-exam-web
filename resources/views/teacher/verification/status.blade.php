@@ -177,7 +177,7 @@
                 x-data="teacherEvidenceFields()"
                 x-on:submit="startSubmission($event, true)"
                 x-on:pageshow.window="resetSubmission()"
-            >
+             data-validation-es>
                 @csrf
 
                 <x-form.teacher-evidence
@@ -253,7 +253,7 @@
                 action="{{ route('teacher.verification.redeem-code') }}"
                 id="redeem-code-form"
                 class="flex flex-col gap-3 sm:flex-row sm:items-end"
-            >
+             data-validation-es>
                 @csrf
 
                 <x-form.group name="invitation_code" label="Código de invitación institucional" required class="flex-1">
