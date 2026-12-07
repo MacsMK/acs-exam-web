@@ -452,6 +452,10 @@ A partir del Sprint 2 y Sprint 3, las decisiones de arquitectura se gestionan me
 
 Los ADR-062 a ADR-067 documentan el aislamiento de las pruebas y las decisiones de los commits `637810f` y `8693a75`. Los ADR-068 a ADR-070 registran los cambios de privacidad, segundo factor y pruebas de Reverb que ya estaban en la copia local al iniciar esa auditoría. El catálogo identifica el estado de cada decisión al cierre. [Catálogo de la auditoría funcional local](adrs/README.md#auditoría-funcional-local-y-correcciones-de-noviembre-de-2026)
 
+## Pagos y planes docentes de diciembre de 2026
+
+El cierre de admisión libera cupo para otro examen mientras los alumnos que ya entraron conservan su plazo individual. La reducción de plan se aplica al vencimiento, previa comprobación del uso y del precio autorizado. [ADR-071 · Cupos, tarjeta de renovación y reducción de planes docentes](adrs/ADR-071_Cupos_y_reduccion_de_planes_docentes.md)
+
 ---
 
 ## Cómo agregar una decisión nueva

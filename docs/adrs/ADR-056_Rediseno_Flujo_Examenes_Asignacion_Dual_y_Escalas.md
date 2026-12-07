@@ -23,7 +23,7 @@ La auditoría integral del módulo de exámenes docentes identificó cuellos de 
 
 1. **Conversión Automática Base-100 a Escala `0-10` (`GradeCalculatorService::normalizeScoreForExam`):**
    - La configuración del examen siempre pondera reactivos en base `100.00` con precisión decimal `0.01` (`min:0.01|max:100`, suma exacta `100.00 ± 0.01`).
-   - Al consolidar `final_score` (tanto en `AttemptService::submitFinal()` como en `TeacherReviewController::update()`), si `$exam->grading_scale === '0-10'` **y** la suma total de pesos del examen es `100.00 ± 0.05`, se normaliza mediante `round($rawPointsEarned / 10.0, 2)`. En escala `0-100` o en *fixtures* sintéticos históricos con sumas distintas de `100.00`, se conserva `round($rawPointsEarned, 2)` para preservar compatibilidad 1:1 con contratos `/api/v1/*` y suites existentes.
+   - Al consolidar `final_score` (tanto en `AttemptService::submitFinal()` como en `TeacherReviewController::update()`), los pesos publicables (`100.00 ± 0.01`) se convierten mediante `round(puntos obtenidos / peso total real × máximo de escala, 2)` en ambas escalas. Para los exámenes históricos fuera del intervalo publicable se conserva la conversión anterior. En la escala `0-10` se divide entre diez cuando la diferencia respecto de 100 es de hasta 0.05 puntos. Los demás casos conservan el puntaje bruto redondeado a dos decimales.
 
 2. **Modo Dual de Armado (`Armar`) e Inmutabilidad de Pesos en `RW-14`:**
    - Se habilitan de forma simultánea el **sorteo inteligente con inventario real disponible** (`QuestionRepositoryInterface::getAvailableInventoryForTeacher`) y la **selección manual paginada** (`getAvailableCandidatesPaginated` + `ExamAssemblyService::addManualQuestions`), ambos con exclusión de linajes Copy-On-Write (`ADR-027`).
@@ -53,5 +53,5 @@ La auditoría integral del módulo de exámenes docentes identificó cuellos de 
 - **Actualización pendiente en Manuales Oficiales `.docx` (`07_Manuales_Oficiales_V2/`):**
   1. Documentar el registro sincronizado de variantes `-dark` en la configuración CDN de `acode-*` (`MC-V2`).
   2. Incorporar el flujo de armado dual (sorteo con conteo real + selección manual) y edición/eliminación de apartados (`MPW-V2`).
-  3. Especificar la regla matemática de ponderación base `100.00` y su normalización automática `/ 10.0` hacia escala `0-10`.
+  3. Especificar la regla matemática de ponderación base `100.00` y la conversión de la fracción obtenida al máximo de escala.
   4. Documentar las acciones de ciclo de vida post-publicación (despublicar con 0 intentos, cerrar anticipadamente y liberar resultados ocultos).

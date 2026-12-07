@@ -31,14 +31,18 @@ Para usuarios sin suscripción activa o con estado de pago no completado:
 - **Grupos:** Se evalúa el conteo histórico total mediante `Group::withoutGlobalScopes()->where('teacher_id', $teacher->id)->count()`. Si el conteo acumulativo es $\ge 1$, se bloquea la creación de cualquier grupo adicional, indicando que el beneficio de prueba no se restablece al cerrar o eliminar entidades.
 - **Exámenes:** Se evalúa el conteo histórico total mediante `Exam::withoutGlobalScopes()->where('teacher_id', $teacher->id)->count()`. Si el conteo acumulativo es $\ge 1$, se bloquea la creación de nuevos borradores.
 - **Banco de Reactivos:** Tope máximo de 50 reactivos en cuenta gratuita.
-- **Alumnos por Grupo:** Capacidad máxima de 40 estudiantes por grupo escolar en prueba freemium.
+- **Alumnos por Grupo:** Capacidad máxima de 40 alumnos inscritos por grupo escolar en la prueba gratuita.
 
 ### 2.3. Matriz Normativa de Cuotas para Planes de Pago (`Tabla 8`)
 Cuando el docente cuenta con una suscripción activa (`payment_status === 'paid'` y no vencida):
-- **Básico ($299/mes):** Máximo 3 grupos activos (`is_closed = false`), 5,000 preguntas en banco, 5 exámenes publicados simultáneos y 40 alumnos por grupo.
-- **Avanzado ($599/mes):** Máximo 10 grupos activos, 10,000 preguntas en banco, 25 exámenes publicados simultáneos y 120 alumnos por grupo.
-- **Institucional / Pro ($999/mes):** Grupos ilimitados (`null`), preguntas ilimitadas (`null`), exámenes publicados ilimitados (`null`) y 500 alumnos por grupo.
+- **Básico ($299/mes):** Máximo 3 grupos activos (`is_closed = false`), 5,000 preguntas en banco, 5 exámenes publicados simultáneos y 40 alumnos inscritos por grupo.
+- **Avanzado ($599/mes):** Máximo 10 grupos activos, 10,000 preguntas en banco, 25 exámenes publicados simultáneos y 120 alumnos inscritos por grupo.
+- **Institucional / Pro ($999/mes):** Grupos ilimitados (`null`), preguntas ilimitadas (`null`), exámenes publicados ilimitados (`null`) y 500 alumnos inscritos por grupo.
 - **Suscripción Suspendida:** Si `payment_status === 'suspended'`, se bloquea toda operación transaccional hasta que se regularice el pago.
+
+La unidad de matrícula es cada grupo activo. El límite se comprueba al inscribir y al reabrir un grupo cerrado con matrículas existentes. La revisión de un plan inferior compara cada grupo por separado y vuelve a calcular el uso después de los ajustes del docente.
+
+En planes de pago, la publicación reserva un lugar para el examen desde ese instante, incluso si la admisión empieza más adelante. La reserva termina exactamente a la hora de cierre de admisión. Si la ventana termina a las 10:00, otro examen puede publicarse a las 10:00 mientras un alumno ya admitido conserva su propio plazo hasta las 10:20. Los exámenes concluidos, sus intentos y sus resultados se conservan. La cuota histórica de la prueba gratuita mantiene su regla de creación acumulada.
 
 ### 2.4. Excepción de Dominio: `SubscriptionLimitExceededException`
 Se creó [`App\Exceptions\SubscriptionLimitExceededException`](file:///home/laambws/Escritorio/acs-exam-web/app/Exceptions/SubscriptionLimitExceededException.php) que implementa `HttpExceptionInterface`:

@@ -104,3 +104,9 @@ Este directorio almacena el registro histórico e incremental de decisiones arqu
 | [ADR-068](ADR-068_Vigencia_del_Aviso_de_Privacidad.md) | Vigencia del aviso de privacidad en la web y la API | Verificado en local | Privacidad y registro | La consulta y la aceptación comparten la fecha de vigencia y un criterio de desempate. |
 | [ADR-069](ADR-069_Longitud_del_Correo_en_el_Segundo_Factor.md) | Longitud del correo en el segundo factor de la API móvil | Verificado en local | Autenticación móvil | Alta y verificación con correo aplican el mismo límite de 255 caracteres. |
 | [ADR-070](ADR-070_Contrato_Publico_de_Reverb_en_la_Prueba_del_Monitor.md) | Contrato público de Reverb en la prueba del monitor docente | Verificado en local | Pruebas de monitoreo | La prueba lee los cinco valores de conexión que el tablero entrega al navegador. |
+
+### Pagos y planes docentes de diciembre de 2026
+
+| Código | Título | Estado | Módulos | Decisión |
+| :---: | :--- | :--- | :--- | :--- |
+| [ADR-071](ADR-071_Cupos_y_reduccion_de_planes_docentes.md) | Cupos, tarjeta de renovación y reducción de planes docentes | Verificado en local | Suscripción, exámenes, matrículas y cobros | La publicación reserva cupo hasta el cierre de admisión. La reducción se valida al programarla y al cobrar. La tarjeta se sustituye con autorización expresa. |
