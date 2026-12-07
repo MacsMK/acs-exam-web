@@ -132,7 +132,7 @@ class ManipulatedFormInputTest extends TestCase
         $this->actingAs($admin)
             ->post("/admin/docentes/{$student->id}/assign", [
                 'subscription_package_id' => $packageId,
-                'payment_status' => 'paid',
+                'payment_status' => 'pending',
             ])
             ->assertStatus(400)
             ->assertSee('Solicitud no válida');

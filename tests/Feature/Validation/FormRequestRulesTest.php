@@ -38,6 +38,7 @@ use App\Http\Requests\QuestionParaphraseStoreRequest;
 use App\Http\Requests\QuestionUpdateRequest;
 use App\Http\Requests\RegisterStudentRequest;
 use App\Http\Requests\RegisterTeacherRequest;
+use App\Http\Requests\ResubmitTeacherVerificationRequest;
 use App\Http\Requests\SubjectMergeRequest;
 use App\Http\Requests\VerifyTwoFactorRequest;
 use App\Models\Group;
@@ -295,67 +296,75 @@ class FormRequestRulesTest extends TestCase
         );
     }
 
-    public function test_register_teacher_validates_document_mime_types_and_5mb_limit(): void
+    public static function teacherEvidenceRequests(): array
     {
-        $request = new RegisterTeacherRequest();
+        return [
+            'registro docente' => [RegisterTeacherRequest::class],
+            'reenvío docente' => [ResubmitTeacherVerificationRequest::class],
+        ];
+    }
 
-        // Formatos y tamaños permitidos (PDF <= 5120 KB, JPG, PNG)
-        $this->assertRule(
-            $request,
-            $this->merge(self::teacherBase(), [
-                'verification_document' => UploadedFile::fake()->create('limite.pdf', 5120, 'application/pdf'),
-            ]),
-            null,
-        );
-        $this->assertRule(
-            $request,
-            $this->merge(self::teacherBase(), [
-                'verification_document' => UploadedFile::fake()->image('credencial.jpg'),
-            ]),
-            null,
-        );
-        $this->assertRule(
-            $request,
-            $this->merge(self::teacherBase(), [
-                'verification_document' => UploadedFile::fake()->image('credencial.png'),
-            ]),
-            null,
-        );
+    #[DataProvider('teacherEvidenceRequests')]
+    public function test_teacher_evidence_validates_the_institution_name(string $requestClass): void
+    {
+        $request = new $requestClass();
+        $payload = self::teacherBase();
+        $formatError = 'El campo institución educativa no tiene un formato válido';
 
-        // Formatos prohibidos (.php, .txt, .exe) y exceso de 5 MB (5121 KB)
-        $this->assertRule(
-            $request,
-            $this->merge(self::teacherBase(), [
-                'verification_document' => UploadedFile::fake()->create('script.php', 10, 'application/x-php'),
-            ]),
-            'verification_document',
-        );
-        $this->assertRule(
-            $request,
-            $this->merge(self::teacherBase(), [
-                'verification_document' => UploadedFile::fake()->create('nota.txt', 10, 'text/plain'),
-            ]),
-            'verification_document',
-        );
-        $this->assertRule(
-            $request,
-            $this->merge(self::teacherBase(), [
-                'verification_document' => UploadedFile::fake()->create('binario.exe', 10, 'application/octet-stream'),
-            ]),
-            'verification_document',
-        );
+        foreach ([
+            ['Instituto José María Morelos (Plantel 2) - A.C.', ''],
+            ['Docente independiente', ''],
+            [str_repeat('Á', 150), ''],
+            [str_repeat('Á', 151), 'El campo institución educativa no debe exceder los 150 caracteres'],
+            ['12345', $formatError],
+            ['!!!', $formatError],
+            ['<b>Universidad</b>', $formatError],
+            ["Instituto\nModelo", $formatError],
+        ] as [$name, $expectedError]) {
+            $payload['institution_name'] = $name;
+            $validator = $this->validate($request, $payload);
+            $this->assertSame($expectedError, $validator->errors()->first('institution_name'), $name);
+        }
+    }
 
-        $oversizedValidator = $this->validate(
-            $request,
-            $this->merge(self::teacherBase(), [
-                'verification_document' => UploadedFile::fake()->create('excedido.pdf', 5121, 'application/pdf'),
-            ]),
-        );
-        $this->assertTrue($oversizedValidator->errors()->has('verification_document'));
-        $this->assertSame(
-            'El tamaño del comprobante de acreditación docente debe ser menor o igual que 5 MB',
-            $oversizedValidator->errors()->first('verification_document'),
-        );
+    #[DataProvider('teacherEvidenceRequests')]
+    public function test_teacher_evidence_validates_document_format_and_5mb_limit(string $requestClass): void
+    {
+        $request = new $requestClass();
+        $payload = self::teacherBase();
+        $formatError = 'El comprobante de acreditación docente no tiene un formato válido';
+        $sizeError = 'El tamaño del comprobante de acreditación docente debe ser menor o igual que 5 MB';
+        $files = UploadedFile::fake();
+        $png = $files->image('credencial.png');
+        $renamed = new UploadedFile($png->getPathname(), 'renombrado.jpg', 'image/jpeg', null, true);
+        $text = $files->createWithContent('notas.txt', "Estas son notas de texto ordinario.\n");
+        $falsePdf = new UploadedFile($text->getPathname(), 'credencial.pdf', 'application/pdf', null, true);
+
+        foreach ([
+            [$files->create('limite.pdf', 5120, 'application/pdf'), ''],
+            [$files->image('credencial.jpg'), ''],
+            [$files->image('credencial.JPEG'), ''],
+            [$png, ''],
+            [$renamed, $formatError],
+            [$files->create('comprobante.txt', 10, 'application/pdf'), $formatError],
+            [$falsePdf, $formatError],
+            [$files->create('script.php', 10, 'application/x-php'), $formatError],
+            [$files->create('nota.txt', 10, 'text/plain'), $formatError],
+            [$files->create('binario.exe', 10, 'application/octet-stream'), $formatError],
+            [$files->create('excedido.pdf', 5121, 'application/pdf'), $sizeError],
+        ] as [$file, $expectedError]) {
+            $payload['verification_document'] = $file;
+            $validator = $this->validate($request, $payload);
+            $this->assertSame($expectedError, $validator->errors()->first('verification_document'), $file->getClientOriginalName());
+        }
+    }
+
+    public function test_resubmission_requires_document_and_institution_even_when_an_invitation_code_is_sent(): void
+    {
+        $validator = $this->validate(new ResubmitTeacherVerificationRequest(), ['invitation_code' => 'ACS-7K9P-3M4Q']);
+
+        $this->assertSame('El campo institución educativa es obligatorio', $validator->errors()->first('institution_name'));
+        $this->assertSame('El campo comprobante de acreditación docente es obligatorio', $validator->errors()->first('verification_document'));
     }
 
     // ------------------------------------------------------------------
@@ -708,6 +717,20 @@ class FormRequestRulesTest extends TestCase
             'Debes aceptar el aviso de privacidad para continuar',
             $validator->errors()->first('accepts_privacy_notice'),
         );
+    }
+
+    public function test_registration_rejects_invalid_email_domains_with_the_spanish_message(): void
+    {
+        foreach ([
+            [new RegisterStudentRequest(), self::studentBase()],
+            [new RegisterTeacherRequest(), self::teacherBase()],
+        ] as [$request, $payload]) {
+            $payload['email'] = 'registro@ejemplo.invalid';
+
+            $this->assertSame([
+                'email' => ['El correo electrónico no tiene un formato válido'],
+            ], $this->validate($request, $payload)->errors()->toArray());
+        }
     }
 
     // ------------------------------------------------------------------

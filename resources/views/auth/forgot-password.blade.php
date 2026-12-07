@@ -11,12 +11,13 @@
         </p>
     </div>
 
-    <form method="POST" action="{{ route('password.email') }}" class="space-y-4">
+    <form method="POST" action="{{ route('password.email') }}" class="space-y-4" data-validation-es>
         @csrf
 
         <x-form.group name="email" label="Correo electrónico institucional" required>
             <x-form.input
                 type="email"
+                data-validation-subject="El correo electrónico"
                 name="email"
                 value="{{ old('email') }}"
                 required
@@ -39,3 +40,7 @@
         </a>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/form-validation.js') }}" defer></script>
+@endpush

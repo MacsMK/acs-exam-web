@@ -24,7 +24,7 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Models\TeacherInvitationCode;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Rules\ExactEmailDomain;
 use Illuminate\Validation\Validator;
 
 /**
@@ -32,8 +32,17 @@ use Illuminate\Validation\Validator;
  *
  * @package App\Http\Requests
  */
-class RegisterTeacherRequest extends FormRequest
+class RegisterTeacherRequest extends TeacherEvidenceRequest
 {
+    public const EMAIL_RULES = ['bail', 'required', 'string', 'max:255', 'email:rfc,'.ExactEmailDomain::class];
+
+    public const EMAIL_MESSAGES = [
+        'email.required' => 'El campo correo electrónico es obligatorio',
+        'email.string' => 'El correo electrónico no tiene un formato válido',
+        'email.email' => 'El correo electrónico no tiene un formato válido',
+        'email.max' => 'El correo electrónico no debe exceder los 255 caracteres',
+    ];
+
     /**
      * Autoriza la petición pública de registro docente.
      *
@@ -54,23 +63,12 @@ class RegisterTeacherRequest extends FormRequest
         return [
             'first_name' => ['required', 'string', 'max:100', 'regex:/\A(?=.*\p{L})[\p{L}\p{M} ]+\z/u'],
             'last_name' => ['required', 'string', 'max:100', 'regex:/\A(?=.*\p{L})[\p{L}\p{M} ]+\z/u'],
-            'email' => ['required', 'email', 'max:255', 'unique:acs_users,email'],
+            'email' => [...self::EMAIL_RULES, 'unique:acs_users,email'],
             'phone' => ['required', 'regex:/^[0-9]{10}$/'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'accepts_privacy_notice' => ['accepted'],
             'invitation_code' => ['nullable', 'string', 'max:32'],
-            'institution_name' => ['required_without:invitation_code', 'nullable', 'string', 'max:150'],
-            'educational_level' => ['nullable', 'string', 'in:secundaria,media_superior,superior,capacitacion,otro'],
-            'professional_license' => ['nullable', 'string', 'regex:/^[0-9]{7,8}$/'],
-            'credential_type' => ['nullable', 'string', 'in:institutional_id,employment_letter,official_schedule'],
-            'verification_document' => [
-                'required_without:invitation_code',
-                'nullable',
-                'file',
-                'mimes:pdf,jpg,jpeg,png',
-                'mimetypes:application/pdf,image/jpeg,image/png',
-                'max:5120',
-            ],
+            ...$this->evidenceRules('required_without:invitation_code', 'nullable'),
         ];
     }
 
@@ -92,9 +90,7 @@ class RegisterTeacherRequest extends FormRequest
             'last_name.max' => 'El campo apellidos no debe exceder los 100 caracteres',
             'last_name.regex' => 'El campo apellidos no tiene un formato válido',
 
-            'email.required' => 'El campo correo electrónico es obligatorio',
-            'email.email' => 'El correo electrónico no tiene un formato válido',
-            'email.max' => 'El correo electrónico no debe exceder los 255 caracteres',
+            ...self::EMAIL_MESSAGES,
             'email.unique' => 'Este correo electrónico ya está registrado',
 
             'phone.required' => 'El campo teléfono es obligatorio',
@@ -110,25 +106,7 @@ class RegisterTeacherRequest extends FormRequest
             'invitation_code.string' => 'El código de invitación no tiene un formato válido',
             'invitation_code.max' => 'El código de invitación no debe exceder los 32 caracteres',
 
-            'institution_name.required_without' => 'El campo institución educativa es obligatorio',
-            'institution_name.string' => 'El campo institución educativa no tiene un formato válido',
-            'institution_name.max' => 'El campo institución educativa no debe exceder los 150 caracteres',
-
-            'educational_level.string' => 'El nivel educativo no tiene un formato válido',
-            'educational_level.in' => 'La opción seleccionada en nivel educativo no es válida',
-
-            'professional_license.string' => 'La cédula profesional no tiene un formato válido',
-            'professional_license.regex' => 'La cédula profesional no tiene un formato válido',
-
-            'credential_type.string' => 'El tipo de comprobante no tiene un formato válido',
-            'credential_type.in' => 'La opción seleccionada en tipo de comprobante no es válida',
-
-            'verification_document.required_without' => 'El campo comprobante de acreditación docente es obligatorio',
-            'verification_document.uploaded' => 'No se pudo cargar el comprobante de acreditación docente, verifica que no supere 5 MB',
-            'verification_document.file' => 'El comprobante de acreditación docente no tiene un formato válido',
-            'verification_document.mimes' => 'El comprobante de acreditación docente no tiene un formato válido',
-            'verification_document.mimetypes' => 'El comprobante de acreditación docente no tiene un formato válido',
-            'verification_document.max' => 'El tamaño del comprobante de acreditación docente debe ser menor o igual que 5 MB',
+            ...parent::messages(),
         ];
     }
 
@@ -170,35 +148,12 @@ class RegisterTeacherRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        $payload = [];
+        parent::prepareForValidation();
 
-        if ($this->has('invitation_code') && is_string($this->input('invitation_code'))) {
-            $normalizedCode = TeacherInvitationCode::normalizeCode($this->input('invitation_code'));
-            $payload['invitation_code'] = $normalizedCode !== '' ? $normalizedCode : null;
-        }
-
-        if ($this->has('professional_license') && is_string($this->input('professional_license'))) {
-            $license = trim($this->input('professional_license'));
-            $payload['professional_license'] = $license !== '' ? $license : null;
-        }
-
-        if ($this->has('institution_name') && is_string($this->input('institution_name'))) {
-            $institution = trim($this->input('institution_name'));
-            $payload['institution_name'] = $institution !== '' ? $institution : null;
-        }
-
-        if ($this->has('educational_level') && is_string($this->input('educational_level'))) {
-            $level = trim($this->input('educational_level'));
-            $payload['educational_level'] = $level !== '' ? $level : null;
-        }
-
-        if ($this->has('credential_type') && is_string($this->input('credential_type'))) {
-            $type = trim($this->input('credential_type'));
-            $payload['credential_type'] = $type !== '' ? $type : null;
-        }
-
-        if ($payload !== []) {
-            $this->merge($payload);
+        $code = $this->input('invitation_code');
+        if (is_string($code)) {
+            $normalized = TeacherInvitationCode::normalizeCode($code);
+            $this->merge(['invitation_code' => $normalized === '' ? null : $normalized]);
         }
     }
 }

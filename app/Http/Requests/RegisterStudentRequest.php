@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Rules\ExactEmailDomain;
 use App\Rules\ReadableProfilePhoto;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -38,7 +39,7 @@ class RegisterStudentRequest extends FormRequest
         return [
             'first_name' => ['required', 'string', 'max:100', 'regex:/\A(?=.*\p{L})[\p{L}\p{M} ]+\z/u'],
             'last_name' => ['required', 'string', 'max:100', 'regex:/\A(?=.*\p{L})[\p{L}\p{M} ]+\z/u'],
-            'email' => ['required', 'email', 'max:255', 'unique:acs_users,email'],
+            'email' => ['bail', 'required', 'string', 'max:255', 'email:rfc,'.ExactEmailDomain::class, 'unique:acs_users,email'],
             'phone' => ['nullable', 'regex:/^[0-9]{10}$/'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'accepts_privacy_notice' => ['accepted'],
@@ -64,6 +65,7 @@ class RegisterStudentRequest extends FormRequest
             'last_name.regex' => 'El campo apellidos no tiene un formato válido',
 
             'email.required' => 'El campo correo electrónico es obligatorio',
+            'email.string' => 'El correo electrónico no tiene un formato válido',
             'email.email' => 'El correo electrónico no tiene un formato válido',
             'email.max' => 'El correo electrónico no debe exceder los 255 caracteres',
             'email.unique' => 'Este correo electrónico ya está registrado',

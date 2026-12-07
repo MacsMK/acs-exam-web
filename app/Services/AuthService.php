@@ -25,6 +25,7 @@ namespace App\Services;
 use App\Models\PrivacyAcceptance;
 use App\Models\PrivacyNotice;
 use App\Models\User;
+use App\Services\Verification\TeacherEvidencePreview;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
@@ -152,22 +153,32 @@ class AuthService
         ?PrivacyNotice $acceptedNotice = null,
     ): User {
         $storedDocumentPath = null;
+        $preview = null;
+        if ($role === 'teacher' && blank($data['invitation_code'] ?? null) && $verificationDocument !== null) {
+            // ClamAV, el render y la moderación pueden tardar. Analizar antes de abrir la transacción.
+            $preview = TeacherEvidencePreview::inspect($verificationDocument);
+        }
 
         try {
             return DB::transaction(function () use (
                 $data,
                 $role,
-                $verificationDocument,
+                $preview,
                 $ipAddress,
                 $userAgent,
                 $acceptedNotice,
                 &$storedDocumentPath,
             ): User {
+                $email = Str::lower(trim($data['email']));
+                if (User::matchingEmail($email)->exists()) {
+                    throw ValidationException::withMessages(['email' => ['Este correo electrónico ya está registrado']]);
+                }
+
                 $user = User::create([
                     'role' => $role,
                     'first_name' => $data['first_name'],
                     'last_name' => $data['last_name'],
-                    'email' => $data['email'],
+                    'email' => $email,
                     'phone' => $data['phone'] ?? null,
                     'password' => $data['password'],
                     'is_active' => true,
@@ -177,7 +188,7 @@ class AuthService
                     $verification = $this->teacherVerificationService->registerTeacherVerification(
                         $user,
                         $data,
-                        $verificationDocument,
+                        $preview,
                         $ipAddress ?? request()?->ip(),
                         $userAgent ?? request()?->userAgent(),
                     );
@@ -238,7 +249,7 @@ class AuthService
      */
     public function attemptCredentials(string $email, string $password): User
     {
-        $user = User::where('email', $email)->first();
+        $user = User::findUniqueByEmail($email);
 
         if (! $user || ! Hash::check($password, $user->password)) {
             throw ValidationException::withMessages([
@@ -362,12 +373,12 @@ class AuthService
      */
     public function resendTwoFactorCode(string $email): ?User
     {
-        $user = User::where('email', $email)
-            ->whereIn('role', ['teacher', 'student'])
-            ->where('is_active', true)
-            ->first();
+        $user = User::findUniqueByEmail($email);
+        if ($user === null || ! $user->is_active || ! in_array($user->role, ['teacher', 'student'], true)) {
+            return null;
+        }
 
-        return $user === null ? null : $this->resendTwoFactorCodeForUser($user);
+        return $this->resendTwoFactorCodeForUser($user);
     }
 
     /**
@@ -475,8 +486,7 @@ class AuthService
      */
     public function sendPasswordResetLink(string $email): string
     {
-        $normalizedEmail = Str::lower(trim($email));
-        Password::broker()->sendResetLink(['email' => $normalizedEmail]);
+        Password::broker()->sendResetLink($this->passwordResetIdentity($email));
 
         return 'Si el correo electrónico está registrado en la plataforma, recibirás un enlace para restablecer tu contraseña.';
     }
@@ -492,7 +502,7 @@ class AuthService
      */
     public function resetPassword(array $credentials): void
     {
-        $credentials['email'] = Str::lower(trim((string) $credentials['email']));
+        $credentials = array_replace($credentials, $this->passwordResetIdentity($credentials['email']));
 
         $status = Password::broker()->reset(
             $credentials,
@@ -519,6 +529,14 @@ class AuthService
                 'email' => [$message],
             ]);
         }
+    }
+
+    /** El broker liga el token al correo almacenado, incluida su capitalización original. */
+    private function passwordResetIdentity(string $email): array
+    {
+        $user = User::findUniqueByEmail($email);
+
+        return ['id' => $user?->getKey(), 'email' => $user?->email];
     }
 
     /**

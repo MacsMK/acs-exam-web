@@ -29,12 +29,16 @@ namespace Tests\Feature\Auth;
 
 use App\Models\AuditLog;
 use App\Models\PrivacyNotice;
+use App\Models\TeacherInvitationCode;
 use App\Models\TeacherVerification;
 use App\Models\User;
 use App\Services\AuthService;
 use App\Services\Verification\ManualProfessionalLicenseVerifier;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -42,6 +46,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
+use Tests\Support\FakeTeacherEvidenceScanner;
 use Tests\TestCase;
 
 /**
@@ -55,9 +60,13 @@ class TeacherVerificationFlowTest extends TestCase
 
     private PrivacyNotice $privacyNotice;
 
+    private FakeTeacherEvidenceScanner $scanner;
+
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->scanner = FakeTeacherEvidenceScanner::install();
 
         $this->privacyNotice = PrivacyNotice::create([
             'version' => '2.0',
@@ -108,11 +117,11 @@ class TeacherVerificationFlowTest extends TestCase
             'first_name' => 'Elena',
             'last_name' => 'Morales Vega',
             'email' => 'elena.morales@unam.edu.mx',
-            'institution_name' => 'Universidad Nacional Autónoma de México',
+            'institution_name' => '  Universidad Nacional Autónoma de México  ',
             'educational_level' => 'superior',
             'professional_license' => '12345678',
             'credential_type' => 'institutional_id',
-            'verification_document' => UploadedFile::fake()->create('credencial.pdf', 200, 'application/pdf'),
+            'verification_document' => FakeTeacherEvidenceScanner::originalPdf('credencial.pdf'),
         ]));
 
         $user = User::where('email', 'elena.morales@unam.edu.mx')->firstOrFail();
@@ -139,9 +148,10 @@ class TeacherVerificationFlowTest extends TestCase
 
         // Almacenamiento privado en disco local bajo teacher-verifications/{user_id}/...
         $this->assertNotNull($verification->document_path);
-        $this->assertStringStartsWith("teacher-verifications/{$user->id}/", $verification->document_path);
+        $this->assertStringStartsWith("teacher-verifications/{$user->id}/previews/", $verification->document_path);
         $this->assertStringEndsWith('.pdf', $verification->document_path);
-        Storage::disk('local')->assertExists($verification->document_path);
+        $this->assertSame([$verification->document_path], Storage::disk('local')->allFiles());
+        $this->assertSame(FakeTeacherEvidenceScanner::pdfPreview(), Storage::disk('local')->get($verification->document_path));
 
         // Ejecución del driver manual de cédula SEP (ADR-057)
         $this->assertIsArray($verification->license_check_payload);
@@ -199,8 +209,8 @@ class TeacherVerificationFlowTest extends TestCase
         );
         $this->assertSame('7654321', $verification->license_check_payload['details']['license_number'] ?? null);
 
-        $this->assertStringStartsWith("teacher-verifications/{$user->id}/", (string) $verification->document_path);
-        $this->assertStringEndsWith('.jpg', (string) $verification->document_path);
+        $this->assertStringStartsWith("teacher-verifications/{$user->id}/previews/", (string) $verification->document_path);
+        $this->assertStringEndsWith('.png', (string) $verification->document_path);
         Storage::disk('local')->assertExists((string) $verification->document_path);
     }
 
@@ -230,6 +240,185 @@ class TeacherVerificationFlowTest extends TestCase
 
         $this->assertDatabaseCount('acs_teacher_verifications', 0);
         $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+
+    public static function unsuccessfulInspections(): array
+    {
+        return [
+            'malware' => [422, 'malware', 'El comprobante de acreditación docente fue bloqueado por seguridad. Adjunta otro archivo'],
+            'contenido explícito' => [422, 'explicit', 'El comprobante de acreditación docente no superó la revisión de contenido. Adjunta otro archivo'],
+            'PDF ilegible' => [422, 'unreadable', 'No se pudo leer el comprobante de acreditación docente. Adjunta un PDF sin contraseña o una imagen legible'],
+            'servicio no disponible' => [503, 'unavailable', 'No se pudo analizar el comprobante de acreditación docente. Inténtalo de nuevo'],
+        ];
+    }
+
+    #[DataProvider('unsuccessfulInspections')]
+    public function test_failed_inspection_prevents_registration_and_preserves_rejected_case_on_resubmission(
+        int $status,
+        string $reason,
+        string $message,
+    ): void {
+        Storage::fake('local');
+        Mail::fake();
+        $this->scanner->response = Http::response(['reason' => $reason], $status);
+        $payload = $this->openRegistrationPayload();
+        $this->post(route('auth.register.teacher.store'), $payload)
+            ->assertSessionHasErrors(['verification_document' => $message]);
+        $this->assertDatabaseMissing('acs_users', ['email' => $payload['email']]);
+        $this->assertDatabaseCount('acs_teacher_verifications', 0);
+
+        $teacher = User::factory()->rejectedVerification()->create();
+        $verification = $teacher->teacherVerification()->create([
+            'status' => TeacherVerification::STATUS_REJECTED,
+            'institution_name' => 'Plantel anterior',
+            'rejection_reason' => 'El documento anterior estaba vencido',
+            'submitted_at' => now()->subDay(),
+        ]);
+
+        $this->actingAs($teacher)->post(route('teacher.verification.resubmit'), [
+            'institution_name' => 'Plantel corregido',
+            'verification_document' => FakeTeacherEvidenceScanner::originalPdf(),
+        ])->assertSessionHasErrors(['verification_document' => $message]);
+
+        $verification->refresh();
+        $this->assertSame(TeacherVerification::STATUS_REJECTED, $teacher->fresh()->teacher_verification_status);
+        $this->assertSame(TeacherVerification::STATUS_REJECTED, $verification->status);
+        $this->assertSame('Plantel anterior', $verification->institution_name);
+        $this->assertSame('El documento anterior estaba vencido', $verification->rejection_reason);
+        $this->assertSame(0, $verification->resubmission_count);
+        $this->assertNull($verification->document_path);
+        $this->assertSame([], Storage::disk('local')->allFiles());
+        Http::assertSentCount(2);
+        Http::assertSent(fn (Request $request): bool => $request->method() === 'POST'
+            && $request->hasHeader('Content-Type', 'application/pdf')
+            && $request->body() === $payload['verification_document']->get());
+    }
+
+    public function test_in_flight_web_teacher_registration_is_scoped_to_session_and_email_for_both_registration_modes(): void
+    {
+        Storage::fake('local');
+        Mail::fake();
+        $route = route('auth.register.teacher.store');
+        $form = route('auth.register.teacher.show');
+        $sessionId = Str::random(40);
+        $cookieName = config('session.cookie');
+        $this->withCookie($cookieName, $sessionId);
+
+        $document = $this->openRegistrationPayload();
+        $code = TeacherInvitationCode::create([
+            'code' => 'INST-7K9P-3M4Q',
+            'institution_name' => 'Plantel de prueba',
+            'created_by' => $this->createSuperAdmin()->id,
+            'max_uses' => 2,
+        ]);
+        $invitation = $document;
+        unset($invitation['verification_document'], $invitation['institution_name'], $invitation['credential_type']);
+        $invitation['invitation_code'] = $code->code;
+        $invitation['email'] = strtoupper($document['email']);
+
+        $key = hash('sha256', $sessionId.':'.$document['email']);
+        $lock = Cache::lock('teacher-verification:register:'.$key, 90);
+        $this->assertTrue($lock->get());
+        try {
+            foreach ([$document, $invitation] as $attempt) {
+                $this->post($route, $attempt)->assertRedirect($form)
+                    ->assertSessionHas('status', 'Tu solicitud está en proceso. Continúa en la pestaña donde la enviaste');
+            }
+            $this->assertDatabaseCount('acs_teacher_verifications', 0);
+            $this->assertSame(0, $code->fresh()->uses_count);
+
+            // Otra sesión conserva la validación normal, incluso con el mismo correo.
+            $this->withCookie($cookieName, Str::random(40))->withCredentials()
+                ->postJson($route, ['email' => $document['email']])
+                ->assertUnprocessable()->assertJsonValidationErrors('first_name');
+
+            // Otro docente puede usar el mismo código desde el navegador original.
+            $invitation['email'] = 'otro-registro@example.test';
+            $this->withCookie($cookieName, $sessionId)->post($route, $invitation)->assertSessionHasNoErrors();
+            $this->assertSame(1, $code->fresh()->uses_count);
+            Http::assertNothingSent();
+        } finally {
+            $lock->release();
+        }
+
+        $this->post($route, $document)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('acs_users', ['email' => $document['email']]);
+        Http::assertSentCount(1);
+    }
+
+    public function test_concurrent_resubmissions_only_analyze_one_document_per_teacher(): void
+    {
+        Storage::fake('local');
+        [$teacher, $otherTeacher] = User::factory()->count(2)->rejectedVerification()->create();
+        foreach ([$teacher, $otherTeacher] as $user) {
+            $user->teacherVerification()->create([
+                'status' => TeacherVerification::STATUS_REJECTED,
+                'institution_name' => 'Plantel anterior',
+                'submitted_at' => now()->subDay(),
+            ]);
+        }
+
+        $route = route('teacher.verification.resubmit');
+        $statusUrl = route('teacher.verification.status');
+        $message = 'Ya se está procesando tu reenvío. Consulta el estado de tu solicitud en unos segundos';
+        $payload = [
+            'institution_name' => 'Plantel corregido',
+            'verification_document' => FakeTeacherEvidenceScanner::originalPdf(),
+        ];
+        $lock = Cache::lock('teacher-verification:resubmit:'.$teacher->getKey(), 90);
+        $this->assertTrue($lock->get());
+        try {
+            $this->actingAs($teacher)->post($route, $payload)
+                ->assertRedirect($statusUrl)->assertSessionHas('status', $message);
+            $this->postJson($route, $payload)->assertConflict();
+            Http::assertNothingSent();
+            $this->assertDatabaseHas('acs_teacher_verifications', [
+                'user_id' => $teacher->id,
+                'institution_name' => 'Plantel anterior',
+                'status' => TeacherVerification::STATUS_REJECTED,
+                'resubmission_count' => 0,
+                'document_path' => null,
+            ]);
+            $this->assertSame([], Storage::disk('local')->allFiles());
+
+            $this->actingAs($otherTeacher)->post($route, $payload)
+                ->assertRedirect($statusUrl)->assertSessionHasNoErrors();
+            $this->assertSame(1, $otherTeacher->teacherVerification()->firstOrFail()->resubmission_count);
+            Http::assertSentCount(1);
+        } finally {
+            $lock->release();
+        }
+
+        $this->actingAs($teacher)->post($route, $payload)
+            ->assertRedirect($statusUrl)->assertSessionHasNoErrors();
+        $this->assertSame(1, $teacher->teacherVerification()->firstOrFail()->resubmission_count);
+        Http::assertSentCount(2);
+    }
+
+    public static function invalidScannerResponses(): array
+    {
+        return [
+            'falta confirmación de los filtros' => [FakeTeacherEvidenceScanner::pdfPreview(), ['Content-Type' => 'application/pdf']],
+            'bytes ajenos al formato anunciado' => ['error en el servicio', ['Content-Type' => 'application/pdf', 'X-Evidence-Inspection' => 'passed']],
+            'tipo de vista previa inesperado' => [FakeTeacherEvidenceScanner::pdfPreview(), ['Content-Type' => 'text/html', 'X-Evidence-Inspection' => 'passed']],
+        ];
+    }
+
+    #[DataProvider('invalidScannerResponses')]
+    public function test_invalid_scanner_output_cannot_create_an_api_teacher(string $body, array $headers): void
+    {
+        Storage::fake('local');
+        Mail::fake();
+        $this->scanner->response = Http::response($body, 200, $headers);
+        $payload = $this->openRegistrationPayload();
+
+        $this->post('/api/v1/auth/register/teacher', $payload, ['Accept' => 'application/json'])
+            ->assertStatus(503)
+            ->assertJsonPath('errors.verification_document.0', 'No se pudo analizar el comprobante de acreditación docente. Inténtalo de nuevo');
+        $this->assertDatabaseMissing('acs_users', ['email' => $payload['email']]);
+        $this->assertDatabaseCount('acs_teacher_verifications', 0);
+        $this->assertSame([], Storage::disk('local')->allFiles());
+        Http::assertSentCount(1);
     }
 
     public function test_post_2fa_confinement_redirects_pending_and_rejected_teachers_while_allowing_approved_and_students(): void
@@ -378,7 +567,7 @@ class TeacherVerificationFlowTest extends TestCase
 
         $pendingTeacher = $this->registerPendingTeacherViaHttp(
             'docente.comprobante@ipn.mx',
-            UploadedFile::fake()->createWithContent('credencial_docente.pdf', "%PDF-1.4\n%comprobante-prueba\n"),
+            FakeTeacherEvidenceScanner::originalPdf('credencial_docente.pdf'),
         );
 
         $superAdmin = $this->createSuperAdmin();
@@ -405,6 +594,8 @@ class TeacherVerificationFlowTest extends TestCase
         $adminResponse->assertHeader('X-Frame-Options', 'SAMEORIGIN');
         $adminResponse->assertHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'self'; sandbox");
         $adminResponse->assertHeader('Content-Type', 'application/pdf');
+        $adminResponse->assertStreamedContent(FakeTeacherEvidenceScanner::pdfPreview());
+        Http::assertSentCount(1);
 
         $cacheControl = (string) $adminResponse->headers->get('Cache-Control');
         $this->assertStringContainsString('no-store', $cacheControl);
@@ -421,7 +612,41 @@ class TeacherVerificationFlowTest extends TestCase
         ]);
     }
 
-    public function test_super_admin_approval_purges_document_audits_notifies_by_email_and_grants_immediate_access(): void
+    public function test_an_existing_original_stays_private_until_both_filters_pass_on_direct_access(): void
+    {
+        Storage::fake('local');
+        $teacher = User::factory()->pendingVerification()->create();
+        $original = FakeTeacherEvidenceScanner::originalPdf();
+        $path = $original->storeAs('teacher-verifications/'.$teacher->id, 'credencial-previa.pdf', 'local');
+        $verification = $teacher->teacherVerification()->create([
+            'status' => TeacherVerification::STATUS_PENDING,
+            'verification_method' => TeacherVerification::METHOD_DOCUMENT_REVIEW,
+            'institution_name' => 'Plantel de prueba',
+            'document_path' => $path,
+            'document_mime_type' => 'application/pdf',
+            'submitted_at' => now()->subDay(),
+        ]);
+
+        $url = route('admin.teachers.verification.document', $teacher);
+        $this->actingAs($teacher)->get($url)->assertForbidden();
+        Http::assertNothingSent();
+
+        $this->actingAs($this->createSuperAdmin());
+        foreach ([[422, 'explicit'], [503, 'unavailable']] as [$status, $reason]) {
+            $this->scanner->response = Http::response(['reason' => $reason], $status);
+            $this->get($url)->assertStatus($status)->assertDontSee('%original-del-docente', false);
+            $this->assertDatabaseMissing('acs_audit_logs', [
+                'action' => 'teacher.verification_document_viewed',
+                'auditable_id' => $verification->id,
+            ]);
+        }
+
+        $this->scanner->response = null;
+        $this->get($url)->assertOk()->assertStreamedContent(FakeTeacherEvidenceScanner::pdfPreview());
+        Http::assertSentCount(3);
+    }
+
+    public function test_super_admin_approval_purges_document_audits_notifies_by_email_and_opens_plan_selection(): void
     {
         Storage::fake('local');
         config(['mail.default' => 'array']);
@@ -487,6 +712,7 @@ class TeacherVerificationFlowTest extends TestCase
         $this->assertSame([$pendingTeacher->email], $this->recipientEmails($sentEmails[0]));
         $this->assertSame('Cuenta docente aprobada - A-Code Solutions', $sentEmails[0]->getSubject());
         $this->assertStringContainsString('LFPDPPP', (string) $sentEmails[0]->getTextBody());
+        $this->assertStringContainsString('iniciar la prueba gratuita o contratar un paquete', (string) $sentEmails[0]->getTextBody());
 
         // Intento posterior de descargar el comprobante purgado retorna 404
         $this->actingAs($superAdmin)
@@ -655,8 +881,8 @@ class TeacherVerificationFlowTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->actingAs($superAdmin)
             ->get(route('admin.teachers.verification.document', $teacher))
-            ->assertOk()->assertHeader('Content-Type', 'image/jpeg')
-            ->assertStreamedContent($replacement->getContent());
+            ->assertOk()->assertHeader('Content-Type', 'image/png')
+            ->assertStreamedContent(FakeTeacherEvidenceScanner::pngPreview());
         $this->post(route('admin.teachers.verification.approve', $teacher))
             ->assertRedirect();
 
@@ -716,14 +942,15 @@ class TeacherVerificationFlowTest extends TestCase
         ]);
 
         $this->actingAs($teacher)->post(route('teacher.verification.resubmit'), [
-            'institution_name' => $verification->institution_name,
+            'institution_name' => '  Escuela Modelo, Plantel 2  ',
             'credential_type' => $credentialType,
             'educational_level' => $educationalLevel,
             'professional_license' => $professionalLicense,
-            'verification_document' => UploadedFile::fake()->createWithContent('comprobante.pdf', "%PDF-1.4\n%comprobante\n"),
+            'verification_document' => FakeTeacherEvidenceScanner::originalPdf('comprobante.pdf'),
         ])->assertRedirect(route('teacher.verification.status'))->assertSessionHasNoErrors();
 
         $verification->refresh();
+        $this->assertSame('Escuela Modelo, Plantel 2', $verification->institution_name);
         $this->assertSame($credentialType ?: null, $verification->credential_type);
         $this->assertSame($educationalLevel ?: null, $verification->educational_level);
         $this->assertSame($professionalLicense ?: null, $verification->professional_license);
@@ -793,7 +1020,7 @@ class TeacherVerificationFlowTest extends TestCase
             'institution_name' => 'Instituto Politécnico Nacional',
             'educational_level' => 'superior',
             'credential_type' => 'institutional_id',
-            'verification_document' => UploadedFile::fake()->create('credencial.pdf', 200, 'application/pdf'),
+            'verification_document' => FakeTeacherEvidenceScanner::originalPdf('credencial.pdf'),
         ], $overrides);
     }
 
@@ -804,7 +1031,7 @@ class TeacherVerificationFlowTest extends TestCase
     {
         $payload = $this->openRegistrationPayload([
             'email' => $email,
-            'verification_document' => $document ?? UploadedFile::fake()->create('credencial.pdf', 200, 'application/pdf'),
+            'verification_document' => $document ?? FakeTeacherEvidenceScanner::originalPdf('credencial.pdf'),
         ]);
 
         $this->post(route('auth.register.teacher.store'), $payload)->assertSessionHasNoErrors();

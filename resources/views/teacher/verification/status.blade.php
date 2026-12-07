@@ -8,7 +8,7 @@
     {{-- Encabezado principal --}}
     <x-page-header
         title="Verificación de cuenta docente"
-        subtitle="Consulta el estado de validación de tu perfil académico o canjea un código institucional para activar tu acceso."
+        subtitle="Consulta el estado de tu acreditación docente o canjea un código institucional."
     >
         <x-slot:badge>
             @if ($user->isPendingTeacherVerification())
@@ -64,15 +64,15 @@
                 @endif
             </li>
 
-            {{-- Paso 3: Acceso al panel --}}
+            {{-- Paso 3: Elección de plan o prueba --}}
             <li class="flex items-center gap-3">
-                @if ($user->isVerifiedTeacher())
+                @if ($user->isVerifiedTeacher() && ! $user->needsPlanOnboarding())
                     <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-acode-accent text-white shadow-sm">
                         <x-icon name="check" class="h-5 w-5" />
                     </span>
                     <div class="min-w-0">
                         <p class="text-xs font-semibold uppercase tracking-wider text-acode-accent">Paso 3 · Habilitado</p>
-                        <p class="text-sm font-semibold text-acode-primary">Acceso al panel</p>
+                        <p class="text-sm font-semibold text-acode-primary">Elección de plan o prueba</p>
                     </div>
                 @else
                     <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-500 font-bold text-sm">
@@ -80,7 +80,7 @@
                     </span>
                     <div class="min-w-0">
                         <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Paso 3 · Pendiente</p>
-                        <p class="text-sm font-medium text-slate-500">Acceso al panel</p>
+                        <p class="text-sm font-medium text-slate-500">Elegir plan o prueba gratuita</p>
                     </div>
                 @endif
             </li>
@@ -97,11 +97,9 @@
                 <div class="rounded-xl border border-acode-warning/40 bg-acode-warning/15 p-4 flex items-start gap-3">
                     <x-icon name="clock" class="h-5 w-5 text-acode-warning-dark shrink-0 mt-0.5" />
                     <div class="text-sm text-acode-primary space-y-1">
-                        <p class="font-semibold">Tu cuenta está casi lista para operar.</p>
                         <p class="text-xs text-slate-700 leading-relaxed">
-                            Estamos validando la información y el comprobante que enviaste. En cuanto concluya la revisión recibirás una notificación en
-                            <span class="font-semibold text-acode-primary">{{ $user->email }}</span>
-                            y se habilitará tu acceso completo al panel docente.
+                            Recibirás el resultado de la revisión en <span class="font-semibold text-acode-primary">{{ $user->email }}</span>.
+                            Si tu acreditación se aprueba, podrás elegir la prueba gratuita o contratar un plan al ingresar al panel.
                         </p>
                     </div>
                 </div>
@@ -176,98 +174,19 @@
                 enctype="multipart/form-data"
                 id="resubmit-verification-form"
                 class="space-y-4"
-                x-data="{
-                    selectedFileName: '',
-                    selectedFileSize: '',
-                    fileSizeError: '',
-                    handleFileChange(event) {
-                        const input = event.target;
-                        const file = input.files && input.files[0] ? input.files[0] : null;
-                        this.fileSizeError = '';
-
-                        if (!file) {
-                            this.selectedFileName = '';
-                            this.selectedFileSize = '';
-                            input.setCustomValidity('');
-                            return;
-                        }
-
-                        this.selectedFileName = file.name;
-                        const sizeMb = file.size / (1024 * 1024);
-                        this.selectedFileSize = sizeMb >= 1
-                            ? `${sizeMb.toFixed(2)} MB`
-                            : `${Math.max(1, Math.round(file.size / 1024))} KB`;
-
-                        if (file.size > 5 * 1024 * 1024) {
-                            this.fileSizeError = 'El tamaño del comprobante de acreditación docente debe ser menor o igual que 5 MB';
-                            input.setCustomValidity(this.fileSizeError);
-                        } else {
-                            input.setCustomValidity('');
-                        }
-                    }
-                }"
+                x-data="teacherEvidenceFields()"
+                x-on:submit="startSubmission($event, true)"
+                x-on:pageshow.window="resetSubmission()"
             >
                 @csrf
 
-                <x-form.group name="institution_name" label="Institución o plantel donde impartes clases" required>
-                    <x-form.input
-                        type="text"
-                        name="institution_name"
-                        maxlength="150"
-                        value="{{ old('institution_name', $verification?->institution_name) }}"
-                        placeholder="Ej. CBTis 122, UNAM o Docente independiente"
-                        required
-                    />
-                </x-form.group>
-
-                <x-form.group name="verification_document" label="Nuevo comprobante docente (credencial, constancia u horario)" required>
-                    <div class="relative">
-                        <label
-                            for="verification_document"
-                            class="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-5 text-center cursor-pointer transition-colors"
-                            x-bind:class="fileSizeError
-                                ? 'border-acode-danger bg-acode-danger/5'
-                                : (selectedFileName ? 'border-acode-accent bg-acode-accent/5' : 'border-acode-tech/35 bg-slate-50/70 hover:border-acode-tech hover:bg-acode-surface/40')"
-                        >
-                            <input
-                                type="file"
-                                id="verification_document"
-                                name="verification_document"
-                                accept=".pdf,.jpg,.jpeg,.png"
-                                required
-                                class="sr-only"
-                                @change="handleFileChange($event)"
-                            >
-
-                            <div
-                                class="flex h-10 w-10 items-center justify-center rounded-full"
-                                x-bind:class="fileSizeError
-                                    ? 'bg-acode-danger/15 text-acode-danger'
-                                    : (selectedFileName ? 'bg-acode-accent/15 text-acode-accent' : 'bg-acode-tech/10 text-acode-tech')"
-                            >
-                                <x-icon name="upload" class="h-5 w-5" />
-                            </div>
-
-                            <div class="space-y-0.5">
-                                <p class="text-xs font-semibold text-acode-primary" x-show="!selectedFileName">
-                                    Haz clic para seleccionar el nuevo comprobante
-                                </p>
-                                <p class="text-xs font-semibold text-acode-primary break-all" x-show="selectedFileName" x-cloak>
-                                    <span x-text="selectedFileName"></span>
-                                    <span class="ml-1 font-normal text-slate-500" x-text="`(${selectedFileSize})`"></span>
-                                </p>
-                                <p class="text-xs text-slate-500">
-                                    Formatos PDF, JPG o PNG (máx. 5 MB). Se resguarda en almacenamiento privado y se elimina automáticamente al concluir la revisión.
-                                </p>
-                            </div>
-                        </label>
-                    </div>
-
-                    <p x-show="fileSizeError" x-cloak class="mt-1 flex items-center gap-1 text-xs font-medium text-acode-danger">
-                        <x-icon name="warning" class="h-3.5 w-3.5 shrink-0" />
-                        <span x-text="fileSizeError"></span>
-                    </p>
-                </x-form.group>
+                <x-form.teacher-evidence
+                    :institution="$verification?->institution_name"
+                    document-label="Nuevo comprobante docente (credencial, constancia u horario)"
+                    document-prompt="Haz clic para seleccionar el nuevo comprobante"
+                    document-help="Formatos PDF, JPG o PNG (máx. 5 MB). Se resguarda en almacenamiento privado y se elimina automáticamente al concluir la revisión."
+                    required
+                />
 
                 <div x-data="{ showLicense: {{ old('professional_license', $verification?->professional_license) ? 'true' : 'false' }} }">
                     <button
@@ -297,9 +216,10 @@
                         type="submit"
                         variant="primary"
                         size="md"
-                        x-bind:disabled="fileSizeError !== ''"
+                        loading-when="submitting"
+                        x-bind:disabled="submitting || documentError !== ''"
                     >
-                        Enviar solicitud
+                        <span aria-live="polite" x-text="submitLabel">Enviar solicitud</span>
                     </x-button>
                 </div>
             </form>
@@ -309,7 +229,7 @@
     @else
         <x-card>
             <x-slot:title>Identidad docente verificada</x-slot:title>
-            <x-slot:subtitle>Tu cuenta se encuentra habilitada para operar en la plataforma</x-slot:subtitle>
+            <x-slot:subtitle>En el panel podrás consultar tu plan o elegir una opción si aún está pendiente</x-slot:subtitle>
 
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <p class="text-sm text-slate-600">
@@ -326,7 +246,7 @@
     @if ($user->isPendingTeacherVerification() || $user->isRejectedTeacherVerification())
         <x-card class="border-acode-accent/35">
             <x-slot:title>¿Ya cuentas con un código de invitación institucional?</x-slot:title>
-            <x-slot:subtitle>Si tu institución o coordinación te entregó un código vigente, ingrésalo para activar tu cuenta de inmediato</x-slot:subtitle>
+            <x-slot:subtitle>Si tu institución o coordinación te entregó un código vigente, canjéalo para completar la acreditación y elegir un plan</x-slot:subtitle>
 
             <form
                 method="POST"

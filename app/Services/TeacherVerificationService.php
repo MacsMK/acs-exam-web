@@ -29,11 +29,14 @@ namespace App\Services;
 use App\Contracts\ProfessionalLicenseVerifierContract;
 use App\Events\TeacherAccountSuspended;
 use App\Models\AuditLog;
+use App\Models\PaymentTransaction;
 use App\Models\SubscriptionPackage;
 use App\Models\TeacherInvitationCode;
 use App\Models\TeacherSubscription;
 use App\Models\TeacherVerification;
 use App\Models\User;
+use App\Rules\TeacherVerificationDocument;
+use App\Services\Verification\TeacherEvidencePreview;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -46,6 +49,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Throwable;
 
@@ -117,17 +121,6 @@ class TeacherVerificationService
     private const STORAGE_DIRECTORY = 'teacher-verifications';
 
     /**
-     * Mapa estricto MIME real -> extensión segura para comprobantes almacenados.
-     *
-     * @var array<string, string>
-     */
-    private const MIME_TO_EXTENSION = [
-        'application/pdf' => 'pdf',
-        'image/jpeg' => 'jpg',
-        'image/png' => 'png',
-    ];
-
-    /**
      * Inicializa el servicio inyectando el verificador enchufable de cédula SEP.
      *
      * @param ProfessionalLicenseVerifierContract $licenseVerifier Driver de validación de cédula profesional.
@@ -178,7 +171,7 @@ class TeacherVerificationService
      *
      * @param User $user Cuenta docente recién creada.
      * @param array<string, mixed> $data Datos validados del formulario de registro.
-     * @param UploadedFile|null $document Comprobante documental cuando no se usa código institucional.
+     * @param TeacherEvidencePreview|null $document Vista previa analizada cuando no se usa código institucional.
      * @param string|null $ipAddress Dirección IP del cliente solicitante.
      * @param string|null $userAgent User-Agent del navegador o cliente móvil.
      * @return TeacherVerification Expediente de verificación creado.
@@ -189,7 +182,7 @@ class TeacherVerificationService
     public function registerTeacherVerification(
         User $user,
         array $data,
-        ?UploadedFile $document,
+        ?TeacherEvidencePreview $document,
         ?string $ipAddress,
         ?string $userAgent,
     ): TeacherVerification {
@@ -364,7 +357,7 @@ class TeacherVerificationService
             ? trim($data['educational_level'])
             : null;
 
-        $stored = $this->storePrivateDocument($teacher, $document);
+        $stored = $this->storePrivateDocument($teacher, TeacherEvidencePreview::inspect($document));
         $oldPath = null;
 
         try {
@@ -667,7 +660,7 @@ class TeacherVerificationService
             'Cuenta docente aprobada - A-Code Solutions',
             "Hola {$teacher->full_name},\n\n"
             ."Tu acreditación de identidad docente en la Plataforma Evaluadora de A-Code Solutions fue aprobada.\n"
-            ."Ya puedes iniciar sesión y utilizar todas las herramientas docentes (grupos, banco de preguntas y exámenes).\n\n"
+            ."Si aún te falta elegir un plan, el panel te guiará para iniciar la prueba gratuita o contratar un paquete antes de usar las herramientas docentes.\n\n"
             ."Conforme a la LFPDPPP, tu comprobante documental fue eliminado de forma segura de nuestros servidores.\n\n"
             ."Equipo A-Code Solutions",
         );
@@ -987,7 +980,7 @@ class TeacherVerificationService
      * @param User $admin Superadministrador solicitante.
      * @param string|null $ipAddress Dirección IP del administrador.
      * @param string|null $userAgent User-Agent del navegador administrativo.
-     * @return array{path: string, mime: string, filename: string}
+     * @return array{contents: string, mime: string, filename: string}
      *
      * @throws HttpException Si el actor no es super_admin (403), el archivo no existe (404) o el MIME real no es permitido (415).
      */
@@ -1026,11 +1019,38 @@ class TeacherVerificationService
 
         // Validación estricta del MIME real detectado en disco (sin fallback al valor en BD).
         $detectedMime = $disk->mimeType($path);
-        if (! is_string($detectedMime) || ! isset(self::MIME_TO_EXTENSION[$detectedMime])) {
+        $extension = is_string($detectedMime) ? TeacherVerificationDocument::storageExtension($detectedMime) : null;
+        if ($extension === null) {
+            abort_unless($disk->exists($path), 404);
             abort(415, 'El comprobante almacenado no corresponde a un formato seguro permitido.');
         }
 
-        $extension = self::MIME_TO_EXTENSION[$detectedMime];
+        if (str_starts_with($path, $expectedPrefix.'previews/')) {
+            // Este directorio se escribe exclusivamente con TeacherEvidencePreview.
+            abort_unless(in_array($detectedMime, ['application/pdf', 'image/png'], true), 415);
+            $contents = $disk->get($path);
+            abort_unless(is_string($contents) && $contents !== '', 404);
+        } else {
+            // Los expedientes previos mantienen un original. Nunca se envía al navegador.
+            try {
+                $preview = TeacherEvidencePreview::inspect(new File($disk->path($path)));
+            } catch (ValidationException $e) {
+                // Incluso con APP_DEBUG, la respuesta privada no debe incluir trazas de la inspección.
+                abort(response($e->errors()['verification_document'][0], $e->status, [
+                    'Content-Type' => 'text/plain; charset=UTF-8',
+                    'Cache-Control' => 'private, no-store',
+                    'X-Content-Type-Options' => 'nosniff',
+                ]));
+            } catch (Throwable $e) {
+                // Otro administrador puede haber dictaminado y purgado el expediente durante el análisis.
+                abort_unless($disk->exists($path), 404);
+                throw $e;
+            }
+            $contents = $preview->contents;
+            $detectedMime = $preview->mime;
+            $extension = TeacherVerificationDocument::storageExtension($detectedMime);
+        }
+        abort_unless($verification->fresh()?->document_path === $path, 404);
         $filename = sprintf('comprobante-docente-%d.%s', $teacher->id, $extension);
 
         AuditLog::create([
@@ -1047,7 +1067,7 @@ class TeacherVerificationService
         ]);
 
         return [
-            'path' => $path,
+            'contents' => $contents,
             'mime' => $detectedMime,
             'filename' => $filename,
         ];
@@ -1099,14 +1119,12 @@ class TeacherVerificationService
     public function getAdminTeachersIndexData(array $filters, int $perPage = 15): array
     {
         $query = User::where('role', 'teacher')
-            ->withCount(['examsCreated', 'teacherSubscriptions'])
+            ->withCount('examsCreated')
             ->with([
                 'teacherVerification.invitationCode',
                 'teacherVerification.reviewer',
                 'latestPaymentTransaction.package',
-                'teacherSubscriptions' => static function ($q): void {
-                    $q->latest('id')->with('package');
-                },
+                'subscription.package',
             ])
             ->latest();
 
@@ -1170,11 +1188,13 @@ class TeacherVerificationService
     }
 
     /**
-     * Alterna transaccionalmente el estado activo (suspensión/reactivación) de
+     * Fija transaccionalmente el estado activo (suspensión/reactivación) de
      * una cuenta docente y registra auditoría (RW-05).
      *
      * @param User $teacher Cuenta docente objetivo.
      * @param User $admin Superadministrador que ejecuta el cambio.
+     * @param bool $isActive Estado deseado de la cuenta.
+     * @param string $reason Motivo de suspensión o reactivación.
      * @param string|null $ipAddress Dirección IP del administrador.
      * @param string|null $userAgent User-Agent del navegador administrativo.
      * @return User Cuenta docente actualizada.
@@ -1182,20 +1202,26 @@ class TeacherVerificationService
      * @throws HttpException Si el actor no es super_admin (403) o el objetivo no es teacher (400).
      * @throws ModelNotFoundException Si la cuenta docente no existe al bloquear.
      */
-    public function toggleTeacherActiveStatus(
+    public function setTeacherActiveStatus(
         User $teacher,
         User $admin,
+        bool $isActive,
+        string $reason,
         ?string $ipAddress,
         ?string $userAgent,
     ): User {
         abort_unless($admin->role === 'super_admin', 403);
         abort_unless($teacher->role === 'teacher', 400);
 
-        return DB::transaction(function () use ($teacher, $admin, $ipAddress, $userAgent): User {
+        return DB::transaction(function () use ($teacher, $admin, $isActive, $reason, $ipAddress, $userAgent): User {
             $lockedTeacher = User::whereKey($teacher->id)->lockForUpdate()->firstOrFail();
 
             $oldStatus = (bool) $lockedTeacher->is_active;
-            $lockedTeacher->is_active = ! $oldStatus;
+            if ($oldStatus === $isActive) {
+                return $lockedTeacher;
+            }
+
+            $lockedTeacher->is_active = $isActive;
             $lockedTeacher->save();
 
             AuditLog::create([
@@ -1204,7 +1230,7 @@ class TeacherVerificationService
                 'auditable_type' => User::class,
                 'auditable_id' => $lockedTeacher->id,
                 'old_values' => ['is_active' => $oldStatus],
-                'new_values' => ['is_active' => $lockedTeacher->is_active],
+                'new_values' => ['is_active' => $isActive, 'reason' => $reason],
                 'ip_address' => $ipAddress,
                 'user_agent' => $this->truncateUserAgent($userAgent),
             ]);
@@ -1257,19 +1283,54 @@ class TeacherVerificationService
             $userAgent,
         ): TeacherSubscription {
             $lockedTeacher = User::whereKey($teacher->id)->lockForUpdate()->firstOrFail();
+            abort_unless(
+                $lockedTeacher->isVerifiedTeacher() && $lockedTeacher->is_active,
+                403,
+                'Para asignar un plan, la cuenta docente debe estar activa y acreditada',
+            );
+
             $subscription = $lockedTeacher->teacherSubscriptions()->latest('id')->lockForUpdate()->first();
+            $lockedTeacher->setRelation('subscription', $subscription);
+            if (! $lockedTeacher->canAssignSubscriptionPackage()) {
+                throw ValidationException::withMessages([
+                    'subscription_package_id' => ['La cuenta ya tiene una suscripción. Consulta sus operaciones para gestionarla'],
+                ]);
+            }
+
+            $package = SubscriptionPackage::whereKey($validated['subscription_package_id'])
+                ->where('is_active', true)->lockForUpdate()->first();
+            if ($package === null) {
+                throw ValidationException::withMessages([
+                    'subscription_package_id' => ['La opción seleccionada en paquete de suscripción no está disponible'],
+                ]);
+            }
+
+            $payment = match ($validated['payment_status']) {
+                'pending' => null,
+                'paid' => $this->resolveAssignmentPayment($lockedTeacher, $package, $subscription, $validated['payment_reference'] ?? null),
+                default => throw ValidationException::withMessages([
+                    'payment_status' => ['La opción seleccionada en estado de pago no es válida'],
+                ]),
+            };
 
             $notes = isset($validated['notes']) && is_string($validated['notes']) && trim($validated['notes']) !== ''
                 ? trim($validated['notes'])
                 : 'Asignación administrativa por superadministrador';
 
             $attributes = [
-                'subscription_package_id' => (int) $validated['subscription_package_id'],
-                'payment_status' => (string) $validated['payment_status'],
-                'starts_at' => now(),
-                'expires_at' => now()->addMonth(),
-                'suspended_at' => $validated['payment_status'] === 'suspended' ? now() : null,
+                ...TeacherSubscription::CLEAR_PLAN_CHANGE,
+                'subscription_package_id' => $package->id,
+                'payment_status' => $payment === null ? 'pending' : 'paid',
+                'starts_at' => $payment?->paid_at ?? $subscription?->starts_at ?? now(),
+                'expires_at' => $payment?->paid_at->copy()->addMonthNoOverflow(),
+                'suspended_at' => null,
                 'notes' => $notes,
+                'auto_renew' => false,
+                'cancelled_at' => null,
+                'renewal_attempts' => 0,
+                'card_brand' => null,
+                'card_last4' => null,
+                'card_holder_name' => null,
             ];
 
             if ($subscription !== null) {
@@ -1281,7 +1342,9 @@ class TeacherVerificationService
                 ]);
             }
 
-            if ($validated['payment_status'] === 'paid') {
+            if ($payment !== null) {
+                $payment->subscription()->associate($subscription)->save();
+
                 $verification = TeacherVerification::where('user_id', $lockedTeacher->id)
                     ->lockForUpdate()
                     ->first();
@@ -1300,14 +1363,76 @@ class TeacherVerificationService
                 'auditable_id' => $subscription->id,
                 'new_values' => [
                     'target_teacher_id' => $lockedTeacher->id,
-                    'package_id' => $validated['subscription_package_id'],
-                    'payment_status' => $validated['payment_status'],
+                    'package_id' => $package->id,
+                    'payment_status' => $subscription->payment_status,
+                    'payment_transaction_id' => $payment?->id,
                 ],
                 'ip_address' => $ipAddress,
                 'user_agent' => $this->truncateUserAgent($userAgent),
             ]);
 
             return $subscription;
+        });
+    }
+
+    private function resolveAssignmentPayment(
+        User $teacher,
+        SubscriptionPackage $package,
+        ?TeacherSubscription $subscription,
+        ?string $reference,
+    ): PaymentTransaction {
+        $payment = PaymentTransaction::where('reference_code', $reference)
+            ->where('teacher_id', $teacher->id)
+            ->where('subscription_package_id', $package->id)
+            ->where('concept', PaymentTransaction::CONCEPT_SUBSCRIPTION)
+            ->where('status', PaymentTransaction::STATUS_PAID)
+            ->where('paid_at', '<=', now())
+            ->lockForUpdate()->first();
+
+        if ($payment === null || $payment->paid_at->copy()->addMonthNoOverflow()->lte(now())
+            || ($payment->teacher_subscription_id !== null && $payment->teacher_subscription_id !== $subscription?->id)) {
+            throw ValidationException::withMessages([
+                'payment_reference' => ['El folio debe corresponder a un pago confirmado y vigente de este docente y paquete'],
+            ]);
+        }
+
+        return $payment;
+    }
+
+    public function suspendSubscriptionForNonpayment(
+        User $teacher,
+        User $admin,
+        int $subscriptionId,
+        string $reason,
+        ?string $ipAddress,
+        ?string $userAgent,
+    ): void {
+        abort_unless($admin->role === 'super_admin' && $teacher->role === 'teacher', 403);
+
+        DB::transaction(function () use ($teacher, $admin, $subscriptionId, $reason, $ipAddress, $userAgent): void {
+            $lockedTeacher = User::whereKey($teacher->id)->lockForUpdate()->firstOrFail();
+            abort_unless($lockedTeacher->isVerifiedTeacher(), 403);
+
+            $subscription = $lockedTeacher->teacherSubscriptions()->latest('id')->lockForUpdate()->first();
+            if ($subscription?->id !== $subscriptionId || ! $subscription->canBeSuspendedForNonpayment()) {
+                throw ValidationException::withMessages([
+                    'subscription_id' => ['Solo es posible suspender por impago la suscripción actual vencida y sin periodo de reintentos vigente'],
+                ]);
+            }
+
+            $previousStatus = $subscription->payment_status;
+            $subscription->update(['payment_status' => 'suspended', 'suspended_at' => now()]);
+
+            AuditLog::create([
+                'user_id' => $admin->id,
+                'action' => 'teacher.subscription_suspended',
+                'auditable_type' => TeacherSubscription::class,
+                'auditable_id' => $subscription->id,
+                'old_values' => ['payment_status' => $previousStatus],
+                'new_values' => ['payment_status' => 'suspended', 'reason' => $reason],
+                'ip_address' => $ipAddress,
+                'user_agent' => $this->truncateUserAgent($userAgent),
+            ]);
         });
     }
 
@@ -1466,40 +1591,28 @@ class TeacherVerificationService
     }
 
     /**
-     * Almacena el comprobante documental en disco privado con nombre UUID y
-     * extensión estrictamente derivada del MIME real del archivo (sin fallback
-     * a encabezados ni extensiones declaradas por el cliente).
+     * Almacena únicamente la vista previa aprobada por ambos filtros en disco privado.
      *
      * @param User $user Docente titular del expediente.
-     * @param UploadedFile $document Archivo cargado por el usuario.
+     * @param TeacherEvidencePreview $document Vista previa generada por el analizador.
      * @return array{path: string, original_name: string, mime_type: string}
      *
      * @throws ValidationException Si el MIME real detectado no pertenece a la allowlist.
      * @throws RuntimeException Si el almacenamiento privado no logra escribir el archivo.
      */
-    private function storePrivateDocument(User $user, UploadedFile $document): array
+    private function storePrivateDocument(User $user, TeacherEvidencePreview $document): array
     {
-        $realMime = $document->getMimeType();
-        if (! is_string($realMime) || ! isset(self::MIME_TO_EXTENSION[$realMime])) {
-            throw ValidationException::withMessages([
-                'verification_document' => ['El comprobante de acreditación docente no tiene un formato válido'],
-            ]);
-        }
-
-        $extension = self::MIME_TO_EXTENSION[$realMime];
-        $directory = self::STORAGE_DIRECTORY.'/'.$user->id;
-        $filename = Str::uuid()->toString().'.'.$extension;
-
-        $storedPath = Storage::disk(self::STORAGE_DISK)->putFileAs($directory, $document, $filename);
-
-        if ($storedPath === false || $storedPath === '') {
-            throw new RuntimeException('No fue posible almacenar el comprobante documental en el disco privado.');
+        $extension = TeacherVerificationDocument::storageExtension($document->mime);
+        $storedPath = self::STORAGE_DIRECTORY.'/'.$user->id.'/previews/'.Str::uuid().'.'.$extension;
+        if (! Storage::disk(self::STORAGE_DISK)->put($storedPath, $document->contents)) {
+            $this->purgeDocumentPath($storedPath);
+            throw new RuntimeException('No fue posible almacenar la vista previa en el disco privado.');
         }
 
         return [
             'path' => $storedPath,
-            'original_name' => $this->sanitizeOriginalName($document->getClientOriginalName()),
-            'mime_type' => $realMime,
+            'original_name' => $this->sanitizeOriginalName($document->originalName),
+            'mime_type' => $document->mime,
         ];
     }
 

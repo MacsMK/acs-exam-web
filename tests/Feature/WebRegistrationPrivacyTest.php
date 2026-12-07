@@ -28,10 +28,13 @@ use App\Models\PrivacyNotice;
 use App\Models\TeacherInvitationCode;
 use App\Models\TeacherVerification;
 use App\Models\User;
+use Egulias\EmailValidator\Validation\DNSGetRecordWrapper;
+use Egulias\EmailValidator\Validation\DNSRecords;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\FakeDnsGetRecordWrapper;
+use Tests\Support\FakeTeacherEvidenceScanner;
 use Tests\TestCase;
 
 class WebRegistrationPrivacyTest extends TestCase
@@ -72,26 +75,70 @@ class WebRegistrationPrivacyTest extends TestCase
         $response->assertDontSee('Aviso futuro.');
     }
 
-    public function test_student_web_registration_stores_acceptance_with_ip_and_opens_2fa_session(): void
+    public function test_teacher_email_is_validated_before_accreditation(): void
     {
+        $this->fakeDnsWithMissingSubdomain();
+        $existing = User::factory()->create(['email' => 'docente@example.test']);
+        $url = route('auth.register.teacher.email.validate');
+
+        $this->get(route('auth.register.teacher.show'))
+            ->assertSee('data-email-validation-url="'.route('auth.register.teacher.email.validate', absolute: false).'"', false);
+
+        $this->postJson($url, ['email' => 'docente@ejemplo.invalid'])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.email.0', 'El correo electrónico no tiene un formato válido');
+
+        $this->postJson($url, ['email' => 'docente@sin-registro.validado.com'])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.email.0', 'El correo electrónico no tiene un formato válido');
+
+        $this->postJson($url, ['email' => 'nuevo@validado.com'])->assertNoContent();
+        $this->postJson($url, ['email' => $existing->email])->assertNoContent();
+        $this->assertDatabaseMissing('acs_users', ['email' => 'nuevo@validado.com']);
+
+        $this->post(route('auth.register.teacher.store'), ['email' => $existing->email])
+            ->assertSessionHasErrors(['email' => 'Este correo electrónico ya está registrado']);
+    }
+
+    public function test_student_registration_rejects_missing_email_subdomain_and_opens_2fa_after_correction(): void
+    {
+        $this->fakeDnsWithMissingSubdomain();
+
         $notice = PrivacyNotice::create([
             'version' => '1.0',
             'content' => 'Aviso vigente.',
             'published_at' => now()->subMinute(),
         ]);
 
-        $response = $this->post(route('auth.register.student.store'), [
+        $payload = [
             'privacy_notice_id' => (string) $notice->id,
             'first_name' => 'Ana María',
             'last_name' => 'López',
-            'email' => 'ana.web@example.test',
+            'email' => 'ana.web@sin-registro.validado.com',
             'phone' => '5512345678',
             'password' => 'Secret1234',
             'password_confirmation' => 'Secret1234',
             'accepts_privacy_notice' => '1',
-        ]);
+        ];
 
-        $user = User::where('email', 'ana.web@example.test')->firstOrFail();
+        $form = route('auth.register.student.show');
+        $submit = route('auth.register.student.store');
+        $message = 'El correo electrónico no tiene un formato válido';
+
+        $this->from($form)->post($submit, $payload)
+            ->assertRedirect($form)
+            ->assertSessionHasErrors(['email' => $message])
+            ->assertSessionMissing('pending_2fa_user_id');
+
+        $this->postJson(route('api.v1.auth.register.student'), $payload)
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.email.0', $message);
+        $this->assertDatabaseMissing('acs_users', ['email' => $payload['email']]);
+
+        $payload['email'] = 'ana.web@validado.com';
+        $response = $this->post($submit, $payload);
+
+        $user = User::where('email', $payload['email'])->firstOrFail();
 
         $response->assertRedirect(route('auth.verify-2fa.show', ['user' => $user->id]));
         $response->assertSessionHas('pending_2fa_user_id', $user->id);
@@ -107,6 +154,7 @@ class WebRegistrationPrivacyTest extends TestCase
 
     public function test_teacher_web_registration_requires_phone_and_current_notice(): void
     {
+        FakeTeacherEvidenceScanner::install();
         Storage::fake('local');
         Mail::fake();
 
@@ -128,7 +176,7 @@ class WebRegistrationPrivacyTest extends TestCase
 
         $openVerificationFields = [
             'institution_name' => 'Universidad Autónoma Metropolitana',
-            'verification_document' => UploadedFile::fake()->create('credencial.pdf', 200, 'application/pdf'),
+            'verification_document' => FakeTeacherEvidenceScanner::originalPdf('credencial.pdf'),
         ];
 
         // Docente: el teléfono es obligatorio (RF-AUT-002).
@@ -145,7 +193,7 @@ class WebRegistrationPrivacyTest extends TestCase
         $this->post(route('auth.register.teacher.store'), $basePayload + [
             'phone' => '5598765432',
             'institution_name' => 'Universidad Autónoma Metropolitana',
-            'verification_document' => UploadedFile::fake()->create('credencial.pdf', 200, 'application/pdf'),
+            'verification_document' => FakeTeacherEvidenceScanner::originalPdf('credencial.pdf'),
         ])->assertSessionHasNoErrors();
 
         $openTeacher = User::where('email', 'fer.web@example.test')->firstOrFail();
@@ -220,5 +268,16 @@ class WebRegistrationPrivacyTest extends TestCase
 
         $this->assertDatabaseMissing('acs_users', ['email' => 'luis.web@example.test']);
         $this->assertDatabaseCount('acs_privacy_acceptances', 0);
+    }
+
+    private function fakeDnsWithMissingSubdomain(): void
+    {
+        $this->instance(DNSGetRecordWrapper::class, new class extends FakeDnsGetRecordWrapper
+        {
+            public function getRecords(string $host, int $type): DNSRecords
+            {
+                return $host === 'sin-registro.validado.com' ? new DNSRecords([]) : parent::getRecords($host, $type);
+            }
+        });
     }
 }

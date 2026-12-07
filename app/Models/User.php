@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Notifications\ResetPasswordNotification;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -90,6 +91,20 @@ class User extends Authenticatable
     protected $attributes = [
         'teacher_verification_status' => TeacherVerification::STATUS_APPROVED,
     ];
+
+    /** @return Builder<User> */
+    public static function matchingEmail(string $email): Builder
+    {
+        return static::query()->whereRaw('LOWER(email) = LOWER(?)', [trim($email)]);
+    }
+
+    /** Una dirección histórica ambigua no identifica a un titular. */
+    public static function findUniqueByEmail(string $email): ?self
+    {
+        $matches = static::matchingEmail($email)->limit(2)->get();
+
+        return $matches->count() === 1 ? $matches->first() : null;
+    }
 
     /**
      * Suscripción vigente del docente (acs_teacher_subscriptions). Solo
@@ -246,6 +261,12 @@ class User extends Authenticatable
     {
         return $this->role !== 'teacher'
             || $this->teacher_verification_status === TeacherVerification::STATUS_APPROVED;
+    }
+
+    public function canAssignSubscriptionPackage(): bool
+    {
+        return $this->role === 'teacher' && $this->is_active && $this->isVerifiedTeacher()
+            && ($this->subscription === null || $this->subscription->payment_status === 'pending');
     }
 
     /**

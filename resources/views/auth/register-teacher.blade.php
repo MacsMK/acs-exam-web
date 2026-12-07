@@ -41,9 +41,8 @@
             hasScrolledToBottom: false,
             registrationMode: '{{ $initialMode }}',
             showOptionalLicense: {{ $hasInitialLicense ? 'true' : 'false' }},
-            selectedFileName: '',
-            selectedFileSize: '',
-            fileSizeError: '',
+            ...teacherEvidenceFields(),
+            checkingEmail: false,
             get passwordsMatch() {
                 if (!this.password || !this.passwordConfirmation) return true;
                 return this.password === this.passwordConfirmation;
@@ -52,52 +51,87 @@
                 this.registrationMode = mode;
                 this.$dispatch('teacher-mode-changed', mode);
             },
-            goToStepTwo() {
-                const form = document.getElementById('register-form');
+            stepOneIsValid(form) {
                 const stepOneNames = ['first_name', 'last_name', 'email', 'phone', 'password', 'password_confirmation', 'accepts_privacy_notice'];
 
                 for (const name of stepOneNames) {
                     const field = form.querySelector(`[name='${name}']`);
                     if (field && !field.reportValidity()) {
-                        return;
+                        return false;
                     }
                 }
 
-                if (!this.passwordsMatch) {
+                return this.passwordsMatch;
+            },
+            async emailValidationError(form, email) {
+                const retryMessage = 'No se pudo validar el correo electrónico. Inténtalo de nuevo';
+
+                try {
+                    const response = await fetch(form.dataset.emailValidationUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': form.elements._token.value,
+                        },
+                        body: JSON.stringify({ email }),
+                    });
+
+                    if (response.status === 204) {
+                        return null;
+                    }
+
+                    if (response.status === 422) {
+                        const { errors } = await response.json();
+                        return errors?.email?.[0] ?? retryMessage;
+                    }
+                } catch {
+                    return retryMessage;
+                }
+
+                return retryMessage;
+            },
+            async goToStepTwo() {
+                if (this.checkingEmail) {
                     return;
                 }
 
-                this.step = 2;
-                this.$dispatch('teacher-step-changed', 2);
+                const form = document.getElementById('register-form');
+                const emailField = form.elements.email;
+                emailField.setCustomValidity('');
+
+                if (!this.stepOneIsValid(form)) {
+                    return;
+                }
+
+                const email = emailField.value;
+                this.checkingEmail = true;
+
+                try {
+                    const error = await this.emailValidationError(form, email);
+
+                    if (emailField.value !== email) {
+                        return;
+                    }
+
+                    if (error) {
+                        emailField.setCustomValidity(error);
+                        emailField.reportValidity();
+                        emailField.focus();
+                        return;
+                    }
+
+                    if (this.stepOneIsValid(form)) {
+                        this.step = 2;
+                        this.$dispatch('teacher-step-changed', 2);
+                    }
+                } finally {
+                    this.checkingEmail = false;
+                }
             },
             goToStepOne() {
                 this.step = 1;
                 this.$dispatch('teacher-step-changed', 1);
-            },
-            handleFileChange(event) {
-                const input = event.target;
-                const file = input.files && input.files[0] ? input.files[0] : null;
-                this.fileSizeError = '';
-
-                if (!file) {
-                    this.selectedFileName = '';
-                    this.selectedFileSize = '';
-                    input.setCustomValidity('');
-                    return;
-                }
-
-                this.selectedFileName = file.name;
-                const sizeMb = file.size / (1024 * 1024);
-                this.selectedFileSize = sizeMb >= 1
-                    ? `${sizeMb.toFixed(2)} MB`
-                    : `${Math.max(1, Math.round(file.size / 1024))} KB`;
-
-                if (file.size > 5 * 1024 * 1024) {
-                    this.fileSizeError = 'El tamaño del comprobante de acreditación docente debe ser menor o igual que 5 MB';
-                    input.setCustomValidity(this.fileSizeError);
-                } else {
-                    input.setCustomValidity('');
-                }
             },
             checkScroll(e) {
                 const el = e.target;
@@ -140,9 +174,12 @@
         <form
             method="POST"
             action="{{ route('auth.register.teacher.store') }}"
+            data-email-validation-url="{{ route('auth.register.teacher.email.validate', absolute: false) }}"
             id="register-form"
             enctype="multipart/form-data"
             class="space-y-4"
+            x-on:submit="if (step === 1) { $event.preventDefault(); goToStepTwo() } else { startSubmission($event, registrationMode === 'document') }"
+            x-on:pageshow.window="resetSubmission()"
         >
             @csrf
 
@@ -188,6 +225,7 @@
                     name="email"
                     label="Correo electrónico (se recomienda institucional)"
                     helpText="Puedes usar correo institucional o personal."
+                    accessible
                     required
                 >
                     <x-form.input
@@ -195,6 +233,9 @@
                         name="email"
                         maxlength="255"
                         value="{{ old('email') }}"
+                        aria-describedby="{{ $errors->has('email') ? 'email-help email-error' : 'email-help' }}"
+                        aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
+                        @input="$el.setCustomValidity('')"
                         required
                         prefixIcon="userTie"
                         placeholder="docente@institucion.edu"
@@ -284,8 +325,10 @@
                         variant="primary"
                         size="md"
                         class="w-full"
+                        loading-when="checkingEmail"
                         @click="goToStepTwo()"
-                        ::disabled="!passwordsMatch || !acceptedTerms"
+                        ::disabled="checkingEmail || !passwordsMatch || !acceptedTerms"
+                        ::aria-busy="checkingEmail"
                     >
                         Continuar
                     </x-button>
@@ -300,67 +343,13 @@
                     x-transition.opacity.duration.200ms
                     class="space-y-3.5"
                 >
-                    <x-form.group name="institution_name" label="Institución o plantel donde impartes clases" required>
-                        <x-form.input
-                            type="text"
-                            name="institution_name"
-                            maxlength="150"
-                            value="{{ old('institution_name') }}"
-                            placeholder="Ej. CBTis 122, UNAM o Docente independiente"
-                            x-bind:required="step === 2 && registrationMode === 'document'"
-                            x-bind:disabled="registrationMode === 'code'"
-                        />
-                    </x-form.group>
-
-                    <x-form.group name="verification_document" label="Credencial docente, constancia u horario oficial" required>
-                        <div class="relative">
-                            <label
-                                for="verification_document"
-                                class="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-5 text-center cursor-pointer transition-colors"
-                                x-bind:class="fileSizeError
-                                    ? 'border-acode-danger bg-acode-danger/5'
-                                    : (selectedFileName ? 'border-acode-accent bg-acode-accent/5' : 'border-acode-tech/35 bg-slate-50/70 hover:border-acode-tech hover:bg-acode-surface/40')"
-                            >
-                                <input
-                                    type="file"
-                                    id="verification_document"
-                                    name="verification_document"
-                                    accept=".pdf,.jpg,.jpeg,.png"
-                                    class="sr-only"
-                                    x-bind:required="step === 2 && registrationMode === 'document'"
-                                    x-bind:disabled="registrationMode === 'code'"
-                                    @change="handleFileChange($event)"
-                                >
-
-                                <div
-                                    class="flex h-10 w-10 items-center justify-center rounded-full"
-                                    x-bind:class="fileSizeError
-                                        ? 'bg-acode-danger/15 text-acode-danger'
-                                        : (selectedFileName ? 'bg-acode-accent/15 text-acode-accent' : 'bg-acode-tech/10 text-acode-tech')"
-                                >
-                                    <x-icon name="upload" class="w-5 h-5" />
-                                </div>
-
-                                <div class="space-y-0.5">
-                                    <p class="text-xs font-semibold text-acode-primary" x-show="!selectedFileName">
-                                        Haz clic para adjuntar foto o PDF de tu comprobante
-                                    </p>
-                                    <p class="text-xs font-semibold text-acode-primary break-all" x-show="selectedFileName" x-cloak>
-                                        <span x-text="selectedFileName"></span>
-                                        <span class="ml-1 font-normal text-slate-500" x-text="`(${selectedFileSize})`"></span>
-                                    </p>
-                                    <p class="text-[11px] text-slate-500 leading-relaxed">
-                                        PDF, JPG o PNG (máx. 5 MB). Se elimina automáticamente al concluir la revisión (LFPDPPP).
-                                    </p>
-                                </div>
-                            </label>
-                        </div>
-
-                        <p x-show="fileSizeError" x-cloak class="text-xs text-acode-danger mt-1 flex items-center gap-1 font-medium">
-                            <x-icon name="warning" class="w-3.5 h-3.5 shrink-0" />
-                            <span x-text="fileSizeError"></span>
-                        </p>
-                    </x-form.group>
+                    <x-form.teacher-evidence
+                        document-label="Credencial docente, constancia u horario oficial"
+                        document-prompt="Haz clic para adjuntar foto o PDF de tu comprobante"
+                        document-help="PDF, JPG o PNG (máx. 5 MB). Se elimina automáticamente al concluir la revisión (LFPDPPP)."
+                        x-bind:required="step === 2 && registrationMode === 'document'"
+                        x-bind:disabled="registrationMode === 'code'"
+                    />
 
                     {{-- Cédula SEP opcional bajo divulgación progresiva --}}
                     <div>
@@ -393,6 +382,7 @@
                         <button
                             type="button"
                             @click="setMode('code')"
+                            x-bind:disabled="submitting"
                             class="text-xs font-semibold text-acode-tech hover:underline"
                         >
                             ¿Tienes un código de invitación institucional?
@@ -432,6 +422,7 @@
                         <button
                             type="button"
                             @click="setMode('document')"
+                            x-bind:disabled="submitting"
                             class="text-xs font-semibold text-slate-500 hover:text-acode-tech hover:underline"
                         >
                             No tengo código, prefiero subir mi comprobante docente
@@ -447,6 +438,7 @@
                         size="md"
                         class="w-1/3"
                         @click="goToStepOne()"
+                        x-bind:disabled="submitting"
                     >
                         Volver
                     </x-button>
@@ -455,10 +447,11 @@
                         type="submit"
                         variant="primary"
                         size="md"
-                        class="w-2/3"
-                        ::disabled="registrationMode === 'document' && fileSizeError !== ''"
+                        class="!h-auto min-h-10 w-2/3 py-2"
+                        loading-when="submitting"
+                        ::disabled="submitting || (registrationMode === 'document' && documentError !== '')"
                     >
-                        Enviar solicitud
+                        <span aria-live="polite" x-text="submitLabel">Enviar solicitud</span>
                     </x-button>
                 </div>
             </div>
@@ -566,9 +559,7 @@
             phone: 'teléfono',
             password: 'contraseña',
             password_confirmation: 'confirmar contraseña',
-            institution_name: 'institución educativa',
             professional_license: 'cédula profesional',
-            verification_document: 'comprobante de acreditación docente',
             invitation_code: 'código de invitación',
             accepts_privacy_notice: 'aceptación del aviso de privacidad'
         };
@@ -615,15 +606,25 @@
             return field.validationMessage.replace(/\.$/, '');
         }
 
+        function findFieldError(field) {
+            return form.querySelector(`[data-error-for="${field.name}"]`)
+                || (field.name === 'email' ? form.querySelector('#email-error') : null);
+        }
+
         function clearFieldError(field) {
             if (!field || !field.name) {
                 return;
             }
 
-            const message = form.querySelector(`[data-error-for="${field.name}"]`);
+            const message = findFieldError(field);
 
             if (message) {
                 message.remove();
+            }
+
+            if (field.name === 'email') {
+                field.setAttribute('aria-invalid', 'false');
+                field.setAttribute('aria-describedby', 'email-help');
             }
 
             if (field.type !== 'checkbox' && field.type !== 'file') {
@@ -635,9 +636,13 @@
         form.addEventListener('invalid', function (event) {
             const field = event.target;
 
+            if (field.hasAttribute('data-teacher-evidence')) {
+                return;
+            }
+
             event.preventDefault();
 
-            let message = form.querySelector(`[data-error-for="${field.name}"]`);
+            let message = findFieldError(field);
 
             if (!message) {
                 message = document.createElement('p');
@@ -650,6 +655,12 @@
                     : (field.closest('.relative') || field);
 
                 anchor.insertAdjacentElement('afterend', message);
+            }
+
+            if (field.name === 'email') {
+                message.id = 'email-error';
+                field.setAttribute('aria-invalid', 'true');
+                field.setAttribute('aria-describedby', 'email-help email-error');
             }
 
             message.textContent = errorMessage(field);

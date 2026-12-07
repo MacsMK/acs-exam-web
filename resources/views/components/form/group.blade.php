@@ -28,7 +28,7 @@
     @endif
 
     @if ($errorMessage)
-        <p @if ($accessible && ($fieldId ?? $name)) id="{{ $fieldId ?? $name }}-error" @endif class="text-xs text-acode-danger-dark mt-1 flex items-center gap-1 font-medium">
+        <p @if ($accessible && ($fieldId ?? $name)) id="{{ $fieldId ?? $name }}-error" @endif class="text-xs text-acode-danger mt-1 flex items-center gap-1 font-medium">
             <x-icon name="error" class="w-3.5 h-3.5 shrink-0" />
             <span>{{ $errorMessage }}</span>
         </p>

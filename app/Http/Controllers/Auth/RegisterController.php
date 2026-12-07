@@ -26,12 +26,14 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterStudentRequest;
 use App\Http\Requests\RegisterTeacherRequest;
+use App\Http\Requests\ValidateTeacherRegistrationEmailRequest;
 use App\Models\TeacherInvitationCode;
 use App\Models\TeacherVerification;
 use App\Services\AuthService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 /**
  * Controlador de registro web para docentes y alumnos.
@@ -86,6 +88,12 @@ class RegisterController extends Controller
             'privacyNotice' => $privacyNotice,
             'termsVersion' => \App\Models\TermsVersion::current(),
         ]);
+    }
+
+    /** Comprueba el correo antes del paso de acreditación docente. */
+    public function validateTeacherEmail(ValidateTeacherRegistrationEmailRequest $request): Response
+    {
+        return response()->noContent();
     }
 
     /**

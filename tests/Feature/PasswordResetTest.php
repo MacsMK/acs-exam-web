@@ -56,7 +56,7 @@ class PasswordResetTest extends TestCase
         Notification::fake();
 
         $user = User::factory()->create([
-            'email' => 'docente@acode.solutions',
+            'email' => 'Docente@acode.solutions',
         ]);
 
         $response = $this->post(route('password.email'), [
@@ -65,6 +65,7 @@ class PasswordResetTest extends TestCase
 
         $response->assertSessionHas('status');
         Notification::assertSentTo($user, ResetPasswordNotification::class);
+        $this->assertDatabaseHas('acs_password_reset_tokens', ['email' => 'Docente@acode.solutions']);
     }
 
     public function test_forgot_password_returns_uniform_status_for_unknown_email(): void
@@ -93,7 +94,7 @@ class PasswordResetTest extends TestCase
     public function test_password_can_be_reset_with_valid_token(): void
     {
         $user = User::factory()->create([
-            'email' => 'docente@acode.solutions',
+            'email' => 'Docente@acode.solutions',
             'password' => Hash::make('OldPassword123'),
         ]);
         $user->createToken('mobile-test');
@@ -111,8 +112,34 @@ class PasswordResetTest extends TestCase
         $response->assertSessionHas('status');
 
         $user->refresh();
+        $this->assertSame('Docente@acode.solutions', $user->email);
+        $this->assertDatabaseMissing('acs_password_reset_tokens', ['email' => $user->email]);
         $this->assertTrue(Hash::check('NewPassword123', $user->password));
         $this->assertSame(0, $user->tokens()->count());
+    }
+
+    public function test_ambiguous_legacy_addresses_cannot_select_an_account_for_recovery_or_login(): void
+    {
+        Notification::fake();
+        $first = User::factory()->create(['email' => 'Docente@example.test', 'password' => 'Original2026']);
+        $second = User::factory()->create(['email' => 'docente@example.test', 'password' => 'OtraClave2026']);
+        $token = Password::broker()->createToken($first);
+
+        $this->post(route('password.email'), ['email' => $second->email])->assertSessionHas('status');
+        Notification::assertNothingSent();
+        $this->post(route('password.update'), [
+            'token' => $token,
+            'email' => $first->email,
+            'password' => 'ClaveDistinta2026',
+            'password_confirmation' => 'ClaveDistinta2026',
+        ])->assertSessionHasErrors('email');
+        $this->post(route('auth.login.store'), [
+            'email' => $first->email,
+            'password' => 'Original2026',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertTrue(Hash::check('Original2026', $first->fresh()->password));
+        $this->assertTrue(Hash::check('OtraClave2026', $second->fresh()->password));
     }
 
     public function test_password_cannot_be_reset_with_invalid_token(): void
