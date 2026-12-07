@@ -129,11 +129,23 @@ class StudentGroupAndExamListingTest extends TestCase
         $response->assertJsonPath('data.0.group.name', 'Grupo DATOS001');
         $response->assertJsonPath('data.0.group.subject', 'Programación Móvil');
         $response->assertJsonPath('data.0.questions_count', 2);
+        $response->assertJsonPath('data.0.web_only', false);
         $this->assertTrue(Carbon::parse($response->json('data.0.starts_at'))->equalTo($exam->starts_at));
         $this->assertTrue(Carbon::parse($response->json('data.0.ends_at'))->equalTo($exam->ends_at));
         $response->assertJsonPath('data.0.attempts_allowed', 1);
         $response->assertJsonPath('data.0.attempts_used', 0);
         $response->assertJsonPath('data.0.attempt_status', null);
+    }
+
+    public function test_free_navigation_is_advertised_as_web_only_before_starting(): void
+    {
+        $exam = $this->createExam($this->group);
+        $exam->update(['free_duration_minutes' => 120]);
+
+        $this->as($this->student)->getJson('/api/v1/exams')
+            ->assertOk()
+            ->assertJsonPath('data.0.web_only', true)
+            ->assertJsonPath('data.0.attempts_used', 0);
     }
 
     public function test_a_submitted_attempt_counts_as_used(): void

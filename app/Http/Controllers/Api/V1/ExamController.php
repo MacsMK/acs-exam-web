@@ -148,6 +148,7 @@ class ExamController extends Controller
             'starts_at' => $exam->starts_at,
             'ends_at' => $exam->ends_at,
             'questions_count' => (int) $exam->exam_questions_count,
+            'web_only' => $exam->free_duration_minutes !== null,
             'attempts_allowed' => max(self::ATTEMPTS_PER_STUDENT, $attemptsUsed + ($isReapplicationPending ? 1 : 0)),
             'attempts_used' => $attemptsUsed,
             'attempt_status' => $this->attemptStatus($attempt, $exam),

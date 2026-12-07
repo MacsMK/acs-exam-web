@@ -125,17 +125,15 @@ class AuthController extends Controller
     {
         $code = $request->string('code')->toString();
 
-        $query = User::whereIn('role', ['teacher', 'student']);
-
         if ($request->filled('email')) {
-            $user = $query->where('email', $request->string('email')->toString())->first();
+            $user = User::findUniqueByEmail($request->string('email')->toString());
         } else {
-            $matches = $query->where('two_factor_code', $code)
+            $matches = User::whereIn('role', ['teacher', 'student'])->where('two_factor_code', $code)
                 ->where('two_factor_expires_at', '>', now())->whereNotNull('two_factor_delivery')->limit(2)->get();
             $user = $matches->count() === 1 ? $matches->first() : null;
         }
 
-        if ($user === null) {
+        if ($user === null || ! in_array($user->role, ['teacher', 'student'], true)) {
             throw ValidationException::withMessages(['code' => ['El código es inválido o expiró. Solicita uno nuevo.']]);
         }
 

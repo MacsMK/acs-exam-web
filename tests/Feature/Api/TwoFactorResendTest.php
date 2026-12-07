@@ -49,7 +49,7 @@ class TwoFactorResendTest extends TestCase
         $previousCode = $user->two_factor_code;
 
         Carbon::setTestNow('2026-11-09 10:01:00');
-        $response = $this->postJson('/api/v1/auth/two-factor/resend', ['email' => $user->email]);
+        $response = $this->postJson('/api/v1/auth/two-factor/resend', ['email' => strtoupper($user->email)]);
 
         $response->assertOk();
         $response->assertJsonPath('status', 'success');
@@ -59,7 +59,7 @@ class TwoFactorResendTest extends TestCase
 
         // El código anterior ya no autentica; el nuevo sí (vigencia reiniciada).
         $this->postJson('/api/v1/auth/two-factor', ['code' => $previousCode])->assertStatus(422);
-        $this->postJson('/api/v1/auth/two-factor', ['code' => $newCode])
+        $this->postJson('/api/v1/auth/two-factor', ['code' => $newCode, 'email' => strtoupper($user->email)])
             ->assertOk()
             ->assertJsonPath('data.role', 'student');
     }

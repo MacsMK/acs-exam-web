@@ -44,7 +44,7 @@ class TwoFactorSecurityTest extends TestCase
         $user->update(['email' => 'alumno0.demo@acode-solutions.test']);
 
         $response = $this->postJson('/api/v1/auth/login', [
-            'email' => $user->email,
+            'email' => strtoupper($user->email),
             'password' => 'Demo1234',
         ]);
 

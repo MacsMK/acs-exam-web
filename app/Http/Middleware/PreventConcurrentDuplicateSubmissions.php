@@ -93,6 +93,33 @@ class PreventConcurrentDuplicateSubmissions
      */
     public function handle(Request $request, Closure $next): Response
     {
+        if ($request->routeIs('teacher.verification.resubmit') && $request->user()?->role === 'teacher') {
+            return $this->handleTeacherSubmission(
+                $request,
+                $next,
+                'teacher-verification:resubmit:' . $request->user()->getKey(),
+                'teacher.verification.status',
+                'Ya se está procesando tu reenvío. Consulta el estado de tu solicitud en unos segundos',
+            );
+        }
+
+        if ($request->routeIs('auth.register.teacher.store')) {
+            $email = $request->input('email');
+            if (! $request->hasSession() || ! is_string($email) || trim($email) === '') {
+                return $next($request);
+            }
+
+            $registration = hash('sha256', $request->session()->getId() . ':' . mb_strtolower(trim($email)));
+
+            return $this->handleTeacherSubmission(
+                $request,
+                $next,
+                'teacher-verification:register:' . $registration,
+                'auth.register.teacher.show',
+                'Tu solicitud está en proceso. Continúa en la pestaña donde la enviaste',
+            );
+        }
+
         if ($request->isMethodSafe() || $request->expectsJson()) {
             return $next($request);
         }
@@ -129,6 +156,26 @@ class PreventConcurrentDuplicateSubmissions
         } finally {
             $lock->release();
         }
+    }
+
+    private function handleTeacherSubmission(
+        Request $request,
+        Closure $next,
+        string $key,
+        string $returnRoute,
+        string $message,
+    ): Response {
+        // El análisis puede durar más que un envío ordinario. Un segundo archivo tampoco debe entrar en cola.
+        $lease = (int) config('services.teacher_evidence.timeout') + 30;
+        $lock = self::store()->lock($key, $lease);
+        $response = $lock->get(fn (): Response => $next($request));
+        if ($response !== false) {
+            return $response;
+        }
+
+        return $request->expectsJson()
+            ? response()->json(['message' => $message], 409)
+            : redirect()->route($returnRoute)->with('status', $message);
     }
 
     /**
