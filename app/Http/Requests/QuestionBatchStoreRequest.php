@@ -26,7 +26,6 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
 use App\Http\Requests\Concerns\NormalizesQuestionInputs;
-use App\Models\Question;
 
 class QuestionBatchStoreRequest extends FormRequest
 {
@@ -51,20 +50,14 @@ class QuestionBatchStoreRequest extends FormRequest
 
         $items = $this->input('items');
         if (! is_array($items) || $items === []) {
-            return array_merge($rules, $this->polymorphicQuestionRules('items.*.', Question::VALID_TYPES));
+            return array_merge($rules, $this->polymorphicQuestionRules([], 'items.*.'));
         }
 
         foreach (array_slice(array_keys($items), 0, self::MAX_BATCH_ITEMS) as $index) {
             $prefix = "items.{$index}.";
             $rules = array_merge(
                 $rules,
-                $this->polymorphicQuestionRules(
-                    $prefix,
-                    Question::VALID_TYPES,
-                    fn (): mixed => $this->input("{$prefix}options", []),
-                    fn (): bool => $this->input("{$prefix}question_type") === 'code'
-                        && filter_var($this->input("{$prefix}is_find_error"), FILTER_VALIDATE_BOOLEAN)
-                )
+                $this->polymorphicQuestionRules((array) $items[$index], $prefix)
             );
         }
 

@@ -256,7 +256,7 @@ class AttemptService
     {
         $now ??= now();
 
-        if ($exam->ends_at !== null && $now->gt($exam->ends_at)) {
+        if ($exam->ends_at !== null && $now->gte($exam->ends_at)) {
             return Exam::STATUS_CLOSED;
         }
 

@@ -92,10 +92,12 @@ class GroupEnrollmentService
         }
 
         return DB::transaction(function () use ($student, $normalizedFolio, $errorField): Group {
-            $group = Group::withoutGlobalScope(TenantTeacherScope::class)
-                ->where('access_folio', $normalizedFolio)
-                ->lockForUpdate()
-                ->first();
+            $byFolio = Group::withoutGlobalScope(TenantTeacherScope::class)->where('access_folio', $normalizedFolio);
+            $teacherId = (clone $byFolio)->value('teacher_id');
+            // Orden compartido con el cambio de plan y la reapertura: docente antes que grupo.
+            // Dos altas en grupos distintos pueden leer simultáneamente el mismo plan.
+            $teacher = User::query()->whereKey($teacherId)->sharedLock()->first();
+            $group = $teacher === null ? null : $byFolio->where('teacher_id', $teacher->id)->lockForUpdate()->first();
 
             if (! $group) {
                 throw ValidationException::withMessages([
@@ -115,6 +117,7 @@ class GroupEnrollmentService
                 ]);
             }
 
+            $group->setRelation('teacher', $teacher);
             $this->subscriptionLimitService->ensureCanEnrollStudent($group);
             $group->students()->syncWithoutDetaching([
                 $student->id => ['joined_at' => now()],
@@ -332,7 +335,7 @@ class GroupEnrollmentService
             $group = Group::query()->whereKey($group->id)->lockForUpdate()->firstOrFail();
 
             abort_unless($group->is_closed, 409, 'El grupo ya está activo.');
-            $this->subscriptionLimitService->ensureCanReopenGroup($teacher);
+            $this->subscriptionLimitService->ensureCanReopenGroup($teacher, $group);
 
             $group->update([
                 'is_closed' => false,

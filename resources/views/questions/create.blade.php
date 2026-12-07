@@ -99,6 +99,7 @@
         {{-- formdata conserva la acción si el botón se deshabilita antes de serializar el formulario. --}}
         <form
             id="create-question-form"
+            data-validation-es
             method="POST"
             enctype="multipart/form-data"
             action="{{ route('questions.store') }}"

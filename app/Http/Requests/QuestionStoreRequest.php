@@ -41,7 +41,7 @@ class QuestionStoreRequest extends FormRequest
     public function rules(): array
     {
         return array_merge(
-            $this->polymorphicQuestionRules(),
+            $this->polymorphicQuestionRules($this->all()),
             $this->questionFileRules(),
             [
                 'save_and_new' => ['nullable', 'boolean'],

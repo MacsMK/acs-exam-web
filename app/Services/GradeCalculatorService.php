@@ -48,11 +48,20 @@ class GradeCalculatorService
     }
 
     /**
-     * Normaliza el puntaje bruto ganado al rango de la escala configurada en el
-     * examen cuando la suma de ponderaciones del examen equivale a 100.00 (ADR-056).
+     * Convierte la fracción de puntos obtenidos a la escala del examen.
+     * Los pesos históricos fuera de la tolerancia de publicación conservan la conversión de ADR-056.
      */
     public function normalizeScoreForExam(float $rawPointsEarned, Exam $exam, float $totalExamWeight): float
     {
+        $totalCents = (int) round($totalExamWeight * 100);
+        if (Exam::hasPublishableWeight($totalCents) && in_array($exam->grading_scale, ['0-10', '0-100'], true)) {
+            // points_awarded y points_weight se almacenan en centésimos.
+            $earnedCents = (int) round($rawPointsEarned * 100);
+            $maximum = $exam->grading_scale === '0-10' ? 10 : 100;
+
+            return round($earnedCents * $maximum / $totalCents, 2);
+        }
+
         if ($exam->grading_scale === '0-10' && abs($totalExamWeight - 100.0) <= 0.05) {
             return round($rawPointsEarned / 10.0, 2);
         }

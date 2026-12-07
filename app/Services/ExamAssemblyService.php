@@ -106,6 +106,8 @@ class ExamAssemblyService
                 ->firstOrFail();
 
             if ($lockedExam->is_published) {
+                // Una ampliación de vigencia comparte el bloqueo de cuota con publicar y cambiar de plan.
+                User::whereKey($lockedExam->teacher_id)->sharedLock()->firstOrFail(['id']);
                 if (isset($data['grading_scale']) && (string) $data['grading_scale'] !== (string) $lockedExam->grading_scale) {
                     throw ValidationException::withMessages([
                         'grading_scale' => ['No puedes cambiar la escala de calificación de un examen publicado'],
@@ -240,7 +242,7 @@ class ExamAssemblyService
         $checks = [
             'has_sections' => $sectionsCount >= 1,
             'no_empty_sections' => $sectionsCount >= 1 && $emptySections->isEmpty() && $incompleteQuestions->isEmpty(),
-            'exact_weight' => abs($totalCents - 10000) <= 1,
+            'exact_weight' => Exam::hasPublishableWeight($totalCents),
             'has_open_group' => $openGroupsCount >= 1,
             'has_future_window' => $hasFutureWindow,
         ];
@@ -1036,10 +1038,13 @@ class ExamAssemblyService
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if ($lockedExam->is_published && ($lockedExam->hasStartedWindow() || $lockedExam->isWindowClosed())) {
-                throw ValidationException::withMessages([
-                    'exam' => ['No es posible reconfigurar ponderaciones o estructura de un examen cuya aplicación ya inició o concluyó'],
-                ]);
+            if ($lockedExam->is_published) {
+                User::whereKey($lockedExam->teacher_id)->sharedLock()->firstOrFail(['id']);
+                if ($lockedExam->hasStartedWindow() || $lockedExam->isWindowClosed()) {
+                    throw ValidationException::withMessages([
+                        'exam' => ['No es posible reconfigurar ponderaciones o estructura de un examen cuya aplicación ya inició o concluyó'],
+                    ]);
+                }
             }
 
             if ($lockedExam->studentAttempts()->exists()
@@ -1068,7 +1073,7 @@ class ExamAssemblyService
                 $totalCents += (int) round((float) $values['points_weight'] * 100);
             }
 
-            if (abs($totalCents - 10000) > 1) {
+            if (! Exam::hasPublishableWeight($totalCents)) {
                 throw ValidationException::withMessages([
                     'questions' => ['La suma de ponderaciones debe ser de 100.00 puntos, con una tolerancia de 0.01 puntos'],
                 ]);

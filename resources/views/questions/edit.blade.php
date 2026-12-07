@@ -120,6 +120,7 @@
 
         <form
             id="edit-question-form"
+            data-validation-es
             method="POST"
             enctype="multipart/form-data"
             action="{{ $formAction ?? route('questions.update', $question) }}"

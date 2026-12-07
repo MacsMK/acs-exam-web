@@ -125,12 +125,12 @@ class FreeNavigationTest extends TestCase
      *
      * @return void
      */
-    public function test_no_package_or_grace_is_assigned_by_default_and_duration_is_required(): void
+    public function test_free_navigation_defaults_to_immediate_delivery_and_requires_a_package_and_duration(): void
     {
+        $this->assertSame(0, config('exams.free_submission_grace_seconds'));
         $this->configure()->assertSessionHasErrors('navigation_mode');
         config(['exams.free_navigation_tiers' => ['freemium']]);
-        $this->configure()->assertSessionHasErrors('navigation_mode');
-        config(['exams.free_submission_grace_seconds' => 0]);
+        $this->configure()->assertSessionHasNoErrors();
         $this->configure(['free_duration_minutes' => 0])->assertSessionHasErrors('free_duration_minutes');
         $this->configure(['free_duration_minutes' => null])->assertSessionHasErrors('free_duration_minutes');
         $this->configure(['navigation_mode' => 'sequential'])->assertSessionHasNoErrors();

@@ -78,6 +78,7 @@
 
         <form
             id="batch-create-form"
+            data-validation-es
             method="POST"
             action="{{ route('questions.batch.store') }}"
             @submit="submitBatch($event)"
@@ -552,6 +553,7 @@
                                 <x-form.input
                                     type="number"
                                     x-bind:name="'items[' + rIdx + '][default_time_seconds]'"
+                                    data-validation-subject="El tiempo límite"
                                     x-bind="fieldAttributes(row, 'default_time_seconds')"
                                     x-model.number="row.default_time_seconds"
                                     min="5"
@@ -600,6 +602,7 @@
     </div>
 
     @push('scripts')
+        <script src="{{ asset('js/form-validation.js') }}" defer></script>
         <script>
             window.acodeBatchCreator = function (config) {
                 let uidCounter = 1;

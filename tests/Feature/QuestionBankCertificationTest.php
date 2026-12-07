@@ -59,6 +59,74 @@ class QuestionBankCertificationTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_internal_creation_batch_update_and_copy_enforce_the_same_question_rules(): void
+    {
+        $teacher = $this->createTeacher();
+        $bank = app(QuestionBankService::class);
+        $valid = [
+            'question_type' => 'multiple_choice', 'title' => 'Índice',
+            'stem' => 'Elige una opción.', 'options' => ['Uno', 'Dos'],
+            'correct_option_index' => 1, 'default_points' => 2, 'default_time_seconds' => 60,
+        ];
+        $original = $bank->createQuestion($teacher, $valid);
+        $invalid = array_replace($valid, ['correct_option_index' => 2]);
+        $operations = [
+            'correct_option_index' => fn () => $bank->createQuestion($teacher, $invalid),
+            'options.0' => fn () => $bank->createQuestionBatch($teacher, [$valid, array_replace($valid, ['options' => ['A', 'A']])]),
+            'stem' => fn () => $bank->updateQuestion($teacher, $original, array_replace($valid, ['stem' => str_repeat('a', 5001)])),
+        ];
+
+        foreach ($operations as $field => $operation) {
+            try {
+                $operation();
+                $this->fail("Se esperaba el rechazo del campo {$field}.");
+            } catch (ValidationException $exception) {
+                $this->assertArrayHasKey($field, $exception->errors());
+                if ($field === 'correct_option_index') {
+                    $this->assertSame('La opción seleccionada en respuesta correcta no es válida', $exception->errors()[$field][0]);
+                }
+            }
+        }
+        $this->assertSame($valid['stem'], $original->fresh()->stem);
+
+        // Simula un reactivo de una versión previa y comprueba el rollback de la copia.
+        $original->questionable->update(['correct_option_index' => 2]);
+        try {
+            $bank->duplicateQuestion($teacher, $original);
+            $this->fail('Se esperaba el rechazo de la copia histórica.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('correct_option_index', $exception->errors());
+        }
+        $this->assertDatabaseCount('acs_questions', 1);
+        $this->assertDatabaseCount('acs_multiple_choice_items', 1);
+    }
+
+    public function test_import_previews_and_commits_share_both_starter_code_boundaries(): void
+    {
+        $teacher = $this->createTeacher();
+        $bank = app(QuestionBankService::class);
+        $header = implode(',', [
+            'tipo', 'titulo', 'enunciado', 'materia', 'puntos', 'tiempo_segundos', 'opciones_o_definiciones',
+            'respuesta_correcta_o_solucion', 'instrucciones_o_rubrica', 'es_encuentra_error', 'codigo_inicial',
+        ]);
+        $limit = '  é' . str_repeat('a', 9997);
+        foreach ([0, 1] as $mode) {
+            $row = "code,Prueba {$mode},Lee el código.,,1,60,Python,print(2),,{$mode},";
+            $pair = $header . "\n" . $row . $limit . "\n" . $row . $limit . 'z';
+            $file = UploadedFile::fake()->createWithContent('mixto.csv', $pair);
+            $preview = $bank->previewBatchImport($teacher, $file);
+            $this->assertSame(1, $preview['valid_count']);
+            $this->assertFalse($preview['can_commit']);
+            $rejected = $bank->commitBatchImport($teacher, $file);
+            $this->assertSame(0, $rejected['imported']);
+            $this->assertSame($preview['errors'], $rejected['errors']);
+            $this->assertDatabaseCount('acs_questions', $mode);
+            $accepted = $bank->importBatchFromCsv($teacher, $header . "\n" . $row . $limit);
+            $this->assertSame(1, $accepted['imported']);
+            $this->assertDatabaseHas('acs_code_items', ['is_find_error' => (bool) $mode, 'starter_code' => $limit]);
+        }
+    }
+
     public function test_subject_normalization_on_create_edit_and_import_prevents_duplicates_and_filters_tolerantly(): void
     {
         $teacher = $this->createTeacher();

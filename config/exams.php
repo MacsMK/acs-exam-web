@@ -13,12 +13,13 @@ declare(strict_types=1);
  * Autor:          Carranza Ortiz Armando Balam
  * Versión:        1.0.0
  * Fecha Creación: 23/11/2026
- * Descripción:    Reserva las decisiones pendientes de paquetes y margen de entrega.
+ * Descripción:    Configura los paquetes habilitados y el cierre de la navegación libre.
  * ============================================================================
  */
 
 return [
-    // RF-EXA-012 y 043. Completar únicamente con la matriz y el margen autorizados.
+    // RF-EXA-012. La matriz comercial de paquetes está pendiente.
     'free_navigation_tiers' => [],
-    'free_submission_grace_seconds' => null,
+    // RF-EXA-043. Al vencer el plazo se entregan las respuestas guardadas.
+    'free_submission_grace_seconds' => 0,
 ];

@@ -186,13 +186,21 @@
             @endphp
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 @foreach ($questionFileFields as $fileField => $fileConfig)
-                    <x-form.group :name="$fileField" :label="$fileConfig['label']">
+                    <x-form.group :name="$fileField" :label="$fileConfig['label']" accessible>
                         <input
                             id="{{ $fileField }}"
                             type="file"
                             name="{{ $fileField }}"
                             accept="{{ $fileConfig['accept'] }}"
-                            class="block w-full h-10 text-sm text-slate-700 file:mr-3 file:h-full file:px-3.5 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-acode-primary file:text-white hover:file:bg-acode-tech border border-slate-300 rounded-lg bg-white p-1"
+                            @if ($errors->has($fileField))
+                                aria-invalid="true"
+                                aria-describedby="{{ $fileField }}-error"
+                            @endif
+                            @class([
+                                'block w-full h-10 text-sm text-slate-700 file:mr-3 file:h-full file:px-3.5 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-acode-primary file:text-white hover:file:bg-acode-tech border rounded-lg bg-white p-1',
+                                'border-acode-danger' => $errors->has($fileField),
+                                'border-slate-300' => !$errors->has($fileField),
+                            ])
                         />
                         @if ($mode === 'edit' && $question?->{$fileConfig['column']})
                             <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
@@ -626,6 +634,7 @@
                     <x-form.input
                         type="number"
                         name="default_time_seconds"
+                        data-validation-subject="El tiempo límite"
                         x-model.number="defaultTime"
                         min="5"
                         max="3600"
@@ -678,7 +687,7 @@
                     </div>
 
                     @error('initial_paraphrases')
-                        <p class="text-xs font-medium text-acode-danger-dark">{{ $message }}</p>
+                        <p class="text-xs font-medium text-acode-danger">{{ $message }}</p>
                     @enderror
 
                     <div id="initial-paraphrases-editor" x-show="showInitialParaphrases" x-cloak x-transition class="space-y-3 pt-1">
@@ -775,6 +784,7 @@
 
 @once
     @push('scripts')
+        <script src="{{ asset('js/form-validation.js') }}" defer></script>
         <script>
             window.acodeQuestionForm = function (config) {
                 let uidCounter = 1;

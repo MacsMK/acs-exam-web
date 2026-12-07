@@ -1053,6 +1053,53 @@ class ExamTeacherWorkflowTest extends TestCase
     // e) Checklist y candados de publicación (exams.review y exams.publish)
     // ------------------------------------------------------------------
 
+    public function test_admission_closure_frees_a_slot_at_ten_while_a_started_attempt_can_finish_at_ten_twenty(): void
+    {
+        $this->travelTo(now()->setTime(9, 59, 59));
+        $teacher = $this->createTeacherWithProSubscription();
+        $teacher->subscription->subscriptionPackage->update(['max_active_exams' => 1]);
+        $group = $this->createGroup($teacher, 'Grupo A', 'CUPO1000');
+        $students = User::factory()->student()->count(2)->create();
+        $group->students()->attach($students->modelKeys(), ['joined_at' => now()]);
+        $old = $this->createPublishedObjectiveExam($teacher, $group, '0-100', 100, 0);
+        $old->update(['ends_at' => now()->addSecond()]);
+        $old->examQuestions()->update(['time_limit_seconds' => 1200]);
+        $next = $this->createPublishedObjectiveExam($teacher, $group, '0-100', 100, 0);
+        $next->update(['is_published' => false]);
+        $attempts = app(AttemptService::class);
+        $attempt = $attempts->start($old, $students[0]);
+
+        $this->actingAs($teacher)->post(route('exams.publish', $next))->assertSessionHasErrors('subscription');
+        $this->travel(1)->seconds();
+        $this->assertFalse(Exam::active()->whereKey($old)->exists());
+        $this->assertSame(Exam::STATUS_CLOSED, $attempts->examWindowState($old));
+        try {
+            $attempts->start($old, $students[1]);
+            $this->fail('Se admitió un intento a la hora de cierre.');
+        } catch (\DomainException $e) {
+            $this->assertStringContainsString('ha concluido', $e->getMessage());
+        }
+
+        $this->post(route('exams.publish', $next))->assertRedirect(route('exams.index'));
+        $this->assertTrue($next->fresh()->is_published);
+        $this->assertTrue($attempts->isInProgress($attempt->fresh()));
+        $service = app(ExamAssemblyService::class);
+        foreach (['updateDraftExam', 'updateConfiguration'] as $method) {
+            try {
+                $service->{$method}($old, ['ends_at' => now()->addHour()]);
+                $this->fail('Se reabrió un examen al modificar su fecha.');
+            } catch (\Illuminate\Validation\ValidationException $e) {
+                $this->assertArrayHasKey('exam', $e->errors());
+            }
+        }
+        $this->travel(20)->minutes();
+        $attempts->submitAnswer($attempt, $old->examQuestions()->sole()->id, ['selected_option_index' => 0]);
+        $attempts->submitFinal($attempt);
+        $this->assertSame('submitted', $attempt->fresh()->status);
+        $this->assertSame('10:20:00', $attempt->fresh()->submitted_at->format('H:i:s'));
+        $this->assertSame(1, $attempt->answers()->count());
+    }
+
     public function test_publish_checklist_locks_and_publishes_only_when_all_five_checks_pass(): void
     {
         $teacher = $this->createTeacherWithProSubscription();

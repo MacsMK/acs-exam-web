@@ -58,7 +58,7 @@ class QuestionUpdateRequest extends FormRequest
             : Question::VALID_TYPES;
 
         return array_merge(
-            $this->polymorphicQuestionRules('', $allowedTypes),
+            $this->polymorphicQuestionRules($this->all(), '', $allowedTypes),
             $this->questionFileRules(),
         );
     }

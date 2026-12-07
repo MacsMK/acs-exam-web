@@ -76,6 +76,12 @@ class Exam extends Model
         'is_published',
     ];
 
+    /** La publicación admite una diferencia de un centésimo sobre 100 puntos. */
+    public static function hasPublishableWeight(int $totalCents): bool
+    {
+        return abs($totalCents - 10000) <= 1;
+    }
+
     /**
      * Resuelve el enlace de ruta sin scopes globales para permitir que la capa de
      * políticas/controlador emita 403 Forbidden ante intentos de IDOR (MPW-V3 §6.6).
@@ -257,7 +263,7 @@ class Exam extends Model
         return $query
             ->where($this->qualifyColumn('is_published'), true)
             ->where($this->qualifyColumn('starts_at'), '<=', $now)
-            ->where($this->qualifyColumn('ends_at'), '>=', $now);
+            ->where($this->qualifyColumn('ends_at'), '>', $now);
     }
 
     /**

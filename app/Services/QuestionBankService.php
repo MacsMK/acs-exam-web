@@ -34,6 +34,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -54,9 +55,12 @@ use App\Models\QuestionParaphrase;
 use App\Models\Subject;
 use App\Models\User;
 use App\Repositories\Contracts\QuestionRepositoryInterface;
+use App\Support\ValidatesQuestionPayload;
 
 class QuestionBankService
 {
+    use ValidatesQuestionPayload;
+
     public const MAX_IMPORT_ROWS = 250;
     public const MAX_BATCH_CREATE_ITEMS = 30;
     public const MAX_PARAPHRASES_PER_QUESTION = 10;
@@ -309,6 +313,8 @@ class QuestionBankService
      */
     public function createQuestion(User $teacher, array $data): Question
     {
+        $data = $this->validatedQuestionData($data);
+
         return DB::transaction(function () use ($teacher, $data): Question {
             $this->subscriptionLimitService->ensureCanCreateQuestionsLocked($teacher, 1);
 
@@ -335,6 +341,13 @@ class QuestionBankService
             throw ValidationException::withMessages([
                 'items' => [sprintf('El lote admite máximo %d reactivos por envío.', self::MAX_BATCH_CREATE_ITEMS)],
             ]);
+        }
+
+        foreach ($items as $index => $item) {
+            if (! is_array($item)) {
+                throw ValidationException::withMessages(["items.{$index}" => 'Cada reactivo del lote debe ser un arreglo']);
+            }
+            $items[$index] = $this->validatedQuestionData($item);
         }
 
         return DB::transaction(function () use ($teacher, $items): Collection {
@@ -373,6 +386,8 @@ class QuestionBankService
                 abort(403, 'No tiene autorización para modificar este reactivo.');
             }
 
+            $data['question_type'] = $lockedQuestion->question_type;
+            $data = $this->validatedQuestionData($data);
             $isLinked = $this->questionRepository->hasExamLinks($lockedQuestion);
 
             $rawSubject = array_key_exists('subject_tag', $data)
@@ -492,7 +507,20 @@ class QuestionBankService
         return DB::transaction(function () use ($teacher, $question): Question {
             $this->subscriptionLimitService->ensureCanCreateQuestionsLocked($teacher, 1);
 
-            return $this->questionRepository->duplicate($question);
+            // Comprueba el contenido histórico que se copiará bajo el mismo bloqueo que la edición.
+            $source = Question::query()->whereKey($question->id)->where('teacher_id', $teacher->id)
+                ->lockForUpdate()->firstOrFail();
+            $variant = $source->questionable;
+            $payload = array_merge($source->attributesToArray(), $variant?->attributesToArray() ?? []);
+            if ($variant instanceof MultipleChoiceItem) {
+                $payload['options'] = collect($variant->options_payload)->pluck('text')->all();
+            } elseif ($variant instanceof MatchingItem) {
+                $payload['concepts'] = collect($variant->left_column_payload)->pluck('text')->all();
+                $payload['definitions'] = collect($variant->right_column_payload)->pluck('text')->all();
+            }
+            $this->assertQuestionData($payload);
+
+            return $this->questionRepository->duplicate($source);
         });
     }
 
@@ -1299,210 +1327,96 @@ class QuestionBankService
      */
     private function validateImportDataRow(int $lineNumber, array $cells): array
     {
-        $rowErrors = [];
-
-        $type = mb_strtolower((string) (Subject::cleanDisplayName($cells[0] ?? null) ?? ''), 'UTF-8');
-        $title = Subject::cleanDisplayName($cells[1] ?? null) ?? '';
-        $stem = $this->cleanImportMultiline($cells[2] ?? '');
-        $subjectTag = Subject::cleanDisplayName($cells[3] ?? null);
+        $type = mb_strtolower(Subject::cleanDisplayName($cells[0] ?? null) ?? '', 'UTF-8');
         $rawPoints = trim((string) ($cells[4] ?? ''));
         $rawTime = trim((string) ($cells[5] ?? ''));
-        $optionsOrDefs = trim((string) ($cells[6] ?? ''));
-        $answerOrSolution = (string) ($cells[7] ?? '');
-        $instructionsOrRubric = $this->cleanImportMultiline($cells[8] ?? '');
-        $rawFindError = mb_strtolower(trim((string) ($cells[9] ?? '')), 'UTF-8');
-        $rawStarterCode = (string) ($cells[10] ?? '');
+        $options = (string) ($cells[6] ?? '');
+        $answer = (string) ($cells[7] ?? '');
+        $instructions = (string) ($cells[8] ?? '');
+        $rowErrors = [];
 
-        if (! in_array($type, Question::VALID_TYPES, true)) {
-            $rowErrors[] = "Fila {$lineNumber}: Tipo de reactivo '{$type}' no válido (use multiple_choice, matching, open o code).";
-        }
-
-        if ($title === '') {
-            $rowErrors[] = "Fila {$lineNumber}: El título es obligatorio.";
-        } elseif (mb_strlen($title, 'UTF-8') > 150) {
-            $rowErrors[] = "Fila {$lineNumber}: El título excede el máximo de 150 caracteres.";
-        }
-
-        if ($stem === '' || mb_strlen($stem, 'UTF-8') < 3) {
-            $rowErrors[] = "Fila {$lineNumber}: El enunciado es obligatorio y debe tener al menos 3 caracteres.";
-        } elseif (mb_strlen($stem, 'UTF-8') > 5000) {
-            $rowErrors[] = "Fila {$lineNumber}: El enunciado excede el máximo de 5000 caracteres.";
-        }
-
-        if ($subjectTag !== null && mb_strlen($subjectTag, 'UTF-8') > 100) {
-            $rowErrors[] = "Fila {$lineNumber}: La materia excede el máximo de 100 caracteres.";
-        }
-
-        $points = null;
-        if ($rawPoints === '' || ! is_numeric($rawPoints) || ! preg_match('/^\d+(?:\.\d{1,2})?$/', $rawPoints)) {
+        // La plantilla admite números decimales en notación fija y segundos enteros.
+        if (! preg_match('/^\d+(?:\.\d{1,2})?$/', $rawPoints)) {
             $rowErrors[] = "Fila {$lineNumber}: La ponderación '{$rawPoints}' debe ser numérica con máximo 2 decimales.";
-        } else {
-            $points = (float) $rawPoints;
-            if ($points < 0.1 || $points > 100.0) {
-                $rowErrors[] = "Fila {$lineNumber}: La ponderación '{$rawPoints}' debe estar entre 0.1 y 100 puntos.";
-            }
         }
-
-        $timeSeconds = null;
-        if ($rawTime === '' || ! preg_match('/^\d+$/', $rawTime)) {
+        if (! preg_match('/^\d+$/', $rawTime)) {
             $rowErrors[] = "Fila {$lineNumber}: El tiempo en segundos '{$rawTime}' debe ser un número entero.";
-        } else {
-            $timeSeconds = (int) $rawTime;
-            if ($timeSeconds < 5 || $timeSeconds > 3600) {
-                $rowErrors[] = "Fila {$lineNumber}: El tiempo límite ({$timeSeconds} s) debe estar entre 5 y 3600 segundos.";
-            }
         }
 
-        if ($rowErrors !== []) {
-            return ['data' => [], 'errors' => $rowErrors];
-        }
-
-        $questionData = [
+        $data = [
             'question_type' => $type,
-            'title' => $title,
-            'stem' => $stem,
-            'subject_tag' => $subjectTag,
-            'default_points' => $points,
-            'default_time_seconds' => $timeSeconds,
+            'title' => $cells[1] ?? '',
+            'stem' => $cells[2] ?? '',
+            'subject_tag' => $cells[3] ?? null,
+            'default_points' => (float) $rawPoints,
+            'default_time_seconds' => (int) $rawTime,
         ];
 
         if ($type === 'multiple_choice') {
-            $segments = explode('|', $optionsOrDefs);
-            $options = [];
-            foreach ($segments as $segment) {
-                $cleanOpt = Subject::cleanDisplayName($segment);
-                if ($cleanOpt === null) {
-                    $rowErrors[] = "Fila {$lineNumber}: Opción múltiple contiene alternativas vacías separadas por '|'.";
-                    break;
-                }
-                if (mb_strlen($cleanOpt, 'UTF-8') > 500) {
-                    $rowErrors[] = "Fila {$lineNumber}: Alguna alternativa de opción múltiple excede 500 caracteres.";
-                    break;
-                }
-                $options[] = $cleanOpt;
+            $index = trim($answer);
+            if (! preg_match('/^-?\d+$/', $index)) {
+                $rowErrors[] = "Fila {$lineNumber}: El índice de respuesta correcta '{$index}' debe ser un entero base 0.";
             }
-
-            if ($rowErrors === [] && (count($options) < 2 || count($options) > 6)) {
-                $rowErrors[] = "Fila {$lineNumber}: Opción múltiple debe contener entre 2 y 6 alternativas separadas por '|'.";
-            }
-
-            if ($rowErrors === [] && count($options) !== count(array_unique($options))) {
-                $rowErrors[] = "Fila {$lineNumber}: Las alternativas de opción múltiple no pueden repetirse.";
-            }
-
-            $rawCorrectIdx = trim($answerOrSolution);
-            if ($rawCorrectIdx === '' || ! preg_match('/^\d+$/', $rawCorrectIdx)) {
-                $rowErrors[] = "Fila {$lineNumber}: El índice de respuesta correcta '{$rawCorrectIdx}' debe ser un entero base 0.";
-            } elseif ($rowErrors === []) {
-                $correctIdx = (int) $rawCorrectIdx;
-                if ($correctIdx < 0 || $correctIdx >= count($options)) {
-                    $rowErrors[] = "Fila {$lineNumber}: El índice de respuesta correcta ({$correctIdx}) está fuera "
-                        . "del rango de opciones (0.." . (count($options) - 1) . ').';
-                } else {
-                    $questionData['options'] = $options;
-                    $questionData['correct_option_index'] = $correctIdx;
-                }
-            }
+            $data['options'] = explode('|', $options);
+            $data['correct_option_index'] = (int) $index;
         } elseif ($type === 'matching') {
-            $segments = explode('|', $optionsOrDefs);
-            $concepts = [];
-            $definitions = [];
-
-            foreach ($segments as $segment) {
-                if (! str_contains($segment, '=')) {
+            $data['concepts'] = [];
+            $data['definitions'] = [];
+            foreach (explode('|', $options) as $pair) {
+                if (! str_contains($pair, '=')) {
                     $rowErrors[] = "Fila {$lineNumber}: Cada par de relación de columnas debe usar formato 'Concepto=Definición'.";
                     break;
                 }
-                [$rawConcept, $rawDef] = explode('=', $segment, 2);
-                $concept = Subject::cleanDisplayName($rawConcept);
-                $definition = Subject::cleanDisplayName($rawDef);
-
-                if ($concept === null || $definition === null) {
-                    $rowErrors[] = "Fila {$lineNumber}: Ningún concepto o definición en matching puede quedar vacío.";
-                    break;
-                }
-
-                if (mb_strlen($concept, 'UTF-8') > 500 || mb_strlen($definition, 'UTF-8') > 500) {
-                    $rowErrors[] = "Fila {$lineNumber}: Concepto o definición en matching excede los 500 caracteres.";
-                    break;
-                }
-
-                $concepts[] = $concept;
-                $definitions[] = $definition;
-            }
-
-            if ($rowErrors === [] && (count($concepts) < 2 || count($concepts) > 8)) {
-                $rowErrors[] = "Fila {$lineNumber}: Relación de columnas debe tener entre 2 y 8 pares.";
-            }
-
-            if ($rowErrors === [] && count($concepts) !== count(array_unique($concepts))) {
-                $rowErrors[] = "Fila {$lineNumber}: Los conceptos en matching no pueden repetirse.";
-            }
-
-            if ($rowErrors === [] && count($definitions) !== count(array_unique($definitions))) {
-                $rowErrors[] = "Fila {$lineNumber}: Las definiciones en matching no pueden repetirse.";
-            }
-
-            if ($rowErrors === []) {
-                $questionData['concepts'] = $concepts;
-                $questionData['definitions'] = $definitions;
+                [$concept, $definition] = explode('=', $pair, 2);
+                $data['concepts'][] = $concept;
+                $data['definitions'][] = $definition;
             }
         } elseif ($type === 'open') {
-            $cleanRef = $this->cleanImportMultiline($answerOrSolution);
-            if ($cleanRef === '') {
-                $rowErrors[] = "Fila {$lineNumber}: Reactivo abierto requiere respuesta de referencia.";
-            } elseif (mb_strlen($cleanRef, 'UTF-8') > 10000) {
-                $rowErrors[] = "Fila {$lineNumber}: La respuesta de referencia excede 10000 caracteres.";
-            } elseif (mb_strlen($instructionsOrRubric, 'UTF-8') > 10000) {
-                $rowErrors[] = "Fila {$lineNumber}: La rúbrica de evaluación excede 10000 caracteres.";
-            } else {
-                $questionData['reference_answer'] = $cleanRef;
-                $questionData['evaluation_rubric'] = $instructionsOrRubric !== '' ? $instructionsOrRubric : null;
-            }
+            $data['reference_answer'] = $answer;
+            $data['evaluation_rubric'] = $instructions;
         } elseif ($type === 'code') {
-            $lang = Subject::cleanDisplayName($optionsOrDefs) ?? '';
-            if ($lang === '' || mb_strlen($lang, 'UTF-8') > 40) {
-                $rowErrors[] = "Fila {$lineNumber}: Reactivo de código requiere lenguaje válido (1 a 40 caracteres) en la columna 7.";
+            $flag = mb_strtolower(trim((string) ($cells[9] ?? '')), 'UTF-8');
+            $data['is_find_error'] = match ($flag) {
+                '1', 'true', 'si', 'sí' => true,
+                '', '0', 'false', 'no' => false,
+                default => null,
+            };
+            if ($data['is_find_error'] === null) {
+                $rowErrors[] = "Fila {$lineNumber}: El valor de 'es_encuentra_error' ('{$flag}') debe ser 0/1 o true/false.";
             }
+            $data['programming_language'] = $options;
+            $data['reference_solution'] = $answer;
+            $data['instructions'] = $instructions;
+            $data['starter_code'] = $cells[10] ?? null;
+        }
 
-            $cleanSolution = trim($answerOrSolution) === '' ? '' : str_replace(["\r\n", "\r"], "\n", $answerOrSolution);
-            if ($cleanSolution === '' || mb_strlen($cleanSolution, 'UTF-8') > 10000) {
-                $rowErrors[] = "Fila {$lineNumber}: Reactivo de código requiere solución de referencia (1 a 10000 caracteres).";
-            }
-
-            if (mb_strlen($instructionsOrRubric, 'UTF-8') > 5000) {
-                $rowErrors[] = "Fila {$lineNumber}: Las instrucciones de código exceden 5000 caracteres.";
-            }
-
-            $isFindError = false;
-            if ($rawFindError !== '') {
-                if (in_array($rawFindError, ['1', 'true', 'si', 'sí'], true)) {
-                    $isFindError = true;
-                } elseif (! in_array($rawFindError, ['0', 'false', 'no'], true)) {
-                    $rowErrors[] = "Fila {$lineNumber}: El valor de 'es_encuentra_error' ('{$rawFindError}') debe ser 0/1 o true/false.";
+        if ($rowErrors === []) {
+            try {
+                $data = $this->validatedQuestionData($data);
+            } catch (ValidationException $exception) {
+                foreach ($exception->validator->errors()->all() as $message) {
+                    $rowErrors[] = "Fila {$lineNumber}: {$message}";
                 }
-            }
-
-            $starterCode = null;
-            if ($isFindError) {
-                $starterCode = trim($rawStarterCode) === '' ? null : str_replace(["\r\n", "\r"], "\n", $rawStarterCode);
-                if ($starterCode === null || mb_strlen($starterCode, 'UTF-8') > 10000) {
-                    $rowErrors[] = "Fila {$lineNumber}: En modalidad 'es_encuentra_error = 1', la columna 'codigo_inicial' es obligatoria.";
-                }
-            } elseif (trim($rawStarterCode) !== '') {
-                $starterCode = str_replace(["\r\n", "\r"], "\n", $rawStarterCode);
-            }
-
-            if ($rowErrors === []) {
-                $questionData['programming_language'] = $lang;
-                $questionData['is_find_error'] = $isFindError;
-                $questionData['starter_code'] = $starterCode;
-                $questionData['reference_solution'] = $cleanSolution;
-                $questionData['instructions'] = $instructionsOrRubric;
             }
         }
 
-        return ['data' => $questionData, 'errors' => $rowErrors];
+        return ['data' => $data, 'errors' => $rowErrors];
+    }
+
+    /** @param array<string, mixed> $data */
+    private function validatedQuestionData(array $data): array
+    {
+        $data = $this->sanitizeQuestionPayload($data);
+        $this->assertQuestionData($data);
+
+        return $data;
+    }
+
+    private function assertQuestionData(array $data): void
+    {
+        $validator = Validator::make($data, $this->polymorphicQuestionRules($data), $this->polymorphicQuestionMessages());
+        $validator->after(fn ($validator) => $this->validateMatchingParity($validator));
+        $validator->validate();
     }
 
     /**
@@ -1682,15 +1596,6 @@ class QuestionBankService
         }
 
         return true;
-    }
-
-    private function cleanImportMultiline(string $value): string
-    {
-        $stripped = str_replace(["\u{200B}", "\u{200C}", "\u{200D}", "\u{FEFF}", "\u{2060}", "\u{00AD}"], '', $value);
-        $spacesNormalized = str_replace(["\u{00A0}", "\u{2007}", "\u{2009}", "\u{202F}"], ' ', $stripped);
-        $eolNormalized = str_replace(["\r\n", "\r"], "\n", $spacesNormalized);
-
-        return trim($eolNormalized);
     }
 
     private function normalizeComparableText(string $value): string
