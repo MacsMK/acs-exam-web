@@ -601,6 +601,41 @@ class EvaluationPeriodGradebookTest extends TestCase
     }
 
     /**
+     * Exporta el conjunto de periodos con una hoja por periodo y la hoja de calificación final (RF-REP-014).
+     *
+     * @return void
+     */
+    public function test_teacher_can_export_all_periods_with_final_grade(): void
+    {
+        foreach (['Primer Parcial', 'Segundo Parcial'] as $offset => $name) {
+            EvaluationPeriod::create([
+                'group_id' => $this->group->id,
+                'name' => $name,
+                'formula' => 'exams*0.5+homework*0.5',
+                'starts_at' => now()->addMonths($offset),
+                'ends_at' => now()->addMonths($offset + 1),
+            ]);
+        }
+
+        $response = $this->actingAs($this->teacher)->get(route('groups.periods.export', $this->group));
+
+        $response->assertOk();
+        $response->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        $this->assertStringContainsString('todos_los_periodos', (string) $response->headers->get('content-disposition'));
+
+        $file = tempnam(sys_get_temp_dir(), 'xlsx');
+        file_put_contents($file, $response->streamedContent());
+        $book = \PhpOffice\PhpSpreadsheet\IOFactory::load($file);
+        unlink($file);
+
+        $this->assertSame(['Calificación final', 'Primer Parcial', 'Segundo Parcial'], $book->getSheetNames());
+        $this->assertSame('Calificación Final', $book->getSheet(0)->getCell('F8')->getValue());
+        $this->assertStringContainsString('Fórmula: Exámenes 50 % + Tareas 50 %', (string) $book->getSheet(1)->getCell('A4')->getValue());
+
+        $this->actingAs($this->otherTeacher)->get(route('groups.periods.export', $this->group))->assertForbidden();
+    }
+
+    /**
      * Verifica que las notas históricas incompletas queden pendientes en las tres consultas.
      * @return void
      */

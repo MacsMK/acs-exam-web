@@ -9,9 +9,9 @@ declare(strict_types=1);
  * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
  * Archivo:        TeacherReviewStoreRequest.php
  * Ubicación:      app/Http/Requests/TeacherReviewStoreRequest.php
- * Requerimiento:  RF-EVA-004..007, RF-EVA-009, RF-IAR-005
+ * Requerimiento:  RF-EVA-004..007, RF-EVA-009, RF-EVA-013, RF-IAR-005
  * Autor:          Equipo 4 (A-Code Solutions)
- * Versión:        1.1.0
+ * Versión:        1.2.0
  * Fecha Creación: 08/11/2026
  * Descripción:    Validación formal de las calificaciones manuales y notas
  *                 asignadas por el docente al recotejar evaluaciones de IA,
@@ -66,6 +66,7 @@ class TeacherReviewStoreRequest extends FormRequest
             'reviews.*.answer_id' => ['required', 'integer', 'distinct', 'exists:acs_student_answers,id'],
             'reviews.*.score' => ['required', 'numeric', 'min:0'],
             'reviews.*.notes' => ['nullable', 'string', 'max:1000'],
+            'reviews.*.reason' => ['nullable', 'string', 'max:500'],
         ];
     }
 
@@ -140,6 +141,17 @@ class TeacherReviewStoreRequest extends FormRequest
                 if (isset($review['score']) && is_numeric($review['score'])) {
                     $score = (float) $review['score'];
                     $maxPoints = (float) ($answer->examQuestion?->points_weight ?? 0);
+                    $reason = isset($review['reason']) && is_string($review['reason']) ? trim($review['reason']) : '';
+
+                    // Corregir un puntaje docente ya guardado exige un motivo propio (RF-EVA-013).
+                    if ($answer->teacher_recoteje_score !== null
+                        && abs($score - (float) $answer->teacher_recoteje_score) > 0.0001
+                        && $reason === '') {
+                        $validator->errors()->add(
+                            "reviews.{$index}.reason",
+                            'El campo motivo de la corrección es obligatorio'
+                        );
+                    }
 
                     if ($score < 0 || $score > $maxPoints) {
                         $validator->errors()->add(
@@ -170,6 +182,8 @@ class TeacherReviewStoreRequest extends FormRequest
             'reviews.*.score.min' => 'La calificación no puede ser menor a cero',
             'reviews.*.notes.string' => 'Las notas de retroalimentación deben ser una cadena de texto válida',
             'reviews.*.notes.max' => 'Las notas de retroalimentación no pueden superar los 1,000 caracteres',
+            'reviews.*.reason.string' => 'El motivo de la corrección no tiene un formato válido',
+            'reviews.*.reason.max' => 'El motivo de la corrección no debe exceder los 500 caracteres',
         ];
     }
 }

@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Services/GradeSheetExportService.php
  * Requerimiento:  RF-REP-014, RF-REP-015, RF-CAL-027
  * Autor:          Equipo de Ingeniería (A-Code Solutions)
- * Versión:        1.0.0
+ * Versión:        1.1.0
  * Fecha Creación: 08/11/2026
  * Descripción:    Servicio especializado en la generación estandarizada de
  *                 hojas de cálculo (.xlsx) con paleta institucional A-Code
@@ -24,6 +24,7 @@ namespace App\Services;
 use App\Models\EvaluationPeriod;
 use App\Models\Group;
 use App\Models\User;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
@@ -56,9 +57,47 @@ class GradeSheetExportService
     public function exportPeriodToXlsx(Group $group, EvaluationPeriod $period, User $teacher): StreamedResponse
     {
         $spreadsheet = new Spreadsheet();
-        $sheet = $spreadsheet->getActiveSheet();
-        $sheet->setTitle(mb_substr($period->name, 0, 31));
+        $spreadsheet->getActiveSheet()->setTitle($this->safeSheetTitle($period->name));
+        $this->fillPeriodSheet($spreadsheet->getActiveSheet(), $group, $period, $teacher);
 
+        $sanitizedGroup = preg_replace('/[^A-Za-z0-9_-]/', '_', $group->name);
+        $sanitizedPeriod = preg_replace('/[^A-Za-z0-9_-]/', '_', $period->name);
+        $fileName = sprintf('Calificaciones_%s_%s_%s.xlsx', $sanitizedGroup, $sanitizedPeriod, now()->format('Ymd_His'));
+
+        return $this->download($spreadsheet, $fileName);
+    }
+
+    /**
+     * Exporta el conjunto de periodos del grupo: una hoja por periodo y una hoja
+     * con la calificación de cada periodo y la calificación final (RF-REP-014).
+     */
+    public function exportGroupToXlsx(Group $group, User $teacher): StreamedResponse
+    {
+        $spreadsheet = new Spreadsheet();
+        $periods = $group->evaluationPeriods()->orderBy('starts_at')->orderBy('id')->get();
+
+        $this->fillFinalSheet($spreadsheet->getActiveSheet(), $group, $periods, $teacher);
+        $usedTitles = [mb_strtolower($spreadsheet->getActiveSheet()->getTitle())];
+        foreach ($periods as $period) {
+            $sheet = $spreadsheet->createSheet();
+            $title = $this->uniqueSheetTitle($period->name, $usedTitles);
+            $usedTitles[] = mb_strtolower($title);
+            $sheet->setTitle($title);
+            $this->fillPeriodSheet($sheet, $group, $period, $teacher);
+        }
+        $spreadsheet->setActiveSheetIndex(0);
+
+        $sanitizedGroup = preg_replace('/[^A-Za-z0-9_-]/', '_', $group->name);
+        $fileName = sprintf('Calificaciones_%s_todos_los_periodos_%s.xlsx', $sanitizedGroup, now()->format('Ymd_His'));
+
+        return $this->download($spreadsheet, $fileName);
+    }
+
+    /**
+     * Llena una hoja con la sábana de un periodo.
+     */
+    private function fillPeriodSheet($sheet, Group $group, EvaluationPeriod $period, User $teacher): void
+    {
         $weights = $this->parseFormulaWeights($period->formula);
 
         // 1. Bloque Institucional y Metadatos Normativos (RF-REP-015, MC-V3)
@@ -75,11 +114,118 @@ class GradeSheetExportService
 
         // 5. Ajuste automático de anchos
         $this->autoFitColumns($sheet);
+    }
 
-        $sanitizedGroup = preg_replace('/[^A-Za-z0-9_-]/', '_', $group->name);
-        $sanitizedPeriod = preg_replace('/[^A-Za-z0-9_-]/', '_', $period->name);
-        $fileName = sprintf('Calificaciones_%s_%s_%s.xlsx', $sanitizedGroup, $sanitizedPeriod, now()->format('Ymd_His'));
+    /**
+     * Hoja resumen con la calificación de cada periodo y la calificación final del grupo.
+     *
+     * @param \Illuminate\Support\Collection<int, EvaluationPeriod> $periods
+     */
+    private function fillFinalSheet($sheet, Group $group, $periods, User $teacher): void
+    {
+        $sheet->setTitle('Calificación final');
+        $results = $this->results->calculate($group);
+        $lastColumn = Coordinate::stringFromColumnIndex(max(3, $periods->count() + 5));
 
+        $sheet->mergeCells("A1:{$lastColumn}1");
+        $sheet->setCellValue('A1', 'A-CODE SOLUTIONS — CALIFICACIONES POR PERIODO Y CALIFICACIÓN FINAL');
+        $sheet->getStyle('A1')->applyFromArray([
+            'font' => ['bold' => true, 'size' => 14, 'color' => ['rgb' => self::COLOR_WHITE]],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => self::COLOR_PRIMARY]],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+        ]);
+        $sheet->getRowDimension(1)->setRowHeight(30);
+
+        $metaData = [
+            2 => sprintf('Docente Titular: %s | Correo Institucional: %s', $teacher->full_name, $teacher->email),
+            3 => sprintf('Asignatura: %s | Grupo: %s | Folio Oficial: %s', $group->subject ?? 'Tronco Común', $group->name, $group->access_folio),
+            4 => sprintf(
+                'Escala Oficial de Evaluación: %s (Aprobatoria: %s)',
+                $group->grading_scale ?? '0–100',
+                $group->formatGrade($group->passing_score) ?? '60.00',
+            ),
+            5 => sprintf('Fecha y Hora de Emisión: %s (Hora Oficial del Servidor) (RF-REP-015)', now()->format('Y-m-d H:i:s T')),
+            6 => 'Regla de Integridad: Los valores «Pendiente» indican ausencia de evaluación y no se computan como cero (RF-CAL-021).',
+        ];
+        foreach ($metaData as $row => $text) {
+            $sheet->mergeCells("A{$row}:{$lastColumn}{$row}");
+            $sheet->setCellValue("A{$row}", $text);
+            $sheet->getStyle("A{$row}")->applyFromArray([
+                'font' => ['size' => 9, 'color' => ['rgb' => self::COLOR_PRIMARY]],
+                'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => self::COLOR_SURFACE]],
+                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT, 'vertical' => Alignment::VERTICAL_CENTER, 'indent' => 1],
+            ]);
+        }
+
+        $headerRow = 8;
+        $headers = ['No.', 'ID Matrícula', 'Estudiante (Apellidos, Nombres)'];
+        foreach ($periods as $period) {
+            $headers[] = $period->group_final_weight !== null
+                ? sprintf('%s (%g%%)', $period->name, (float) $period->group_final_weight)
+                : $period->name;
+        }
+        $headers[] = 'Calificación Final';
+        $headers[] = 'Estatus Normativo';
+        foreach ($headers as $index => $text) {
+            $sheet->setCellValue(Coordinate::stringFromColumnIndex($index + 1) . $headerRow, $text);
+        }
+        $sheet->getStyle("A{$headerRow}:{$lastColumn}{$headerRow}")->applyFromArray([
+            'font' => ['bold' => true, 'size' => 10, 'color' => ['rgb' => self::COLOR_WHITE]],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => self::COLOR_PRIMARY]],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER, 'wrapText' => true],
+            'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => self::COLOR_BORDER]]],
+        ]);
+
+        $students = $group->students()->orderBy('last_name')->orderBy('first_name')->get();
+        $scoreFormat = $group->grading_scale === '0-100' ? '0' : '0.00';
+        $row = $headerRow + 1;
+        foreach ($students->values() as $number => $student) {
+            $sheet->setCellValue("A{$row}", $number + 1);
+            $sheet->setCellValueExplicit("B{$row}", (string) $student->id, DataType::TYPE_STRING);
+            $sheet->setCellValue("C{$row}", sprintf('%s, %s', $student->last_name, $student->first_name));
+
+            $column = 4;
+            foreach ($periods as $period) {
+                $grade = $results['rows'][$period->id][$student->id] ?? null;
+                $this->setComponentCellValue(
+                    $sheet,
+                    Coordinate::stringFromColumnIndex($column++) . $row,
+                    $grade?->final_grade,
+                    $scoreFormat,
+                );
+            }
+
+            $final = $results['finals'][$student->id] ?? null;
+            $finalCell = Coordinate::stringFromColumnIndex($column) . $row;
+            $statusCell = Coordinate::stringFromColumnIndex($column + 1) . $row;
+            $this->setComponentCellValue($sheet, $finalCell, $final, $scoreFormat);
+            if ($final !== null && is_numeric($final)) {
+                $passed = (float) $final >= (float) ($group->passing_score ?? 60.0);
+                $sheet->setCellValue($statusCell, $passed ? 'Aprobado' : 'No Aprobado');
+                $sheet->getStyle($statusCell)->getFont()->setBold(true)->getColor()
+                    ->setRGB($passed ? self::COLOR_ACCENT : self::COLOR_DANGER);
+            } else {
+                $sheet->setCellValueExplicit($statusCell, 'Pendiente', DataType::TYPE_STRING);
+                $sheet->getStyle($statusCell)->getFont()->getColor()->setRGB(self::COLOR_WARNING);
+            }
+
+            $sheet->getStyle("A{$row}:{$lastColumn}{$row}")->applyFromArray([
+                'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => $row % 2 === 0 ? self::COLOR_ZEBRA : self::COLOR_WHITE]],
+                'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => self::COLOR_BORDER]]],
+            ]);
+            $row++;
+        }
+
+        for ($index = 1; $index <= max(3, $periods->count() + 5); $index++) {
+            $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($index))->setAutoSize(true);
+        }
+    }
+
+    /**
+     * Envía el libro como descarga .xlsx.
+     */
+    private function download(Spreadsheet $spreadsheet, string $fileName): StreamedResponse
+    {
         return response()->streamDownload(function () use ($spreadsheet): void {
             $writer = new Xlsx($spreadsheet);
             $writer->save('php://output');
@@ -87,6 +233,33 @@ class GradeSheetExportService
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             'Cache-Control' => 'max-age=0',
         ]);
+    }
+
+    /**
+     * Título de hoja válido para Excel: sin caracteres reservados y de 31 caracteres como máximo.
+     */
+    private function safeSheetTitle(string $name): string
+    {
+        $title = trim(str_replace(['\\', '/', '?', '*', '[', ']', ':'], ' ', $name));
+
+        return mb_substr($title !== '' ? $title : 'Periodo', 0, 31);
+    }
+
+    /**
+     * Evita títulos de hoja repetidos dentro del mismo libro.
+     *
+     * @param list<string> $usedTitles Títulos ya usados, en minúsculas.
+     */
+    private function uniqueSheetTitle(string $name, array $usedTitles): string
+    {
+        $base = $this->safeSheetTitle($name);
+        $title = $base;
+        $suffix = 2;
+        while (in_array(mb_strtolower($title), $usedTitles, true)) {
+            $title = mb_substr($base, 0, 27) . ' (' . $suffix++ . ')';
+        }
+
+        return $title;
     }
 
     /**
@@ -122,7 +295,7 @@ class GradeSheetExportService
                 $period->name,
                 $period->starts_at->format('d/m/Y'),
                 $period->ends_at->format('d/m/Y'),
-                $period->formula,
+                $period->readableFormula(),
             ),
             5 => sprintf(
                 'Escala Oficial de Evaluación: %s (Aprobatoria: %s)',

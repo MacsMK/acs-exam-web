@@ -13,7 +13,7 @@ declare(strict_types=1);
  *                 RF-IAR-012, RF-IAR-014, RF-EVA-004, RF-EVA-005, RF-EVA-008,
  *                 RF-EVA-009, RF-EVA-013, ADR-059, ADR-060
  * Autor:          Equipo 4 (A-Code Solutions)
- * Versión:        1.0.0
+ * Versión:        1.0.1
  * Fecha Creación: 19/11/2026
  * Descripción:    Certificación integral de la evaluación asistida por IA bajo
  *                 demanda (individual y en lote), descuento atómico de créditos
@@ -260,6 +260,33 @@ class AiOnDemandAndCreditsTest extends TestCase
         $this->assertNotNull($audit);
         $this->assertSame(1, $audit->new_values['credits_consumed'] ?? null);
         $this->assertSame('gemini-3.5-flash-lite', $audit->new_values['model_used'] ?? null);
+    }
+
+    /**
+     * La revisión muestra la referencia y los criterios de cada pregunta (RF-EVA-003)
+     * y el listado de entregas las estadísticas por aplicación (RF-REP-011).
+     */
+    public function test_review_shows_reference_criteria_and_application_statistics(): void
+    {
+        $teacher = User::factory()->teacher()->create();
+        $student = User::factory()->student()->create();
+        $fixture = $this->createSubmittedQualitativeAttempt($teacher, $student);
+
+        $this->actingAs($teacher)
+            ->get(route('exams.revision.show', [$fixture['exam'], $fixture['attempt']]))
+            ->assertOk()
+            ->assertSee('Respuesta de referencia')
+            ->assertSee('La encapsulación oculta los atributos internos y expone métodos controlados.')
+            ->assertSee('Criterios de evaluación')
+            ->assertSee('Debe mencionar ocultamiento de estado y acceso controlado.')
+            ->assertSee('Solución de referencia')
+            ->assertSee('<?php echo array_sum([1, 2, 3]);');
+
+        $this->actingAs($teacher)
+            ->get(route('exams.revision.index', $fixture['exam']))
+            ->assertOk()
+            ->assertSee('Estadísticas por aplicación')
+            ->assertSee('Sin calificaciones');
     }
 
     /**
@@ -817,7 +844,21 @@ class AiOnDemandAndCreditsTest extends TestCase
 
         $this->assertEquals(9.0, (float) $fixture['attempt']->fresh()->final_score);
 
-        // 2. Corrección posterior sobre el mismo reactivo -> action = teacher.grade_corrected (RF-EVA-013)
+        // 2. Cambiar el puntaje guardado sin motivo se rechaza (RF-EVA-013)
+        $this->actingAs($teacher)
+            ->from(route('exams.revision.show', [$fixture['exam'], $fixture['attempt']]))
+            ->post(route('exams.revision.update', [$fixture['exam'], $fixture['attempt']]), [
+                'reviews' => [
+                    [
+                        'answer_id' => $fixture['open_answer']->id,
+                        'score' => 45.0,
+                        'notes' => 'Ajuste tras revisión presencial con alumno.',
+                    ],
+                ],
+            ])
+            ->assertSessionHasErrors(['reviews.0.reason' => 'El campo motivo de la corrección es obligatorio']);
+
+        // 3. Corrección posterior con motivo -> action = teacher.grade_corrected (RF-EVA-013)
         $this->actingAs($teacher)
             ->post(route('exams.revision.update', [$fixture['exam'], $fixture['attempt']]), [
                 'reviews' => [
@@ -825,6 +866,7 @@ class AiOnDemandAndCreditsTest extends TestCase
                         'answer_id' => $fixture['open_answer']->id,
                         'score' => 45.0,
                         'notes' => 'Ajuste tras revisión presencial con alumno.',
+                        'reason' => 'Se reconsideró el ejemplo del alumno.',
                     ],
                 ],
             ])
@@ -844,6 +886,7 @@ class AiOnDemandAndCreditsTest extends TestCase
             'Ajuste tras revisión presencial con alumno.',
             $correctionAudit->new_values['teacher_recoteje_notes'] ?? null,
         );
+        $this->assertSame('Se reconsideró el ejemplo del alumno.', $correctionAudit->new_values['reason'] ?? null);
 
         $this->assertEquals(9.5, (float) $fixture['attempt']->fresh()->final_score);
     }

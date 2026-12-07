@@ -278,6 +278,37 @@
                     <x-summary-item label="Intentos pendientes de revisión" :value="$reviewStats['pending']" icon="clock" />
                     <x-summary-item label="Calificaciones finales vigentes" :value="$reviewStats['final']" icon="success" />
                 </x-catalog-summary>
+
+                {{-- Estadísticas por aplicación del examen; los pendientes no cuentan como definitivos (RF-REP-011) --}}
+                @if ($applicationStats !== [])
+                    <div class="space-y-3">
+                        <x-section-header
+                            title="Estadísticas por aplicación"
+                            subtitle="Promedio y aprobados con las calificaciones definitivas de cada grupo. Los intentos en revisión se cuentan aparte."
+                            :institutional="true"
+                        />
+                        <x-table zebra="slate" scroll-label="Estadísticas por aplicación con desplazamiento horizontal" table-class="min-w-[40rem]">
+                            <x-slot:header>
+                                <x-table.th align="center">Grupo</x-table.th>
+                                <x-table.th align="center">Calificaciones definitivas</x-table.th>
+                                <x-table.th align="center">Promedio ({{ str_replace('-', '–', $exam->grading_scale) }})</x-table.th>
+                                <x-table.th align="center">Aprobados</x-table.th>
+                                <x-table.th align="center">No aprobados</x-table.th>
+                                <x-table.th align="center">En revisión</x-table.th>
+                            </x-slot:header>
+                            @foreach ($applicationStats as $application)
+                                <tr>
+                                    <x-table.td>{{ $application['group'] }}</x-table.td>
+                                    <x-table.td align="center">{{ $application['definitive'] }}</x-table.td>
+                                    <x-table.td align="center">{{ $application['average'] === null ? 'Sin calificaciones' : number_format($application['average'], 2) }}</x-table.td>
+                                    <x-table.td align="center">{{ $application['passed'] }}</x-table.td>
+                                    <x-table.td align="center">{{ $application['failed'] }}</x-table.td>
+                                    <x-table.td align="center">{{ $application['pending'] }}</x-table.td>
+                                </tr>
+                            @endforeach
+                        </x-table>
+                    </div>
+                @endif
             </section>
         @endfragment
     </div>

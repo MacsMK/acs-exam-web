@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Http/Controllers/TeacherReviewController.php
  * Requerimiento:  RF-IAR-001..014, RF-EVA-003..013, RF-EXA-052, ADR-059
  * Autor:          Equipo 4 (A-Code Solutions)
- * Versión:        2.0.0
+ * Versión:        2.0.1
  * Fecha Creación: 08/11/2026
  * Descripción:    Controlador delgado de revisión docente para invocar
  *                 evaluaciones de IA bajo demanda (individual y en lote),
@@ -146,6 +146,7 @@ class TeacherReviewController extends Controller
             'filters' => $filters,
             'reviewGroup' => $reviewGroup,
             'reviewStats' => $this->examRepository->getAttemptReviewStats($exam, $filters),
+            'applicationStats' => $this->applicationStats($exam, $reviewGroup),
             'returnListQuery' => $returnListQuery,
             'reviewBackUrl' => $reviewGroup ? route('groups.show', $reviewGroup) . '#exams' : $this->centerUrl($request),
             'latestAttemptNumbers' => $latestAttemptNumbers,
@@ -153,6 +154,49 @@ class TeacherReviewController extends Controller
         ]);
 
         return $this->catalogResponse($request, $view, 'exam-review-attempt-results');
+    }
+
+    /**
+     * Estadísticas de calificaciones definitivas por aplicación del examen
+     * (examen asignado a un grupo): promedio, aprobados y no aprobados. Los
+     * intentos sin calificación final se cuentan aparte como pendientes (RF-REP-011).
+     *
+     * @param Exam $exam Examen consultado.
+     * @param Group|null $reviewGroup Grupo filtrado, si lo hay.
+     * @return list<array{group: string, definitive: int, average: ?float, passed: int, failed: int, pending: int}>
+     */
+    private function applicationStats(Exam $exam, ?Group $reviewGroup): array
+    {
+        $groups = $reviewGroup !== null
+            ? collect([$reviewGroup])
+            : Group::query()
+                ->where('teacher_id', $exam->teacher_id)
+                ->whereHas('exams', static fn ($exams) => $exams->whereKey($exam->id))
+                ->orderBy('name')
+                ->get();
+        $scale = (string) ($exam->grading_scale ?? '0-10');
+        $fallback = $scale === '0-100' ? 60.0 : 6.0;
+
+        return $groups->map(static function (Group $group) use ($exam, $scale, $fallback): array {
+            $attempts = StudentAttempt::query()
+                ->current()
+                ->where('exam_id', $exam->id)
+                ->where('group_id', $group->id)
+                ->where('status', 'submitted');
+            $scores = (clone $attempts)->whereNotNull('final_score')->pluck('final_score')
+                ->map(static fn ($score): float => (float) $score);
+            $minimum = $group->minimumForExam($scale, $fallback);
+            $passed = $scores->filter(static fn (float $score): bool => $score >= $minimum)->count();
+
+            return [
+                'group' => (string) $group->name,
+                'definitive' => $scores->count(),
+                'average' => $scores->isEmpty() ? null : round((float) $scores->avg(), 2),
+                'passed' => $passed,
+                'failed' => $scores->count() - $passed,
+                'pending' => (clone $attempts)->whereNull('final_score')->count(),
+            ];
+        })->values()->all();
     }
 
     /**
@@ -415,6 +459,9 @@ class TeacherReviewController extends Controller
                 $notes = isset($review['notes']) && is_string($review['notes']) && trim($review['notes']) !== ''
                     ? trim($review['notes'])
                     : null;
+                $reason = isset($review['reason']) && is_string($review['reason']) && trim($review['reason']) !== ''
+                    ? trim($review['reason'])
+                    : null;
 
                 $answer->update([
                     'teacher_recoteje_score' => $assignedScore,
@@ -436,7 +483,7 @@ class TeacherReviewController extends Controller
                         'teacher_recoteje_score' => $assignedScore,
                         'teacher_recoteje_notes' => $notes,
                         'points_awarded' => $assignedScore,
-                        'reason' => $notes,
+                        'reason' => $hadPreviousRecoteje ? $reason : null,
                         'reviewed_at' => now()->toIso8601String(),
                     ],
                     'ip_address' => $ipAddress,

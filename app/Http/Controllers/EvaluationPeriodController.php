@@ -13,7 +13,7 @@ declare(strict_types=1);
  *                 RF-CAL-021, RF-CAL-022, RF-CAL-027, RF-REP-014, RF-REP-015,
  *                 RNF-SEG-004
  * Autor:          Carranza Ortiz Armando Balam
- * Versión:        1.0.0
+ * Versión:        1.0.1
  * Fecha Creación: 08/11/2026
  * Descripción:    Gestión de periodos de evaluación y sábana de
  *                 calificaciones (RF-CAL-001..005, RF-CAL-009, RF-CAL-012,
@@ -407,6 +407,16 @@ class EvaluationPeriodController extends Controller
         abort_unless($period->group_id === $group->id, 404);
 
         return $this->gradeSheetExportService->exportPeriodToXlsx($group, $period, request()->user());
+    }
+
+    /**
+     * Exporta el conjunto de periodos del grupo con la calificación final (RF-REP-014).
+     */
+    public function exportGroupGrades(Group $group): StreamedResponse
+    {
+        $this->authorizeTeacher($group);
+
+        return $this->gradeSheetExportService->exportGroupToXlsx($group, request()->user());
     }
 
     /**

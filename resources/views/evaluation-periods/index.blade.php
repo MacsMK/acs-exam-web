@@ -116,6 +116,14 @@
                 {{ $catalogUrl ? 'Volver a calificaciones' : 'Volver al grupo' }}
             </x-button>
 
+            @if (count($periods) > 0)
+                {{-- Exportación del conjunto de periodos con la calificación final (RF-REP-014) --}}
+                <x-button :href="route('groups.periods.export', $group)" variant="secondary" size="md" class="whitespace-nowrap">
+                    <x-icon name="downloadReport" class="w-4 h-4" />
+                    Descargar todos los periodos
+                </x-button>
+            @endif
+
             @unless ($group->is_closed)
                 <x-button :href="route('groups.final-plan', $group)" variant="secondary" size="md" class="whitespace-nowrap">
                     Configurar calificación final

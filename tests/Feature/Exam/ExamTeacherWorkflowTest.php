@@ -12,7 +12,7 @@ declare(strict_types=1);
  * Requerimiento:  RF-EXA, RW-11 a RW-27, RNF-SEG-004, ADR-027, ADR-043,
  *                 ADR-050, ADR-056 (Flujo Completo Docente de Exámenes)
  * Autor:          Equipo 4 (A-Code Solutions)
- * Versión:        1.0.0
+ * Versión:        1.0.1
  * Fecha Creación: 18/11/2026
  * Descripción:    Suite integral de certificación del flujo docente de
  *                 exámenes: tablero CRUD con KPIs y filtros, armado dual con
@@ -1557,10 +1557,11 @@ class ExamTeacherWorkflowTest extends TestCase
         $this->assertNull($submittedObjPending->final_score);
         $this->assertSame(1, (int) $submittedObjPending->pending_ai_count);
 
+        // Con la revisión pendiente el alumno solo ve el estado, sin puntaje parcial (RF-REP-002).
         $this->actingAs($studentObjOnly)->get(route('attempts.result', $submittedObjPending))
             ->assertOk()
-            ->assertSee('Puntaje Objetivo Registrado')
-            ->assertSee('50.00')
+            ->assertSee('Pendiente de evaluación')
+            ->assertDontSee('Puntaje Objetivo Registrado')
             ->assertDontSee('SECRETO-AI-FEEDBACK-OBJ');
 
         // 3. Modo 'estimated_score': mantiene final_score = null antes de recoteje y muestra preliminar sin fugar ai_feedback.
@@ -1585,10 +1586,12 @@ class ExamTeacherWorkflowTest extends TestCase
         $this->assertNull($submittedEst->fresh()->final_score);
         $this->assertSame(1, (int) $submittedEst->fresh()->pending_ai_count);
 
+        // Ninguna estimación de la IA llega al alumno antes de la revisión (RF-EVA-009, RF-REP-002).
         $this->actingAs($studentEstimated)->get(route('attempts.result', $submittedEst->fresh()))
             ->assertOk()
-            ->assertSee('Calificación preliminar estimada')
-            ->assertSee('7.00')
+            ->assertSee('Pendiente de evaluación')
+            ->assertDontSee('Calificación preliminar estimada')
+            ->assertDontSee('7.00')
             ->assertDontSee('SECRETO-AI-FEEDBACK-EST');
 
         $this->app['auth']->forgetGuards();

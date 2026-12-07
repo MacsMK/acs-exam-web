@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      tests/Feature/Exam/TeacherReviewRecotejeTest.php
  * Requerimiento:  RF-IAR-002, RF-EVA-009, RW-11 (Recoteje Docente)
  * Autor:          Equipo 4 (A-Code Solutions)
- * Versión:        1.0.0
+ * Versión:        1.0.1
  * Fecha Creación: 08/11/2026
  * Descripción:    Pruebas automatizadas de la interfaz y persistencia del
  *                 recoteje docente sobre respuestas evaluadas por IA.
@@ -172,13 +172,20 @@ class TeacherReviewRecotejeTest extends TestCase
         // Una corrección posterior a la publicación se avisa únicamente al titular y con el nuevo valor.
         $exam->update(['result_visibility_mode' => 'final_score']);
         $this->actingAs($teacher)->post(route('exams.revision.update', [$exam, $attempt]), [
-            'reviews' => [['answer_id' => $studentAnswer->id, 'score' => 8.5, 'notes' => 'Revisión sintética']],
+            'reviews' => [[
+                'answer_id' => $studentAnswer->id,
+                'score' => 8.5,
+                'notes' => 'Revisión sintética',
+                'reason' => 'Motivo interno de la corrección',
+            ]],
         ])->assertSessionHasNoErrors();
+        // El motivo de la corrección (RF-EVA-013) queda en la bitácora y no lo ve el alumno.
         $this->actingAs($student)->get(route('student.grades.index'))->assertOk()
-            ->assertSee('Nueva calificación · 8.50')->assertDontSee('Revisión sintética');
+            ->assertSee('Nueva calificación · 8.50')->assertDontSee('Revisión sintética')
+            ->assertDontSee('Motivo interno de la corrección');
         $exam->update(['result_visibility_mode' => 'hidden']);
         $this->actingAs($teacher)->post(route('exams.revision.update', [$exam, $attempt]), [
-            'reviews' => [['answer_id' => $studentAnswer->id, 'score' => 7.5, 'notes' => 'Cambio oculto']],
+            'reviews' => [['answer_id' => $studentAnswer->id, 'score' => 7.5, 'notes' => 'Cambio oculto', 'reason' => 'Ajuste oculto']],
         ])->assertSessionHasNoErrors();
         $this->actingAs($student)->get(route('student.grades.index'))->assertDontSee('Nueva calificación · 7.50');
 

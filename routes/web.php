@@ -27,6 +27,7 @@ use App\Http\Controllers\ProfilePhotoController;
 use App\Http\Controllers\AdminInvitationCodeController;
 use App\Http\Controllers\AdminTeacherController;
 use App\Http\Controllers\AdminOperationsController;
+use App\Http\Controllers\AdminPrivacyNoticeController;
 use App\Http\Controllers\AdminTermsController;
 use App\Http\Controllers\AttemptController;
 use App\Http\Controllers\Auth\LoginController;
@@ -179,6 +180,8 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
             Route::post('groups/{group}/periodos/{period}/sabana', [EvaluationPeriodController::class, 'saveGradebook'])->name('groups.periods.gradebook.save');
             Route::get('groups/{group}/periodos/{period}/sabana/export', [EvaluationPeriodController::class, 'exportGradebook'])
                 ->name('groups.periods.gradebook.export');
+            Route::get('groups/{group}/periodos/export', [EvaluationPeriodController::class, 'exportGroupGrades'])
+                ->name('groups.periods.export');
 
             Route::get('questions/template/csv', [QuestionController::class, 'downloadTemplate'])->name('questions.template.csv');
             Route::get('questions/template/xlsx', [QuestionController::class, 'downloadExcelTemplate'])->name('questions.template.xlsx');
@@ -294,6 +297,8 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
         Route::get('docentes/{teacher}/operaciones', [AdminOperationsController::class, 'teacher'])->whereNumber('teacher')->name('operations.teacher');
         Route::get('terminos', [AdminTermsController::class, 'index'])->name('terms.index');
         Route::post('terminos', [AdminTermsController::class, 'store'])->name('terms.store');
+        Route::get('aviso-privacidad', [AdminPrivacyNoticeController::class, 'index'])->name('privacy.index');
+        Route::post('aviso-privacidad', [AdminPrivacyNoticeController::class, 'store'])->name('privacy.store');
         Route::get('docentes', [AdminTeacherController::class, 'index'])->name('teachers.index');
         Route::patch('docentes/{teacher}/estado', [AdminTeacherController::class, 'setAccountStatus'])
             ->whereNumber('teacher')

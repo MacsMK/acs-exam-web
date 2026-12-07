@@ -293,7 +293,7 @@
                             <span class="acode-sidebar-label truncate">Gestión de Docentes</span>
                         </a>
 
-                        @foreach (['admin.students.index' => 'Estudiantes', 'admin.terms.index' => 'Términos y condiciones'] as $destination => $label)
+                        @foreach (['admin.students.index' => 'Estudiantes', 'admin.terms.index' => 'Términos y condiciones', 'admin.privacy.index' => 'Aviso de privacidad'] as $destination => $label)
                             <a href="{{ route($destination) }}" class="acode-sidebar-link flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-white/75 hover:bg-white/10 hover:text-white" title="{{ $label }}" @if(request()->routeIs($destination)) aria-current="page" @endif>
                                 <x-nav-icon name="profile" /><span class="acode-sidebar-label">{{ $label }}</span>
                             </a>
