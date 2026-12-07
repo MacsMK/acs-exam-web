@@ -47,7 +47,9 @@ use App\Http\Controllers\StudentGroupController;
 use App\Http\Controllers\TeacherAiCreditsController;
 use App\Http\Controllers\TeacherProfileController;
 use App\Http\Controllers\TeacherReviewController;
+use App\Http\Controllers\SubscriptionPlanChangeController;
 use App\Http\Controllers\TeacherSubscriptionController;
+use App\Http\Controllers\RenewalCardController;
 use App\Http\Controllers\TeacherVerificationController;
 use App\Http\Controllers\WebPrivacyController;
 use Illuminate\Support\Facades\Route;
@@ -60,6 +62,9 @@ Route::view('soporte-tecnico', 'help.support')->name('help.support');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('register/docente', [RegisterController::class, 'showTeacherForm'])->name('auth.register.teacher.show');
+    Route::post('register/docente/validar-correo', [RegisterController::class, 'validateTeacherEmail'])
+        ->middleware('throttle:15,1,teacher-registration-email:')
+        ->name('auth.register.teacher.email.validate');
     Route::post('register/docente', [RegisterController::class, 'storeTeacher'])
         ->middleware('throttle:10,1')
         ->name('auth.register.teacher.store');
@@ -124,6 +129,11 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
     Route::middleware(['role:teacher', 'teacher.verified'])->group(function (): void {
         Route::get('docente/suscripcion', [TeacherSubscriptionController::class, 'index'])
             ->name('teacher.subscription.index');
+        Route::get('docente/suscripcion/tarjeta', [RenewalCardController::class, 'edit'])
+            ->name('teacher.subscription.card.edit');
+        Route::put('docente/suscripcion/tarjeta', [RenewalCardController::class, 'update'])
+            ->middleware('throttle:15,1')
+            ->name('teacher.subscription.card.update');
         Route::get('docente/suscripcion/checkout/{package}', [TeacherSubscriptionController::class, 'checkout'])
             ->whereNumber('package')
             ->name('teacher.subscription.checkout');
@@ -138,6 +148,12 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
         Route::post('docente/suscripcion/cancelar-renovacion', [TeacherSubscriptionController::class, 'cancelRenewal'])
             ->middleware('throttle:15,1')
             ->name('teacher.subscription.cancel-renewal');
+        Route::get('docente/suscripcion/reducir/{package}', [SubscriptionPlanChangeController::class, 'show'])
+            ->whereNumber('package')->name('teacher.subscription.change');
+        Route::post('docente/suscripcion/reducir/{package}', [SubscriptionPlanChangeController::class, 'store'])
+            ->whereNumber('package')->middleware('throttle:15,1')->name('teacher.subscription.schedule-change');
+        Route::delete('docente/suscripcion/reducir/{package}', [SubscriptionPlanChangeController::class, 'destroy'])
+            ->whereNumber('package')->middleware('throttle:15,1')->name('teacher.subscription.cancel-change');
         Route::post('docente/suscripcion/prueba-gratuita', [TeacherSubscriptionController::class, 'startFreeTrial'])
             ->middleware('throttle:15,1')
             ->name('teacher.subscription.free-trial');
@@ -279,12 +295,15 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
         Route::get('terminos', [AdminTermsController::class, 'index'])->name('terms.index');
         Route::post('terminos', [AdminTermsController::class, 'store'])->name('terms.store');
         Route::get('docentes', [AdminTeacherController::class, 'index'])->name('teachers.index');
-        Route::post('docentes/{teacher}/toggle', [AdminTeacherController::class, 'toggleStatus'])
+        Route::patch('docentes/{teacher}/estado', [AdminTeacherController::class, 'setAccountStatus'])
             ->whereNumber('teacher')
-            ->name('teachers.toggle');
+            ->name('teachers.status');
         Route::post('docentes/{teacher}/assign', [AdminTeacherController::class, 'assignPackage'])
             ->whereNumber('teacher')
             ->name('teachers.assign');
+        Route::post('docentes/{teacher}/suscripcion/suspender', [AdminTeacherController::class, 'suspendSubscription'])
+            ->whereNumber('teacher')
+            ->name('teachers.subscription.suspend');
         Route::get('docentes/{teacher}/verificacion/documento', [AdminTeacherController::class, 'document'])
             ->whereNumber('teacher')
             ->name('teachers.verification.document');
