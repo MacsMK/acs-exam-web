@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Http/Requests/StoreInvitationCodeRequest.php
  * Requerimiento:  RF-ADM-020, ADR-057
  * Autor:          Equipo 4 (A-Code Solutions)
- * Versión:        1.0.0
+ * Versión:        1.0.1
  * Fecha Creación: 18/11/2026
  * Descripción:    Valida la creación de un código de invitación institucional
  *                 con cupo acotado, vigencia futura opcional y prefijo
@@ -65,11 +65,11 @@ class StoreInvitationCodeRequest extends FormRequest
     {
         return [
             'institution_name.required' => 'El campo institución educativa es obligatorio',
-            'institution_name.string' => 'El campo institución educativa no tiene un formato válido',
-            'institution_name.max' => 'El campo institución educativa no debe exceder los 150 caracteres',
+            'institution_name.string' => 'La institución educativa no tiene un formato válido',
+            'institution_name.max' => 'La institución educativa no debe exceder los 150 caracteres',
 
-            'description.string' => 'El campo descripción no tiene un formato válido',
-            'description.max' => 'El campo descripción no debe exceder los 255 caracteres',
+            'description.string' => 'La descripción no tiene un formato válido',
+            'description.max' => 'La descripción no debe exceder los 255 caracteres',
 
             'max_uses.required' => 'El campo límite de usos es obligatorio',
             'max_uses.integer' => 'El límite de usos no tiene un formato válido',

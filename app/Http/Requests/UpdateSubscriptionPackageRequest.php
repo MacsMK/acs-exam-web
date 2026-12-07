@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Http/Requests/UpdateSubscriptionPackageRequest.php
  * Requerimiento:  RF-ADM-008, RF-ADM-009
  * Autor:          Meneses Mendoza Elizabeth (A-Code Solutions)
- * Versión:        1.0.0
+ * Versión:        1.0.1
  * Fecha Creación: 07/12/2026
  * Descripción:    Valida el precio mensual y las capacidades de un paquete
  *                 docente. Un campo de capacidad vacío significa ilimitado,
@@ -68,9 +68,9 @@ class UpdateSubscriptionPackageRequest extends FormRequest
             'monthly_price.min' => 'El precio mensual debe ser mayor o igual que 1',
             'monthly_price.max' => 'El precio mensual debe ser menor o igual que 99999.99',
             'max_concurrent_students.required' => 'El campo alumnos por grupo es obligatorio',
-            '*.integer' => 'El campo :attribute debe ser un número entero',
-            '*.min' => 'El campo :attribute debe ser mayor o igual que 1',
-            '*.max' => 'El campo :attribute debe ser menor o igual que :max',
+            '*.integer' => ':Articulo :attribute debe ser un número entero',
+            '*.min' => ':Articulo :attribute debe ser mayor o igual que 1',
+            '*.max' => ':Articulo :attribute debe ser menor o igual que :max',
         ];
     }
 

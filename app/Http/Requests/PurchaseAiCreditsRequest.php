@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Http/Requests/PurchaseAiCreditsRequest.php
  * Requerimiento:  RF-IAR-008
  * Autor:          Meneses Mendoza Elizabeth (A-Code Solutions)
- * Versión:        1.0.0
+ * Versión:        1.0.1
  * Fecha Creación: 07/12/2026
  * Descripción:    Valida la cantidad de paquetes de créditos de IA y los datos
  *                 de la tarjeta con las mismas reglas del pago de suscripción.
@@ -57,9 +57,9 @@ class PurchaseAiCreditsRequest extends ProcessSubscriptionCheckoutRequest
     {
         return parent::messages() + [
             'packs.required' => 'El campo cantidad de paquetes es obligatorio',
-            'packs.integer' => 'El campo cantidad de paquetes debe ser un número entero',
-            'packs.min' => 'El campo cantidad de paquetes debe ser mayor o igual que 1',
-            'packs.max' => 'El campo cantidad de paquetes debe ser menor o igual que '.AiCreditPurchaseService::MAX_PACKS,
+            'packs.integer' => 'La cantidad de paquetes debe ser un número entero',
+            'packs.min' => 'La cantidad de paquetes debe ser mayor o igual que 1',
+            'packs.max' => 'La cantidad de paquetes debe ser menor o igual que '.AiCreditPurchaseService::MAX_PACKS,
         ];
     }
 }

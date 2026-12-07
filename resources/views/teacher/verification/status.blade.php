@@ -279,6 +279,7 @@
 @endsection
 
 @push('scripts')
+<script src="{{ asset('js/character-filter.js') }}"></script>
 <script>
     (function () {
         const licenseField = document.querySelector('#resubmit-verification-form [name="professional_license"]');

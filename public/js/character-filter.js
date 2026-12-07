@@ -1,11 +1,13 @@
 /**
  * Proyecto: acs-exam-web | Organización: A-Code Solutions
- * Módulo: character-filter.js (MPW-V3 §7.3, §8.5, RF-AUT-001, RF-AUT-013) - Filtra caracteres no permitidos en nombres y teléfonos de los registros y del perfil docente, incluido el pegado de teléfonos mexicanos
+ * Módulo: character-filter.js (MPW-V3 §7.3, §8.5, RF-AUT-001, RF-AUT-013) - Filtra caracteres no permitidos en nombres, teléfonos e institución educativa de los registros y del perfil docente, incluido el pegado de teléfonos mexicanos
  */
 (() => {
     const disallowedCharacters = {
         name: /[^\p{L}\p{M} ]/gu,
         digits: /[^0-9]/g,
+        // Mismo conjunto que TeacherEvidenceRequest::INSTITUTION_PATTERN.
+        institution: /[^\p{L}\p{M}\p{N}\p{Zs}\p{P}&+°№]/gu,
     };
 
     function allowMexicanPhonePaste(field) {
@@ -65,6 +67,8 @@
             const cursor = original.slice(0, field.selectionStart).replace(pattern, '').length;
             field.value = filtered;
             field.setSelectionRange(cursor, cursor);
+            // Avisa a las validaciones en vivo que el valor cambió después del filtrado.
+            field.dispatchEvent(new Event('input', { bubbles: true }));
         }
 
         field.addEventListener('input', (event) => {

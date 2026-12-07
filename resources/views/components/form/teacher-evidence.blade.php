@@ -12,6 +12,8 @@
         :value="is_string($institutionName) ? $institutionName : ''"
         placeholder="Ej. CBTis 122, UNAM o Docente independiente"
         data-teacher-evidence
+        data-validation-propia
+        data-character-filter="institution"
         aria-describedby="institution-name-error"
         x-init="validateInstitution($el)"
         x-on:input="validateInstitution($el)"
@@ -37,6 +39,7 @@
                 accept=".{{ implode(',.', \App\Rules\TeacherVerificationDocument::acceptedExtensions()) }}"
                 class="sr-only"
                 data-teacher-evidence
+                data-validation-propia
                 aria-describedby="verification-document-help verification-document-error"
                 @change="selectDocument($el)"
                 @invalid.prevent="showEvidenceError($el)"

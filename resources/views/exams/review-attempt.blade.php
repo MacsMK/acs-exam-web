@@ -481,6 +481,7 @@
                                         data-review-initial="{{ $initialScore }}"
                                         data-review-server-invalid="{{ $scoreError ? 'true' : 'false' }}"
                                         @invalid="showFieldError($event)"
+                                        data-validation-propia
                                         @input="clearFieldError($event)"
                                         ::aria-invalid="fieldErrors[$el.id] || $el.dataset.reviewServerInvalid === 'true' ? 'true' : null"
                                         class="font-semibold tabular-nums aria-[invalid=true]:border-acode-danger"

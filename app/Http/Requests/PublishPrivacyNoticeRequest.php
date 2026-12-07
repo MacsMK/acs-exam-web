@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Http/Requests/PublishPrivacyNoticeRequest.php
  * Requerimiento:  RF-ADM-016
  * Autor:          Meneses Mendoza Elizabeth (A-Code Solutions)
- * Versión:        1.0.0
+ * Versión:        1.0.1
  * Fecha Creación: 07/12/2026
  * Descripción:    Valida la versión, el texto y la entrada en vigor de una
  *                 nueva versión del aviso de privacidad.
@@ -57,12 +57,12 @@ class PublishPrivacyNoticeRequest extends FormRequest
     {
         return [
             'version.required' => 'El campo versión es obligatorio',
-            'version.string' => 'El campo versión no tiene un formato válido',
-            'version.max' => 'El campo versión no debe exceder los 20 caracteres',
+            'version.string' => 'La versión no tiene un formato válido',
+            'version.max' => 'La versión no debe exceder los 20 caracteres',
             'version.unique' => 'La versión ya está registrada',
 
             'content.required' => 'El campo texto del aviso es obligatorio',
-            'content.string' => 'El campo texto del aviso no tiene un formato válido',
+            'content.string' => 'El texto del aviso no tiene un formato válido',
 
             'published_at.required' => 'El campo entrada en vigor es obligatorio',
             'published_at.date_format' => 'La fecha de entrada en vigor no tiene un formato válido',

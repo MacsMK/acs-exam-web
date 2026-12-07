@@ -12,7 +12,7 @@ declare(strict_types=1);
  * Requerimiento:  N/A (verificación transversal de validaciones; ADR-017,
  *                 un FormRequest por operación)
  * Autor:          Calvo Sandoval Miguel Alexander (A-Code Solutions)
- * Versión:        1.0.0
+ * Versión:        1.0.1
  * Fecha Creación: 03/11/2026
  * Descripción:    Prueba parametrizada (equivalente PHP de pytest
  *                 parametrize) de las reglas de validación de los
@@ -309,13 +309,13 @@ class FormRequestRulesTest extends TestCase
     {
         $request = new $requestClass();
         $payload = self::teacherBase();
-        $formatError = 'El campo institución educativa no tiene un formato válido';
+        $formatError = 'La institución educativa no tiene un formato válido';
 
         foreach ([
             ['Instituto José María Morelos (Plantel 2) - A.C.', ''],
             ['Docente independiente', ''],
             [str_repeat('Á', 150), ''],
-            [str_repeat('Á', 151), 'El campo institución educativa no debe exceder los 150 caracteres'],
+            [str_repeat('Á', 151), 'La institución educativa no debe exceder los 150 caracteres'],
             ['12345', $formatError],
             ['!!!', $formatError],
             ['<b>Universidad</b>', $formatError],

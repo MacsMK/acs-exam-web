@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      tests/Feature/SpanishFormValidationTest.php
  * Requerimiento:  N/A (MPW-V3 §8.11, mensajes de validación en español)
  * Autor:          Meneses Mendoza Elizabeth (A-Code Solutions)
- * Versión:        1.0.0
+ * Versión:        1.0.1
  * Fecha Creación: 07/12/2026
  * Descripción:    Verifica que los formularios con restricciones HTML5 se
  *                 marquen con data-validation-es y que los layouts carguen
@@ -86,5 +86,49 @@ class SpanishFormValidationTest extends TestCase
         }
 
         $this->assertSame([], array_values(array_unique($unmarked)));
+    }
+
+    /**
+     * Las vistas con validación propia se marcan para que no se muestren dos mensajes por campo.
+     *
+     * @return void
+     */
+    public function test_views_with_their_own_validation_are_excluded_from_the_generic_messages(): void
+    {
+        $pattern = '/addEventListener\([\'"]invalid|x-on:invalid|@invalid/';
+        $unmarked = [];
+
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(resource_path('views')));
+        foreach ($files as $file) {
+            if (! str_ends_with($file->getFilename(), '.blade.php')) {
+                continue;
+            }
+            $source = (string) file_get_contents($file->getPathname());
+            if (preg_match($pattern, $source) && ! str_contains($source, 'data-validation-propia')) {
+                $unmarked[] = $file->getFilename();
+            }
+        }
+
+        $this->assertSame([], $unmarked);
+        $this->assertStringContainsString('data-validation-propia', $this->get(route('auth.register.teacher.show'))->assertOk()->getContent());
+    }
+
+    /**
+     * Los mensajes generales usan el artículo del campo (MPW-V3 §8.11, Tabla 18).
+     *
+     * @return void
+     */
+    public function test_generic_messages_follow_the_manual_templates(): void
+    {
+        $messages = \Illuminate\Support\Facades\Validator::make(
+            ['title' => 'abcde', 'password' => 'Clave2026', 'password_confirmation' => 'Otra2026', 'last_name' => 'x', 'email' => 'correo'],
+            ['title' => 'max:2', 'password' => 'confirmed', 'last_name' => 'min:3', 'email' => 'email', 'description' => 'required'],
+        )->errors();
+
+        $this->assertSame('El título no debe exceder los 2 caracteres', $messages->first('title'));
+        $this->assertSame('Los campos contraseña y confirmar contraseña deben coincidir', $messages->first('password'));
+        $this->assertSame('El campo apellidos debe tener al menos 3 caracteres', $messages->first('last_name'));
+        $this->assertSame('El correo electrónico no tiene un formato válido', $messages->first('email'));
+        $this->assertSame('El campo descripción es obligatorio', $messages->first('description'));
     }
 }

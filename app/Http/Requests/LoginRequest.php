@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Http/Requests/LoginRequest.php
  * Requerimiento:  RF-AUT-003
  * Autor:          Calvo Sandoval Miguel Alexander
- * Versión:        1.0.0
+ * Versión:        1.0.1
  * Fecha Creación: 26/10/2026
  * Descripción:    Login con correo y contraseña (MPM-V3 §6.6.1): paso 1 de 2
  *                 antes del código de un solo uso (2FA).
@@ -49,7 +49,7 @@ class LoginRequest extends FormRequest
             'email.required' => 'El campo correo electrónico es obligatorio',
             'email.email' => 'El correo electrónico no tiene un formato válido',
             'password.required' => 'El campo contraseña es obligatorio',
-            'password.string' => 'El campo contraseña no tiene un formato válido',
+            'password.string' => 'La contraseña no tiene un formato válido',
         ];
     }
 }

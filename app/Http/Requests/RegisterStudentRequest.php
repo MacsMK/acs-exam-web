@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Http/Requests/RegisterStudentRequest.php
  * Requerimiento:  RF-AUT-002, RF-AUT-008, RF-AUT-011
  * Autor:          Calvo Sandoval Miguel Alexander
- * Versión:        1.0.0
+ * Versión:        1.0.1
  * Fecha Creación: 26/10/2026
  * Descripción:    Registro de alumno. Teléfono opcional (acuerdo de equipo
  *                 26/10/2026); correo obligatorio para los 3 roles.
@@ -73,7 +73,7 @@ class RegisterStudentRequest extends FormRequest
             'phone.regex' => 'El teléfono debe contener 10 dígitos',
 
             'password.required' => 'El campo contraseña es obligatorio',
-            'password.string' => 'El campo contraseña no tiene un formato válido',
+            'password.string' => 'La contraseña no tiene un formato válido',
             'password.min' => 'La contraseña debe tener al menos 8 caracteres',
             'password.confirmed' => 'Los campos contraseña y confirmar contraseña deben coincidir',
 

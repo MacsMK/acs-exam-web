@@ -180,7 +180,8 @@
             class="space-y-4"
             x-on:submit="if (step === 1) { $event.preventDefault(); goToStepTwo() } else { startSubmission($event, registrationMode === 'document') }"
             x-on:pageshow.window="resetSubmission()"
-         data-validation-es>
+         data-validation-es
+         data-validation-propia>
             @csrf
 
             {{-- Versión del aviso de privacidad vigente --}}

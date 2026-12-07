@@ -47,7 +47,7 @@
         }"
         class="space-y-4"
     >
-        <form method="POST" action="{{ route('auth.verify-2fa.store') }}" class="space-y-4" data-validation-es>
+        <form method="POST" action="{{ route('auth.verify-2fa.store') }}" class="space-y-4" data-validation-es data-validation-propia>
             @csrf
             <input type="hidden" name="user_id" value="{{ $user->id }}">
 

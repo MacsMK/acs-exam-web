@@ -12,7 +12,7 @@ declare(strict_types=1);
  * Requerimiento:  RNF-TEC-001, RNF-SEG-003, ADR-002, ADR-016, ADR-030,
  *                 ADR-057
  * Autor:          Equipo 4 (A-Code Solutions)
- * Versión:        2.1.0
+ * Versión:        2.2.0
  * Fecha Creación: 26/10/2026
  * Descripción:    Registra bindings de contratos de servicios (IA, Push FCM,
  *                 verificador enchufable de cédula SEP) y repositorios
@@ -46,10 +46,12 @@ use App\Services\Push\FcmPushNotifier;
 use App\Services\Push\NullPushNotifier;
 use App\Services\Verification\ManualProfessionalLicenseVerifier;
 use App\Support\SafeEcho;
+use App\Validation\SpanishValidator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Sanctum\Sanctum;
 
@@ -115,6 +117,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Mensajes de validación con el artículo del campo (MPW-V3 §8.11, Tabla 18).
+        Validator::resolver(fn ($translator, $data, $rules, $messages, $attributes) => new SpanishValidator($translator, $data, $rules, $messages, $attributes));
+
         Model::preventLazyLoading(! $this->app->isProduction());
 
         // Sanctum (a partir de v3/v4) no autocarga ninguna migración

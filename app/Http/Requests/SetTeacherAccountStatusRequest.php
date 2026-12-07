@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Http/Requests/SetTeacherAccountStatusRequest.php
  * Requerimiento:  RF-ADM-003, RF-ADM-004, RF-ADM-017
  * Autor:          Codex
- * Versión:        1.0.0
+ * Versión:        1.0.1
  * Fecha Creación: 06/12/2026
  * Descripción:    Valida el estado de acceso solicitado y su motivo.
  * ============================================================================
@@ -44,7 +44,7 @@ class SetTeacherAccountStatusRequest extends FormRequest
             'account_status.in' => 'La opción seleccionada en estado de cuenta no es válida',
             'account_status_reason.required' => 'El campo motivo de cambio de estado es obligatorio',
             'account_status_reason.string' => 'El motivo de cambio de estado no tiene un formato válido',
-            'account_status_reason.max' => 'El campo motivo de cambio de estado no debe exceder los 500 caracteres',
+            'account_status_reason.max' => 'El motivo de cambio de estado no debe exceder los 500 caracteres',
         ];
     }
 }

@@ -28,7 +28,7 @@
             }
         }"
     >
-        <form method="POST" action="{{ route('auth.register.student.store') }}" id="register-form" class="space-y-4" enctype="multipart/form-data" data-validation-es>
+        <form method="POST" action="{{ route('auth.register.student.store') }}" id="register-form" class="space-y-4" enctype="multipart/form-data" data-validation-es data-validation-propia>
             @csrf
 
             {{-- Versión del aviso de privacidad que se acepta (RF-AUT-011) --}}
