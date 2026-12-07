@@ -27,6 +27,7 @@ services:
             - '.:/var/www/html'
         networks:
             - sail
+            - teacher-evidence
         depends_on:
             - pgsql
 
@@ -69,6 +70,10 @@ services:
 networks:
     sail:
         driver: bridge
+    # Enlace privado al analizador local cuando se usa compose.evidence.yaml.
+    teacher-evidence:
+        name: ${TEACHER_EVIDENCE_NETWORK:-acs-exam-web_teacher-evidence}
+        internal: true
 
 volumes:
     sail-pgsql:

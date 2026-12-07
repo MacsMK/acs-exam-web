@@ -26,7 +26,11 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         $middleware->redirectGuestsTo('/login');
         $middleware->redirectUsersTo('/dashboard');
-        $middleware->trimStrings(except: ['review_draft.*.notes']);
+        $middleware->trimStrings(except: [
+            'review_draft.*.notes',
+            'starter_code', 'reference_solution',
+            'items.*.starter_code', 'items.*.reference_solution',
+        ]);
         // Un parámetro de consulta manipulado como arreglo no debe provocar un error 500 (ACT-WEB-066).
         $middleware->web(append: [
             \App\Http\Middleware\IgnoreArrayQueryParameters::class,

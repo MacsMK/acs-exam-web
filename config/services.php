@@ -54,6 +54,11 @@ return [
         'timeout' => (int) env('SEP_CEDULA_TIMEOUT', 10),
     ],
 
+    'teacher_evidence' => [
+        'url' => env('TEACHER_EVIDENCE_SCANNER_URL', 'http://evidence-scanner:8080'),
+        'timeout' => (int) env('TEACHER_EVIDENCE_SCANNER_TIMEOUT', 60),
+    ],
+
     'payment_gateway' => [
         'driver' => env('PAYMENT_GATEWAY_DRIVER', 'simulated'),
     ],

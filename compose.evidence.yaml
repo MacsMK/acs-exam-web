@@ -1,0 +1,56 @@
+# Herramientas locales de inspección para desarrollo, independientes de Sail (MPW-V3 §1.3.4).
+name: acs-evidence
+services:
+    evidence-scanner:
+        build:
+            context: ./docker/teacher-evidence
+        environment:
+            CLAMD_HOST: evidence-clamav
+            CLAMD_PORT: 3310
+            TEACHER_EVIDENCE_THREADS: "${TEACHER_EVIDENCE_THREADS:-4}"
+        networks:
+            - teacher-evidence
+        depends_on:
+            - evidence-clamav
+        read_only: true
+        tmpfs:
+            - /tmp:rw,noexec,nosuid,nodev,size=192m,mode=1777
+        cap_drop: [ALL]
+        security_opt: [no-new-privileges:true]
+        pids_limit: 96
+        cpus: 4
+        mem_limit: 1536m
+        init: true
+        restart: unless-stopped
+        healthcheck:
+            test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health',timeout=8).close()"]
+            interval: 30s
+            timeout: 10s
+            start_period: 60s
+            retries: 3
+
+    evidence-clamav:
+        image: clamav/clamav:1.4
+        environment:
+            CLAMD_CONF_AlertExceedsMax: "yes"
+        volumes:
+            - 'clamav-signatures:/var/lib/clamav'
+        tmpfs:
+            - /tmp:rw,noexec,nosuid,nodev,size=256m,mode=1777
+        networks:
+            - teacher-evidence
+            - clamav-updates
+        mem_limit: 4g
+        restart: unless-stopped
+
+networks:
+    teacher-evidence:
+        external: true
+        name: ${TEACHER_EVIDENCE_NETWORK:-acs-exam-web_teacher-evidence}
+    # Solo el antivirus necesita una salida para actualizar sus firmas.
+    clamav-updates:
+        driver: bridge
+
+volumes:
+    clamav-signatures:
+        driver: local
