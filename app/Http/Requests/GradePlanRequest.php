@@ -76,7 +76,7 @@ class GradePlanRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'regex' => 'Captura un número con hasta dos decimales.',
+            'regex' => 'El valor debe tener como máximo dos decimales',
             'minimum.between' => 'El mínimo debe respetar la escala seleccionada',
         ];
     }

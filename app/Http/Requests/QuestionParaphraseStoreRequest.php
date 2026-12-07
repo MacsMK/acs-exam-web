@@ -79,7 +79,7 @@ class QuestionParaphraseStoreRequest extends FormRequest
             if ($candidateNormalized === $this->normalizeStemForComparison((string) $question->stem)) {
                 $validator->errors()->add(
                     'stem',
-                    'La paráfrasis no puede ser equivalente al enunciado principal del reactivo.'
+                    'La paráfrasis no puede ser equivalente al enunciado principal del reactivo'
                 );
 
                 return;
@@ -90,7 +90,7 @@ class QuestionParaphraseStoreRequest extends FormRequest
             if ($existing->count() >= self::MAX_PARAPHRASES_PER_QUESTION) {
                 $validator->errors()->add(
                     'stem',
-                    sprintf('Has alcanzado el límite máximo de %d paráfrasis por reactivo.', self::MAX_PARAPHRASES_PER_QUESTION)
+                    sprintf('Has alcanzado el límite máximo de %d paráfrasis por reactivo', self::MAX_PARAPHRASES_PER_QUESTION)
                 );
 
                 return;
@@ -100,7 +100,7 @@ class QuestionParaphraseStoreRequest extends FormRequest
                 if ($this->normalizeStemForComparison((string) $paraphrase->stem) === $candidateNormalized) {
                     $validator->errors()->add(
                         'stem',
-                        'Ya existe una paráfrasis equivalente registrada para este reactivo.'
+                        'Ya existe una paráfrasis equivalente registrada para este reactivo'
                     );
 
                     return;

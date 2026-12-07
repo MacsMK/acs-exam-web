@@ -35,11 +35,11 @@
                 const max = input.getAttribute('max');
 
                 if (number < Number(min)) {
-                    message = 'El valor debe ser mayor o igual a ' + min + '.';
+                    message = 'El valor debe ser mayor o igual que ' + min;
                 } else if (!format.test(value)) {
-                    message = integer ? 'Escribe un número entero.' : 'Escribe un número con hasta dos decimales.';
+                    message = integer ? 'El valor debe ser un número entero' : 'El valor debe tener como máximo dos decimales';
                 } else if (max !== null && number > Number(max)) {
-                    message = 'El valor debe ser menor o igual a ' + max + '.';
+                    message = 'El valor debe ser menor o igual que ' + max;
                 }
             }
 

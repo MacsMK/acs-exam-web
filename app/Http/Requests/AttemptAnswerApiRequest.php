@@ -76,7 +76,7 @@ class AttemptAnswerApiRequest extends FormRequest
                 if (isset($seenRightIds[$trimmed])) {
                     $validator->errors()->add(
                         'pairs',
-                        'No se permite repetir identificadores de la columna derecha en una relación de columnas.'
+                        'No se permite repetir identificadores de la columna derecha en una relación de columnas'
                     );
 
                     return;
@@ -92,7 +92,7 @@ class AttemptAnswerApiRequest extends FormRequest
                 if (is_array($rightColumn) && $rightColumn !== [] && count($pairs) > count($rightColumn)) {
                     $validator->errors()->add(
                         'pairs',
-                        'La cantidad de pares enviados supera el tamaño de la columna derecha.'
+                        'La cantidad de pares enviados supera el tamaño de la columna derecha'
                     );
                 }
             }

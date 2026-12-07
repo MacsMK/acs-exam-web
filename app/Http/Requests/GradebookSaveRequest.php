@@ -114,22 +114,22 @@ class GradebookSaveRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'gradebook_page.required_with' => 'La captura llegó incompleta. Recarga la página y vuelve a guardar las calificaciones.',
-            'gradebook_complete.required_with' => 'La captura llegó incompleta. Recarga la página y vuelve a guardar las calificaciones.',
-            'gradebook_complete.in' => 'La captura llegó incompleta. Recarga la página y vuelve a guardar las calificaciones.',
+            'gradebook_page.required_with' => 'La captura llegó incompleta, recarga la página y vuelve a guardar las calificaciones',
+            'gradebook_complete.required_with' => 'La captura llegó incompleta, recarga la página y vuelve a guardar las calificaciones',
+            'gradebook_complete.in' => 'La captura llegó incompleta, recarga la página y vuelve a guardar las calificaciones',
             'grades.*.*.missing' => 'La captura numérica del grupo 0–10 requiere definir primero su unidad',
             'grades.*.*.regex' => $this->route('group')?->grading_scale === '0-100'
-                ? 'Captura una calificación entera entre 0 y 100.'
-                : 'Captura una calificación con hasta dos decimales.',
-            'grades.required' => 'No se enviaron datos de calificaciones.',
-            'grades.*.exams_component.min' => 'La calificación de exámenes no puede ser menor a cero.',
-            'grades.*.exams_component.max' => 'La calificación de exámenes no puede exceder :max.',
-            'grades.*.homework_component.min' => 'La calificación de tareas no puede ser menor a cero.',
-            'grades.*.homework_component.max' => 'La calificación de tareas no puede exceder :max.',
-            'grades.*.project_component.min' => 'La calificación de proyectos no puede ser menor a cero.',
-            'grades.*.project_component.max' => 'La calificación de proyectos no puede exceder :max.',
-            'grades.*.other_component.min' => 'La calificación de otros rubros no puede ser menor a cero.',
-            'grades.*.other_component.max' => 'La calificación de otros rubros no puede exceder :max.',
+                ? 'La calificación debe ser un número entero entre 0 y 100'
+                : 'La calificación debe ser un número mayor o igual que 0 con máximo dos decimales',
+            'grades.required' => 'No se enviaron datos de calificaciones',
+            'grades.*.exams_component.min' => 'La calificación de exámenes debe ser mayor o igual que 0',
+            'grades.*.exams_component.max' => 'La calificación de exámenes debe ser menor o igual que :max',
+            'grades.*.homework_component.min' => 'La calificación de tareas debe ser mayor o igual que 0',
+            'grades.*.homework_component.max' => 'La calificación de tareas debe ser menor o igual que :max',
+            'grades.*.project_component.min' => 'La calificación de proyectos debe ser mayor o igual que 0',
+            'grades.*.project_component.max' => 'La calificación de proyectos debe ser menor o igual que :max',
+            'grades.*.other_component.min' => 'La calificación de otros rubros debe ser mayor o igual que 0',
+            'grades.*.other_component.max' => 'La calificación de otros rubros debe ser menor o igual que :max',
         ];
     }
 }

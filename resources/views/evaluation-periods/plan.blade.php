@@ -55,7 +55,7 @@
                   return (this.totals[group] / 100) + ' %';
               },
               totalHint(group) {
-                  if (this.invalid[group]) return 'Captura valores de 0 a 100 con hasta dos decimales.';
+                  if (this.invalid[group]) return 'Las ponderaciones deben estar entre 0 y 100 y tener como máximo dos decimales';
 
                   const total = this.totals[group];
                   if (total === 10000 || (group !== 'period' && total === 0)) return '';

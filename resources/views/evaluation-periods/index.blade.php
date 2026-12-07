@@ -67,7 +67,7 @@
             return this.weights.every(weight => weight !== null) && this.total === 10000;
         },
         get weightHint() {
-            if (this.weights.some(weight => weight === null)) return 'Captura valores de 0 a 100 con hasta dos decimales.';
+            if (this.weights.some(weight => weight === null)) return 'Las ponderaciones deben estar entre 0 y 100 y tener como máximo dos decimales';
 
             const remaining = 10000 - this.total;
             return remaining > 0 ? 'Faltan ' + (remaining / 100) + ' % para completar el total.'

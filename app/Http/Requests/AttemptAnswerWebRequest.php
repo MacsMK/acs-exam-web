@@ -85,7 +85,7 @@ class AttemptAnswerWebRequest extends FormRequest
                 if (isset($selectedRightIds[$rightId])) {
                     $validator->errors()->add(
                         'pairs',
-                        'No puedes repetir la misma definición de la columna derecha en múltiples conceptos.'
+                        'No puedes repetir la misma definición de la columna derecha en múltiples conceptos'
                     );
 
                     return;
@@ -103,7 +103,7 @@ class AttemptAnswerWebRequest extends FormRequest
                     if (is_array($rightColumn) && $rightColumn !== [] && count($pairs) > count($rightColumn)) {
                         $validator->errors()->add(
                             'pairs',
-                            'La cantidad de pares enviados excede la columna derecha del reactivo.'
+                            'La cantidad de pares enviados excede la columna derecha del reactivo'
                         );
                     }
                 }

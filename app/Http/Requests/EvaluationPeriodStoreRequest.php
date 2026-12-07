@@ -124,15 +124,15 @@ class EvaluationPeriodStoreRequest extends FormRequest
     public function messages(): array
     {
         return self::detailsMessages() + self::examSelectionMessages() + [
-            'exams_weight.required' => 'La ponderación de exámenes es obligatoria.',
-            'exams_weight.decimal' => 'La ponderación de exámenes admite hasta dos decimales.',
-            'homework_weight.required' => 'La ponderación de tareas es obligatoria.',
-            'homework_weight.decimal' => 'La ponderación de tareas admite hasta dos decimales.',
-            'project_weight.required' => 'La ponderación de proyectos es obligatoria.',
-            'project_weight.decimal' => 'La ponderación de proyectos admite hasta dos decimales.',
-            'other_weight.required' => 'La ponderación de otros rubros es obligatoria.',
-            'other_weight.decimal' => 'La ponderación de otros rubros admite hasta dos decimales.',
-            'regex' => 'Captura un valor de 0 a 100 con hasta dos decimales.',
+            'exams_weight.required' => 'El campo ponderación de exámenes es obligatorio',
+            'exams_weight.decimal' => 'La ponderación de exámenes debe tener como máximo dos decimales',
+            'homework_weight.required' => 'El campo ponderación de tareas es obligatorio',
+            'homework_weight.decimal' => 'La ponderación de tareas debe tener como máximo dos decimales',
+            'project_weight.required' => 'El campo ponderación de proyectos es obligatorio',
+            'project_weight.decimal' => 'La ponderación de proyectos debe tener como máximo dos decimales',
+            'other_weight.required' => 'El campo ponderación de otros rubros es obligatorio',
+            'other_weight.decimal' => 'La ponderación de otros rubros debe tener como máximo dos decimales',
+            'regex' => 'La ponderación debe estar entre 0 y 100 y tener como máximo dos decimales',
         ];
     }
 
@@ -140,8 +140,8 @@ class EvaluationPeriodStoreRequest extends FormRequest
     public static function detailsMessages(): array
     {
         return [
-            'name.required' => 'El nombre del periodo de evaluación es obligatorio.',
-            'name.max' => 'El nombre del periodo no debe exceder los 100 caracteres.',
+            'name.required' => 'El campo nombre del periodo es obligatorio',
+            'name.max' => 'El nombre del periodo no debe exceder los 100 caracteres',
             'starts_at.required' => 'El campo fecha de inicio es obligatorio',
             'starts_at.date' => 'La fecha de inicio no tiene un formato válido',
             'starts_at.date_format' => 'La fecha de inicio no tiene un formato válido',
