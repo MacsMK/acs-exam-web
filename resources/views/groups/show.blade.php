@@ -527,13 +527,13 @@
                         <div>
                             <p class="text-slate-500 font-semibold">Inicio programado</p>
                             <p class="mt-1 font-semibold text-slate-700">
-                                {{ $exam->starts_at?->format('d/m/Y H:i') ?? 'Sin fecha' }}
+                                {{ $exam->forGroup((int) $group->id)->starts_at?->format('d/m/Y H:i') ?? 'Sin fecha' }}
                             </p>
                         </div>
                         <div>
                             <p class="text-slate-500 font-semibold">Cierre de ventana</p>
                             <p class="mt-1 font-semibold text-slate-700">
-                                {{ $exam->ends_at?->format('d/m/Y H:i') ?? 'Sin fecha' }}
+                                {{ $exam->forGroup((int) $group->id)->ends_at?->format('d/m/Y H:i') ?? 'Sin fecha' }}
                             </p>
                         </div>
                         <div>

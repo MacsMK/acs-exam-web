@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Models/Exam.php
  * Requerimiento:  RF-EXA-006..024
  * Autor:          Equipo 4 (A-Code Solutions)
- * Versión:        1.4.0
+ * Versión:        1.5.0
  * Fecha Creación: 26/10/2026
  * Descripción:    Modelo Eloquent de acs_exams con relaciones, scopes de
  *                 aislamiento multi-docente, filtros de tablero y métodos de
@@ -21,12 +21,14 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 use App\Models\Scopes\TenantTeacherScope;
 
@@ -264,6 +266,40 @@ class Exam extends Model
             ->where($this->qualifyColumn('is_published'), true)
             ->where($this->qualifyColumn('starts_at'), '<=', $now)
             ->where($this->qualifyColumn('ends_at'), '>', $now);
+    }
+
+    /**
+     * Devuelve el examen con la programación efectiva de la aplicación en el grupo
+     * indicado (RF-EXA-016, RF-EXA-017): la apertura y la hora límite propias de la
+     * aplicación, acotadas por la programación común del examen. Sin programación
+     * propia devuelve el mismo examen. La copia no se guarda.
+     *
+     * @param int|null $groupId Grupo de la aplicación.
+     * @return static
+     */
+    public function forGroup(?int $groupId): static
+    {
+        if ($groupId === null || $this->getKey() === null) {
+            return $this;
+        }
+
+        $row = DB::table('acs_exam_group')->where('exam_id', $this->getKey())->where('group_id', $groupId)
+            ->first(['starts_at', 'ends_at']);
+        if ($row === null || ($row->starts_at === null && $row->ends_at === null)) {
+            return $this;
+        }
+
+        $copy = clone $this;
+        $startsAt = $row->starts_at !== null ? Carbon::parse($row->starts_at) : null;
+        $endsAt = $row->ends_at !== null ? Carbon::parse($row->ends_at) : null;
+        if ($startsAt !== null && ($this->starts_at === null || $startsAt->gt($this->starts_at))) {
+            $copy->setAttribute('starts_at', $startsAt);
+        }
+        if ($endsAt !== null && ($this->ends_at === null || $endsAt->lt($this->ends_at))) {
+            $copy->setAttribute('ends_at', $endsAt);
+        }
+
+        return $copy;
     }
 
     /**

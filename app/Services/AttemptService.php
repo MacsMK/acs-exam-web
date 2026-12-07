@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Services/AttemptService.php
  * Requerimiento:  RF-EXA-029..052, RF-EVA-001, RF-EVA-002, RF-EVA-008
  * Autor:          Calvo Sandoval Miguel Alexander
- * Versión:        1.1.0
+ * Versión:        1.2.0
  * Fecha Creación: 26/10/2026
  * Descripción:    Lógica transaccional de aplicación de examen (Módulo 7)
  *                 compartida entre el panel web y la API móvil v1 (MPW-V3
@@ -170,19 +170,23 @@ class AttemptService
             $exam = Exam::query()->whereKey($exam->id)->sharedLock()->firstOrFail();
             abort_unless($exam->is_published, 404);
 
-            $window = $this->examWindowState($exam);
+            $preferredGroup = $this->latestAttemptFor($exam, $student)?->group_id;
+            $groupIds = $exam->groups()->active()
+                ->whereHas('students', fn ($query) => $query->whereKey($student->id))
+                ->orderByRaw('CASE WHEN acs_groups.id = ? THEN 0 ELSE 1 END', [$preferredGroup])
+                ->orderBy('acs_groups.id')
+                ->pluck('acs_groups.id');
+            // Cada aplicación puede tener su propia programación (RF-EXA-016, RF-EXA-017):
+            // se usa el primer grupo del alumno cuya ventana está abierta.
+            $groupId = $groupIds->first(fn ($id): bool => $this->examWindowState($exam->forGroup((int) $id)) === Exam::STATUS_ACTIVE)
+                ?? $groupIds->first();
+            $window = $this->examWindowState($exam->forGroup($groupId !== null ? (int) $groupId : null));
             if ($window !== Exam::STATUS_ACTIVE) {
                 throw new DomainException($window === Exam::STATUS_SCHEDULED
                     ? 'El examen aún no se encuentra dentro de su ventana de aplicación.'
                     : 'La ventana de aplicación del examen ha concluido.');
             }
 
-            $preferredGroup = $this->latestAttemptFor($exam, $student)?->group_id;
-            $groupId = $exam->groups()->active()
-                ->whereHas('students', fn ($query) => $query->whereKey($student->id))
-                ->orderByRaw('CASE WHEN acs_groups.id = ? THEN 0 ELSE 1 END', [$preferredGroup])
-                ->orderBy('acs_groups.id')
-                ->value('acs_groups.id');
             $group = Group::query()->whereKey($groupId)->lockForUpdate()->first();
 
             // Una baja puede retirar el vínculo mientras el inicio espera el bloqueo.
@@ -942,7 +946,7 @@ class AttemptService
         if ($sequence === []) {
             $exam = $attempt->relationLoaded('exam') ? $attempt->exam : $attempt->exam()->first();
 
-            return $exam?->ends_at?->copy()->addSeconds(60);
+            return $exam?->forGroup($attempt->group_id !== null ? (int) $attempt->group_id : null)->ends_at?->copy()->addSeconds(60);
         }
 
         $totalSeconds = $totalQuestionSeconds ?? (int) ExamQuestion::query()->whereIn('id', $sequence)->sum('time_limit_seconds');

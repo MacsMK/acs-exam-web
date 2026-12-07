@@ -14,7 +14,7 @@ declare(strict_types=1);
  *                 exam.finished aún no tienen código en DE-01
  *                 (MPM-V3 §6.8, Tabla 14)
  * Autor:          Equipo 4 (A-Code Solutions)
- * Versión:        1.1.0
+ * Versión:        1.2.0
  * Fecha Creación: 03/11/2026
  * Descripción:    Decide a quién y cuándo avisar sobre el ciclo de vida de un
  *                 examen (Tabla 14): exam.assigned y exam.opened a los
@@ -48,6 +48,8 @@ class ExamNotificationService
     public const ACTION_STARTED = 'push.exam.started';
 
     public const ACTION_FINISHED = 'push.exam.finished';
+
+    public const ACTION_APPLICATION_OPENED = 'push.exam.application_opened';
 
     public function __construct(private readonly PushNotifierContract $notifier)
     {
@@ -94,15 +96,18 @@ class ExamNotificationService
                 return;
             }
 
+            // Los grupos con apertura propia posterior se avisan al llegar su hora (RF-EXA-016).
+            $groupIds = $this->openApplicationGroupIds($exam);
             $this->notifyStudents(
                 $exam,
                 PushMessage::EXAM_OPENED,
                 'Examen disponible',
                 sprintf('El examen «%s» ya está disponible.', $exam->title),
+                $groupIds,
             );
 
             // RF-EXA-025: aviso por correo con el enlace de acceso, una sola vez (mismo registro que el push)
-            $this->emailStudents($exam);
+            $this->emailStudents($exam, $groupIds);
         });
     }
 
@@ -112,12 +117,13 @@ class ExamNotificationService
      * así que no sustituye las comprobaciones de identidad ni de permisos. Una
      * falla de correo no interrumpe la publicación ni los demás envíos.
      */
-    private function emailStudents(Exam $exam): void
+    private function emailStudents(Exam $exam, ?array $groupIds = null): void
     {
         $students = User::query()
             ->whereIn('id', DB::table('acs_exam_group as eg')
                 ->join('acs_group_student as gs', 'gs.group_id', '=', 'eg.group_id')
                 ->where('eg.exam_id', $exam->id)
+                ->when($groupIds !== null, static fn ($query) => $query->whereIn('eg.group_id', $groupIds))
                 ->select('gs.student_id'))
             ->get(['id', 'first_name', 'email']);
 
@@ -235,6 +241,24 @@ class ExamNotificationService
             }
         }
 
+        // Aplicaciones con apertura propia que llegó en este intervalo (RF-EXA-016, RF-EXA-017).
+        $applications = DB::table('acs_exam_group')
+            ->whereNotNull('starts_at')
+            ->whereBetween('starts_at', [$since, $now])
+            ->get(['id', 'exam_id', 'group_id']);
+        foreach ($applications as $application) {
+            $exam = Exam::query()->published()->find($application->exam_id);
+            if ($exam === null || $this->alreadyClaimedApplication((int) $application->id)) {
+                continue;
+            }
+            $schedule = $exam->forGroup((int) $application->group_id);
+            if ($schedule->ends_at !== null && $schedule->ends_at->lte($now)) {
+                continue;
+            }
+            $this->applicationOpened($exam, (int) $application->id, (int) $application->group_id);
+            $counts['opened']++;
+        }
+
         $toFinish = Exam::query()
             ->published()
             ->whereNotNull('ends_at')
@@ -251,6 +275,66 @@ class ExamNotificationService
         return $counts;
     }
 
+    /**
+     * Grupos cuya aplicación ya abrió: sin apertura propia o con apertura propia vencida.
+     *
+     * @return list<int>
+     */
+    private function openApplicationGroupIds(Exam $exam): array
+    {
+        $now = now();
+
+        return DB::table('acs_exam_group')
+            ->where('exam_id', $exam->id)
+            ->where(static fn ($query) => $query->whereNull('starts_at')->orWhere('starts_at', '<=', $now))
+            ->pluck('group_id')
+            ->map(static fn ($id): int => (int) $id)
+            ->all();
+    }
+
+    /**
+     * Avisa una sola vez a los alumnos de una aplicación con apertura propia.
+     */
+    private function applicationOpened(Exam $exam, int $applicationId, int $groupId): void
+    {
+        $this->safely(function () use ($exam, $applicationId, $groupId): void {
+            $claimed = DB::transaction(function () use ($applicationId): bool {
+                DB::table('acs_exam_group')->where('id', $applicationId)->lockForUpdate()->first();
+                if ($this->alreadyClaimedApplication($applicationId)) {
+                    return false;
+                }
+                AuditLog::query()->create([
+                    'action' => self::ACTION_APPLICATION_OPENED,
+                    'auditable_type' => 'acs_exam_group',
+                    'auditable_id' => $applicationId,
+                ]);
+
+                return true;
+            });
+            if (! $claimed) {
+                return;
+            }
+
+            $this->notifyStudents(
+                $exam,
+                PushMessage::EXAM_OPENED,
+                'Examen disponible',
+                sprintf('El examen «%s» ya está disponible.', $exam->title),
+                [$groupId],
+            );
+            $this->emailStudents($exam, [$groupId]);
+        });
+    }
+
+    private function alreadyClaimedApplication(int $applicationId): bool
+    {
+        return AuditLog::query()
+            ->where('action', self::ACTION_APPLICATION_OPENED)
+            ->where('auditable_type', 'acs_exam_group')
+            ->where('auditable_id', $applicationId)
+            ->exists();
+    }
+
     private function windowIsOpen(Exam $exam): bool
     {
         $now = now();
@@ -259,11 +343,12 @@ class ExamNotificationService
             && ($exam->ends_at === null || $exam->ends_at->gt($now));
     }
 
-    private function notifyStudents(Exam $exam, string $type, string $title, string $body): void
+    private function notifyStudents(Exam $exam, string $type, string $title, string $body, ?array $groupIds = null): void
     {
         $rows = DB::table('acs_exam_group as eg')
             ->join('acs_group_student as gs', 'gs.group_id', '=', 'eg.group_id')
             ->where('eg.exam_id', $exam->id)
+            ->when($groupIds !== null, static fn ($query) => $query->whereIn('eg.group_id', $groupIds))
             ->get(['eg.group_id', 'gs.student_id']);
 
         foreach ($rows->groupBy('group_id') as $groupId => $members) {

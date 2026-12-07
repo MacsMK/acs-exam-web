@@ -89,11 +89,18 @@
                 <p>Plan actual: <strong class="font-semibold text-acode-primary">{{ $creditSummary['package_name'] }}</strong></p>
                 <p>{{ $creditSummary['cycle_label'] }}</p>
                 @if ($nextResetAt)
-                    <p>Próxima reposición si tu plan sigue activo: <time datetime="{{ $nextResetAt->toIso8601String() }}">{{ $nextResetAt->format('d/m/Y') }} a las {{ $nextResetAt->format('H:i') }}</time>.</p>
+                    <p>Próxima reposición si tu plan sigue activo: <time datetime="{{ $nextResetAt->toIso8601String() }}">{{ $nextResetAt->format('d/m/Y') }} a las {{ $nextResetAt->format('H:i') }}</time>. Los créditos del ciclo no utilizados no se acumulan.</p>
                 @elseif (! $isUnlimited && $creditSummary['tier'] !== 'freemium')
                     <p>Sin reposición programada.</p>
                 @endif
+                @if (($creditSummary['purchased_remaining'] ?? 0) > 0)
+                    <p>Incluye {{ number_format($creditSummary['purchased_remaining']) }} créditos comprados aparte, que no caducan.</p>
+                @endif
             </div>
+            {{-- Compra de créditos adicionales (RF-IAR-008) --}}
+            @if (in_array($creditSummary['tier'], \App\Services\AiCreditPurchaseService::ELIGIBLE_TIERS, true))
+                <x-button :href="route('teacher.ai-credits.purchase')" variant="secondary">Comprar créditos</x-button>
+            @endif
         @endunless
     </x-card>
 

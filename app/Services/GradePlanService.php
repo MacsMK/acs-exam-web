@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Services/GradePlanService.php
  * Requerimiento:  RF-CAL-006 a 008, 010 y 011, 015, 016 y 018 a 020, 024, 025 y 028
  * Autor:          Carranza Ortiz Armando Balam
- * Versión:        1.0.0
+ * Versión:        1.1.0
  * Fecha Creación: 23/11/2026
  * Descripción:    Valida ponderaciones y conserva los cambios de configuración bajo bloqueo del grupo.
  * ============================================================================
@@ -126,19 +126,9 @@ class GradePlanService
                 }
                 $query->orWhereNotNull('final_grade');
             })->exists();
-            if ($period === null && $old['scale'] !== $new['scale'] && $hasGrades) {
-                $compatible = $old['scale'] === null && $new['scale'] === '0-100'
-                    && ! (clone $grades)->where(function ($query) {
-                        foreach ([...self::COMPONENTS, 'final'] as $key) {
-                            $column = $key === 'final' ? 'final_grade' : $key.'_component';
-                            $query->orWhereRaw("$column <> trunc($column)");
-                        }
-                    })->exists();
-                if (! $compatible) {
-                    throw ValidationException::withMessages(['scale' => 'Las notas existentes requieren una regla '
-                        . 'autorizada de conversión antes de cambiar su escala']);
-                }
-            }
+            // Las notas existentes se convierten a la nueva escala con redondeo a su precisión
+            // (DE-03, acuerdo del 07/12/2026); el docente confirma el cambio antes de aplicarlo.
+            $convertsScale = $period === null && $old['scale'] !== $new['scale'] && $hasGrades;
             $applicationIds = DB::table('acs_period_exam_weights')->whereIn('period_id', $periodIds)->pluck('application_id');
             if ($period !== null) {
                 $applicationIds = $applicationIds->merge(array_keys($new['exams']));
@@ -165,6 +155,9 @@ class GradePlanService
                 $this->replaceWeights('acs_period_exam_weights', 'application_id', $period->id, $new['exams']);
                 $this->replaceWeights('acs_period_dependencies', 'source_id', $period->id, $new['previous']);
             } else {
+                if ($convertsScale) {
+                    $this->convertStoredGrades((clone $grades)->lockForUpdate()->get(), $old['scale'], $new['scale']);
+                }
                 $group->forceFill(['grading_scale' => $new['scale'], 'passing_score' => $new['minimum']])->save();
                 $group->evaluationPeriods()->update(['group_final_weight' => null]);
                 foreach ($new['periods'] as $id => $weight) {
@@ -182,6 +175,45 @@ class GradePlanService
 
             return null;
         });
+    }
+
+    /**
+     * Convierte las notas guardadas a la nueva escala del grupo. Las notas sin escala
+     * definida se consideran en 0–100. El resultado se redondea al valor más cercano
+     * (la mitad hacia arriba): entero en 0–100 y dos decimales en 0–10 (MPW-V3 §6.12,
+     * P-150; DE-03, acuerdo del 07/12/2026).
+     *
+     * @param Collection<int, StudentPeriodGrade> $grades Notas bloqueadas para actualizar.
+     * @param ?string $from Escala anterior del grupo.
+     * @param string $to Escala nueva del grupo.
+     * @return void
+     */
+    private function convertStoredGrades(Collection $grades, ?string $from, string $to): void
+    {
+        $from ??= '0-100';
+        $factor = match (true) {
+            $from === $to => '1',
+            $to === '0-10' => '0.1',
+            default => '10',
+        };
+        $precision = $to === '0-100' ? 0 : 2;
+        $half = bcdiv('5', bcpow('10', (string) ($precision + 1)), $precision + 1);
+
+        foreach ($grades as $grade) {
+            $changes = [];
+            foreach ([...self::COMPONENTS, 'final'] as $key) {
+                $column = $key === 'final' ? 'final_grade' : $key.'_component';
+                $value = $grade->getAttribute($column);
+                if ($value === null) {
+                    continue;
+                }
+                $converted = bcmul((string) $value, $factor, 8);
+                $changes[$column] = bcadd(bcadd($converted, $half, 8), '0', $precision);
+            }
+            if ($changes !== []) {
+                $grade->forceFill($changes)->save();
+            }
+        }
     }
 
     /**

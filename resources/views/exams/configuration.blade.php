@@ -440,6 +440,21 @@
                                             </p>
                                         </div>
                                     </label>
+                                    {{-- Programación propia de la aplicación; vacía usa la común (RF-EXA-016, RF-EXA-017) --}}
+                                    @php
+                                        $applicationWindow = $applicationWindows->get($group->id);
+                                        $windowStart = old("group_windows.{$group->id}.starts_at", $applicationWindow?->starts_at ? \Illuminate\Support\Carbon::parse($applicationWindow->starts_at)->format('Y-m-d\TH:i') : '');
+                                        $windowEnd = old("group_windows.{$group->id}.ends_at", $applicationWindow?->ends_at ? \Illuminate\Support\Carbon::parse($applicationWindow->ends_at)->format('Y-m-d\TH:i') : '');
+                                    @endphp
+                                    <div x-show="selectedGroups.includes({{ $group->id }})" x-cloak class="-mt-1 grid gap-2 rounded-xl border border-slate-200 bg-white p-3 sm:col-span-2 sm:grid-cols-2">
+                                        <p class="text-xs text-slate-700 sm:col-span-2">Programación propia de {{ $group->name }} (opcional). Déjala vacía para usar la programación común; debe quedar dentro de ella.</p>
+                                        <x-form.group :name="'group_windows.' . $group->id . '.starts_at'" :field-id="'group-window-start-' . $group->id" label="Apertura del grupo">
+                                            <x-form.input type="datetime-local" :id="'group-window-start-' . $group->id" name="group_windows[{{ $group->id }}][starts_at]" :value="$windowStart" :disabled="$isReadOnly" />
+                                        </x-form.group>
+                                        <x-form.group :name="'group_windows.' . $group->id . '.ends_at'" :field-id="'group-window-end-' . $group->id" label="Hora límite de inicio del grupo">
+                                            <x-form.input type="datetime-local" :id="'group-window-end-' . $group->id" name="group_windows[{{ $group->id }}][ends_at]" :value="$windowEnd" :disabled="$isReadOnly" />
+                                        </x-form.group>
+                                    </div>
                                 @endforeach
                             </div>
                         @endif

@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Http/Controllers/ExamController.php
  * Requerimiento:  RF-EXA-001..024, RNF-SEG-004
  * Autor:          Equipo 4 (A-Code Solutions)
- * Versión:        2.1.0
+ * Versión:        2.2.0
  * Fecha Creación: 26/10/2026
  * Descripción:    Controlador delgado (Skinny Controller) de exámenes
  *                 docentes: tablero con KPIs y filtros SQL, CRUD seguro de
@@ -24,11 +24,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 use App\Http\Requests\ExamConfigurationUpdateRequest;
@@ -494,7 +496,11 @@ class ExamController extends Controller
         $totalPoints = round((float) ($detailedExam->total_points_weight ?? $detailedExam->examQuestions->sum('points_weight')), 2);
         $hasAttempts = ((int) ($detailedExam->student_attempts_count ?? $detailedExam->studentAttempts()->count())) > 0;
 
+        $applicationWindows = DB::table('acs_exam_group')->where('exam_id', $exam->id)
+            ->get(['group_id', 'starts_at', 'ends_at'])->keyBy('group_id');
+
         return view('exams.configuration', [
+            'applicationWindows' => $applicationWindows,
             'exam' => $detailedExam,
             'groups' => $groups,
             'totalPoints' => $totalPoints,
@@ -515,10 +521,36 @@ class ExamController extends Controller
         }
 
         $this->examAssemblyService->updateConfiguration($exam, $request->validated());
+        $this->saveApplicationWindows($exam, (array) $request->validated('group_windows', []));
 
         return redirect()
             ->route('exams.review', $exam)
             ->with('status', 'Configuración guardada correctamente.');
+    }
+
+    /**
+     * Guarda la programación propia de cada aplicación del examen; los campos vacíos
+     * vuelven a la programación común (RF-EXA-016, RF-EXA-017).
+     *
+     * @param Exam $exam Examen configurado.
+     * @param array<int|string, array{starts_at?: ?string, ends_at?: ?string}> $windows Programación por grupo.
+     * @return void
+     */
+    private function saveApplicationWindows(Exam $exam, array $windows): void
+    {
+        foreach ($windows as $groupId => $window) {
+            if (! is_numeric($groupId) || ! is_array($window)) {
+                continue;
+            }
+            DB::table('acs_exam_group')
+                ->where('exam_id', $exam->id)
+                ->where('group_id', (int) $groupId)
+                ->update([
+                    'starts_at' => filled($window['starts_at'] ?? null) ? Carbon::parse((string) $window['starts_at']) : null,
+                    'ends_at' => filled($window['ends_at'] ?? null) ? Carbon::parse((string) $window['ends_at']) : null,
+                    'updated_at' => now(),
+                ]);
+        }
     }
 
     /**

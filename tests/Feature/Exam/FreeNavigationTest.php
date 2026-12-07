@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      tests/Feature/Exam/FreeNavigationTest.php
  * Requerimiento:  RF-EXA-012, 014, 033 y 043
  * Autor:          Carranza Ortiz Armando Balam
- * Versión:        1.0.0
+ * Versión:        1.0.1
  * Fecha Creación: 23/11/2026
  * Descripción:    Contrasta navegación, edición, entrega y vencimiento bajo políticas de prueba.
  * ============================================================================
@@ -201,5 +201,17 @@ class FreeNavigationTest extends TestCase
         $this->post(route('attempts.finish', $attempt))->assertRedirect(route('attempts.result', $attempt));
         $this->save($attempt, 1, 0, 1)->assertConflict();
         $this->assertEquals(50, $attempt->fresh()->final_score);
+    }
+
+    /**
+     * La modalidad libre está habilitada en Avanzado y Pro con entrega inmediata
+     * al vencer el plazo (DE-03, acuerdo del 07/12/2026).
+     *
+     * @return void
+     */
+    public function test_free_navigation_tiers_follow_the_agreed_packages(): void
+    {
+        $this->assertSame(['advanced', 'pro'], config('exams.free_navigation_tiers'));
+        $this->assertSame(0, config('exams.free_submission_grace_seconds'));
     }
 }

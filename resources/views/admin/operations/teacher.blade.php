@@ -86,7 +86,22 @@
                 <p>Sin movimientos de consumo</p>
             @endforelse
             {{ $movements->links() }}
-            <p>El sistema aún no registra abonos mensuales de créditos de IA.</p>
+            {{-- Compras de créditos aparte del paquete (RF-IAR-008, RF-ADM-010) --}}
+            <h3>Compras de créditos</h3>
+            @forelse ($creditPurchases as $purchase)
+                <p>{{ $purchase->created_at->format('d/m/Y H:i') }} · {{ $purchase->credits }} créditos · Saldo {{ $purchase->credits_remaining }}
+                    · ${{ number_format((float) $purchase->amount, 2) }} {{ $purchase->currency }} · {{ $purchase->paymentTransaction?->reference_code }}</p>
+            @empty
+                <p>Sin compras de créditos</p>
+            @endforelse
+            {{-- Abonos mensuales por ciclo; los créditos no utilizados no se acumulan (RF-IAR-009, RF-ADM-010) --}}
+            <h3>Renovaciones de créditos por ciclo</h3>
+            @forelse ($creditCycles as $cycle)
+                <p>{{ $cycle['starts_at']->format('d/m/Y') }} – {{ $cycle['ends_at']->format('d/m/Y') }} · Abono {{ $cycle['credited'] }} créditos
+                    · Consumidos {{ $cycle['used'] }} · {{ $cycle['is_current'] ? 'Ciclo vigente' : 'No utilizados sin acumular: ' . $cycle['unused'] }}</p>
+            @empty
+                <p>{{ $credits['is_unlimited'] ? 'El paquete tiene créditos ilimitados; no hay abonos por ciclo' : 'Sin abonos por ciclo: la cuenta no tiene un paquete de pago con cuota mensual' }}</p>
+            @endforelse
         </x-card>
     </div>
 @endsection

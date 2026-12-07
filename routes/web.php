@@ -27,6 +27,7 @@ use App\Http\Controllers\ProfilePhotoController;
 use App\Http\Controllers\AdminInvitationCodeController;
 use App\Http\Controllers\AdminTeacherController;
 use App\Http\Controllers\AdminOperationsController;
+use App\Http\Controllers\AdminPackageController;
 use App\Http\Controllers\AdminPrivacyNoticeController;
 use App\Http\Controllers\AdminTermsController;
 use App\Http\Controllers\AttemptController;
@@ -287,6 +288,9 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
             Route::get('docente/revision', [TeacherReviewController::class, 'globalIndex'])->name('teacher.reviews.index');
             Route::get('docente/calificaciones', [EvaluationPeriodController::class, 'hub'])->name('teacher.gradebook.hub');
             Route::get('docente/creditos-ia', [TeacherAiCreditsController::class, 'index'])->name('teacher.ai-credits.index');
+            Route::get('docente/creditos-ia/comprar', [TeacherAiCreditsController::class, 'purchaseForm'])->name('teacher.ai-credits.purchase');
+            Route::post('docente/creditos-ia/comprar', [TeacherAiCreditsController::class, 'purchase'])
+                ->middleware('throttle:10,1')->name('teacher.ai-credits.purchase.store');
             Route::get('perfil', [TeacherProfileController::class, 'show'])->name('teacher.profile.index');
             Route::put('perfil', [TeacherProfileController::class, 'update'])->name('teacher.profile.update');
         });
@@ -297,6 +301,8 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
         Route::get('docentes/{teacher}/operaciones', [AdminOperationsController::class, 'teacher'])->whereNumber('teacher')->name('operations.teacher');
         Route::get('terminos', [AdminTermsController::class, 'index'])->name('terms.index');
         Route::post('terminos', [AdminTermsController::class, 'store'])->name('terms.store');
+        Route::get('paquetes', [AdminPackageController::class, 'index'])->name('packages.index');
+        Route::put('paquetes/{package}', [AdminPackageController::class, 'update'])->whereNumber('package')->name('packages.update');
         Route::get('aviso-privacidad', [AdminPrivacyNoticeController::class, 'index'])->name('privacy.index');
         Route::post('aviso-privacidad', [AdminPrivacyNoticeController::class, 'store'])->name('privacy.store');
         Route::get('docentes', [AdminTeacherController::class, 'index'])->name('teachers.index');

@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Services/StudentResultService.php
  * Requerimiento:  RF-REP-002..006, RF-EVA-009, RF-EVA-010, RF-EXA-050
  * Autor:          Calvo Sandoval Miguel Alexander
- * Versión:        1.0.0
+ * Versión:        1.1.0
  * Fecha Creación: 08/11/2026
  * Descripción:    Consultas del estudiante sobre sus propios resultados
  *                 (ADR-037): estado «Pendiente de evaluación» (RF-REP-002),
@@ -397,8 +397,10 @@ class StudentResultService
             return false;
         }
 
-        $accessClosed = $exam->ends_at === null
-            || now()->gt($exam->ends_at->copy()->addSeconds(self::ACCESS_CLOSE_TOLERANCE_SECONDS));
+        // La hora límite es la de la aplicación del grupo del intento (RF-EXA-017).
+        $endsAt = $exam->forGroup($attempt->group_id !== null ? (int) $attempt->group_id : null)->ends_at;
+        $accessClosed = $endsAt === null
+            || now()->gt($endsAt->copy()->addSeconds(self::ACCESS_CLOSE_TOLERANCE_SECONDS));
 
         // RF-EXA-050: los intentos iniciados antes del cierre siguen hasta agotar su
         // tiempo, así que las soluciones no se muestran mientras alguno siga en curso.

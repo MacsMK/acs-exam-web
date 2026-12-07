@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Models/PaymentTransaction.php
  * Requerimiento:  RF-SUS-012, RF-SUS-013, RF-SUS-015, ADR-058
  * Autor:          Equipo 4 (A-Code Solutions)
- * Versión:        1.1.0
+ * Versión:        1.2.0
  * Fecha Creación: 18/11/2026
  * Descripción:    Modelo Eloquent de acs_payment_transactions: registro de
  *                 intentos y confirmaciones de pago de suscripción docente
@@ -46,6 +46,7 @@ class PaymentTransaction extends Model
     public const CONCEPT_SUBSCRIPTION = 'subscription';
     public const CONCEPT_RENEWAL = 'renewal';
     public const CONCEPT_UPGRADE = 'upgrade';
+    public const CONCEPT_AI_CREDITS = 'ai_credits';
 
     /**
      * Operación sin medio de pago (actualización de nivel sin cobro).
@@ -143,6 +144,7 @@ class PaymentTransaction extends Model
         return match ($this->concept) {
             self::CONCEPT_RENEWAL => 'Renovación',
             self::CONCEPT_UPGRADE => 'Actualización de nivel',
+            self::CONCEPT_AI_CREDITS => 'Créditos de IA',
             default => 'Contratación',
         };
     }

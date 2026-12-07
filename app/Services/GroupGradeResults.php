@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Services/GroupGradeResults.php
  * Requerimiento:  RF-CAL-006 a 008, 010 y 011, 015, 016 y 018 a 020 y 028, RF-REP-008 y 017
  * Autor:          Carranza Ortiz Armando Balam
- * Versión:        1.0.0
+ * Versión:        1.1.0
  * Fecha Creación: 23/11/2026
  * Descripción:    Calcula por estudiante los rubros, los periodos y la calificación final del grupo.
  * ============================================================================
@@ -196,8 +196,9 @@ class GroupGradeResults
             if ($app->grading_scale !== $group->grading_scale) {
                 $score = $group->grading_scale === '0-100' ? bcmul($score, '10', 3) : bcdiv($score, '10', 3);
             }
-            // Una conversión que requiere elegir un redondeo no se publica como definitiva.
-            if (! $this->representable($score, $group)) {
+            // La conversión se redondea a la precisión de la escala del grupo (DE-03, acuerdo del 07/12/2026).
+            $score = $this->roundToScale((string) $score, $group);
+            if ($score === null) {
                 return null;
             }
             $weighted[] = [$score, $app->weight];
@@ -229,24 +230,29 @@ class GroupGradeResults
         }
         $result = bcdiv($total, '100', 8);
 
-        return $this->representable($result, $group) ? bcadd($result, '0', 2) : null;
+        return $this->roundToScale($result, $group);
     }
 
     /**
-     * Comprueba el rango y la precisión del valor en la escala del grupo.
+     * Redondea al valor más cercano (la mitad hacia arriba) con la precisión de la
+     * escala del grupo: dos decimales en 0–10 y entero en 0–100 (MPW-V3 §6.12, P-150;
+     * DE-03, acuerdo del 07/12/2026). Devuelve nulo si queda fuera del rango.
      *
-     * @param string $score Calificación que se contrasta con la escala.
+     * @param string $score Calificación exacta.
      * @param Group $group Grupo al que pertenece la operación.
-     * @return bool Resultado de la comprobación.
+     * @return ?string Calificación redondeada con dos decimales de formato.
      */
-    private function representable(string $score, Group $group): bool
+    private function roundToScale(string $score, Group $group): ?string
     {
         $precision = $group->grading_scale === '0-100' ? 0 : 2;
-
         $maximum = $group->grading_scale === '0-10' ? '10' : '100';
+        if (bccomp($score, '0', 8) < 0 || bccomp($score, $maximum, 8) > 0) {
+            return null;
+        }
+        $half = bcdiv('5', bcpow('10', (string) ($precision + 1)), $precision + 1);
+        $rounded = bcadd(bcadd($score, $half, 8), '0', $precision);
 
-        return bccomp($score, '0', 8) >= 0 && bccomp($score, $maximum, 8) <= 0
-            && bccomp($score, bcadd($score, '0', $precision), 8) === 0;
+        return bcadd($rounded, '0', 2);
     }
 
     /**
