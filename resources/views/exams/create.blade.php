@@ -246,6 +246,7 @@
                                 x-model="startsAt"
                                 x-on:focus="refreshMinimumStart()"
                                 x-on:change="announceWindow('Inicio', $event.target.value)"
+                                data-validation-propia
                                 required
                                 accessible
                                 :aria-describedby="$errors->has('starts_at') ? 'application-window-help starts_at-error' : 'application-window-help starts-at-limit'"
@@ -253,7 +254,7 @@
                             />
                             @unless ($errors->has('starts_at'))
                                 <p id="starts-at-limit" x-show="startsInPast" x-cloak class="text-xs text-acode-danger-dark">
-                                    El inicio debe ser a partir de la fecha y hora actuales.
+                                    La fecha de inicio debe ser igual o posterior al minuto actual
                                 </p>
                             @endunless
                         </x-form.group>
@@ -268,15 +269,15 @@
                                 x-model="endsAt"
                                 x-on:focus="refreshMinimumStart()"
                                 x-on:change="announceWindow('Cierre', $event.target.value)"
+                                data-validation-propia
                                 required
                                 accessible
                                 :aria-describedby="$errors->has('ends_at') ? 'application-window-help ends_at-error' : 'application-window-help ends-at-limit'"
                                 class="scroll-mt-24"
                             />
                             @unless ($errors->has('ends_at'))
-                                <p id="ends-at-limit" x-show="endsTooEarly" x-cloak class="text-xs text-acode-danger-dark">
-                                    El cierre debe ser posterior al inicio y a la fecha y hora actuales.
-                                </p>
+                                <p id="ends-at-limit" x-show="endsTooEarly" x-cloak class="text-xs text-acode-danger-dark"
+                                   x-text="endsBeforeStart ? 'La fecha de cierre debe ser posterior a la fecha de inicio' : 'La fecha de cierre debe ser posterior a la hora actual'"></p>
                             @endunless
                         </x-form.group>
                     </div>

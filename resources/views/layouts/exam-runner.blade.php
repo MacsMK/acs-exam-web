@@ -165,7 +165,9 @@
         let focusLossWarnings = 0;
         document.addEventListener('visibilitychange', function () {
             if (document.visibilityState === 'hidden' && !leavingForExamAction) {
-                focusLossWarnings++;
+                // Continúa desde el total del intento: cada pregunta carga una página nueva.
+                focusLossWarnings = Math.max(focusLossWarnings, Number(window.acodeIncidentCount) || 0) + 1;
+                window.acodeIncidentCount = focusLossWarnings;
                 console.warn(`A-Code Anti-Cheat: Pérdida de foco detectada (${focusLossWarnings}).`);
                 if (typeof AcodeAlert !== 'undefined') {
                     AcodeAlert.warning(
@@ -189,6 +191,7 @@
                     })
                         .then((response) => response.json().catch(() => null))
                         .then((data) => {
+                            if (data && Number.isInteger(data.incidents_count)) window.acodeIncidentCount = data.incidents_count;
                             if (data && data.cancelled === true && data.redirect_url) {
                                 if (typeof AcodeAlert !== 'undefined') {
                                     AcodeAlert.error(

@@ -32,7 +32,7 @@
             <x-form.group name="packs" field-id="packs" label="Cantidad de paquetes" required>
                 <x-form.input id="packs" name="packs" type="number" min="1" :max="$maxPacks" step="1" :value="old('packs', 1)" required />
             </x-form.group>
-            <x-subscription.card-fields />
+            <x-subscription.card-fields :recurring="false" />
             <x-button type="submit" variant="primary" loading-when="isSubmitting" x-bind:disabled="isSubmitting">Comprar créditos</x-button>
         </form>
     </x-card>

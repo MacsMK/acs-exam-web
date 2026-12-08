@@ -91,7 +91,7 @@
                 @if ($nextResetAt)
                     <p>Próxima reposición si tu plan sigue activo: <time datetime="{{ $nextResetAt->toIso8601String() }}">{{ $nextResetAt->format('d/m/Y') }} a las {{ $nextResetAt->format('H:i') }}</time>. Los créditos del ciclo no utilizados no se acumulan.</p>
                 @elseif (! $isUnlimited && $creditSummary['tier'] !== 'freemium')
-                    <p>Sin reposición programada.</p>
+                    <p>Sin reposición programada. Los créditos del ciclo no utilizados no se acumulan.</p>
                 @endif
                 @if (($creditSummary['purchased_remaining'] ?? 0) > 0)
                     <p>Incluye {{ number_format($creditSummary['purchased_remaining']) }} créditos comprados aparte, que no caducan.</p>
