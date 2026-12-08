@@ -1,6 +1,6 @@
 {{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Componente: x-subscription.card-fields (MPW-V3 §7.3, §8.5, RF-SUS-002, RF-SUS-005, ADR-058) --}}
 {{-- Campos de la tarjeta (titular, número, vencimiento y CVV) compartidos por el pago y la autorización de renovación, con el consentimiento de cargo recurrente cuando aplica. --}}
-@props(['consentRequired' => false])
+@props(['consentRequired' => false, 'recurring' => true])
 @php($demoExpiry = now()->addYears(2)->format('m/y'))
 
 <div class="space-y-2 rounded-xl border border-slate-200 bg-white p-3.5">
@@ -38,6 +38,8 @@
     </x-form.group>
 </div>
 
+{{-- La compra de créditos de IA es un pago único: no ofrece renovación automática (AiCreditPurchaseService). --}}
+@if ($recurring)
 <input type="hidden" name="authorize_recurring" value="0">
 <label class="flex min-h-12 items-start gap-3 rounded-xl border border-slate-200 bg-white p-3.5 text-sm text-slate-700">
     <input type="checkbox" name="authorize_recurring" value="1" @required($consentRequired) @checked(! $consentRequired && (string) old('authorize_recurring', '0') === '1') class="mt-0.5 h-4 w-4 shrink-0 accent-acode-tech">
@@ -46,3 +48,4 @@
         <span class="mt-1 block text-xs">Se simulará un cobro cada mes. Puedes cancelar la renovación desde Suscripción.</span>
     </span>
 </label>
+@endif

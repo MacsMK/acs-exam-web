@@ -49,7 +49,7 @@
             method="POST"
             action="{{ route('groups.update', $group) }}"
             class="space-y-6"
-        >
+         data-validation-es>
             @csrf
             @method('PUT')
             <input type="hidden" name="edit_version" value="{{ $conflict ? $group->edit_version : old('edit_version', $group->edit_version) }}">

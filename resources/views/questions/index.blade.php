@@ -180,6 +180,12 @@
                                     </span>
                                 </div>
                                 <x-progress-bar :value="$quotaPercent" :variant="$quotaPercent >= 95 ? 'danger' : 'tech'" size="sm" label="Cuota del plan utilizada" />
+                                @if (($quotaSummary['tier'] ?? null) === 'freemium')
+                                    {{-- SubscriptionLimitService cuenta en la prueba gratuita también los reactivos eliminados. --}}
+                                    <p class="text-xs text-slate-600">
+                                        En la prueba gratuita la cuota cuenta todos los reactivos registrados, incluidos los eliminados
+                                    </p>
+                                @endif
                             </div>
                         @endif
                     </x-summary-item>
@@ -597,7 +603,7 @@
                     </div>
                 </div>
 
-                <form method="POST" x-bind:action="paraphraseForm.actionUrl" class="space-y-3">
+                <form method="POST" x-bind:action="paraphraseForm.actionUrl" class="space-y-3" data-validation-es>
                     @csrf
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
@@ -680,7 +686,7 @@
                 </div>
 
                 {{-- Formulario de carga y previsualización --}}
-                <form method="POST" action="{{ route('questions.import') }}" enctype="multipart/form-data" class="space-y-4">
+                <form method="POST" action="{{ route('questions.import') }}" enctype="multipart/form-data" class="space-y-4" data-validation-es>
                     @csrf
 
                     <div>
@@ -809,9 +815,18 @@
                     </div>
 
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
-                        <span class="text-xs text-slate-500" x-show="jsReady && !importPreview.canCommit">
-                            Revisa un archivo válido para habilitar el guardado.
-                        </span>
+                        <span
+                            class="text-xs text-slate-500"
+                            x-show="jsReady && !importPreview.canCommit"
+                            x-text="(importPreview.data
+                                    && importPreview.data.error_count === 0
+                                    && importPreview.data.valid_count > 0
+                                    && !importPreview.data.quota?.is_unlimited
+                                    && importPreview.data.valid_count > (importPreview.data.quota?.remaining ?? 0))
+                                ? 'El archivo tiene ' + importPreview.data.valid_count + ' reactivos y tu plan solo permite registrar '
+                                    + (importPreview.data.quota?.remaining ?? 0) + ' más'
+                                : 'Revisa un archivo válido para habilitar el guardado'"
+                        ></span>
                         <div class="flex items-center gap-2 ml-auto">
                             <x-button type="button" variant="neutral" size="md" @click="$dispatch('close-modal', 'bulk-import-modal')">
                                 Cancelar
@@ -850,7 +865,7 @@
                         message="Asigna una materia al crear o editar tus reactivos para agruparlas aquí."
                     />
                 @else
-                    <form method="POST" action="{{ route('questions.subjects.merge') }}" class="space-y-4">
+                    <form method="POST" action="{{ route('questions.subjects.merge') }}" class="space-y-4" data-validation-es>
                         @csrf
 
                         @error('source_subject_ids')

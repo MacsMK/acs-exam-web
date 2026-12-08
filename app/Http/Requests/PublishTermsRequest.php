@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Http/Requests/PublishTermsRequest.php
  * Requerimiento:  RF-ADM-015
  * Autor:          Carranza Ortiz Armando Balam
- * Versión:        1.0.0
+ * Versión:        1.0.1
  * Fecha Creación: 23/11/2026
  * Descripción:    Valida la versión, el texto y la entrada en vigor de los términos.
  * ============================================================================
@@ -56,12 +56,12 @@ class PublishTermsRequest extends FormRequest
     {
         return [
             'version.required' => 'El campo versión es obligatorio',
-            'version.string' => 'El campo versión no tiene un formato válido',
-            'version.max' => 'El campo versión no debe exceder los 60 caracteres',
+            'version.string' => 'La versión no tiene un formato válido',
+            'version.max' => 'La versión no debe exceder los 60 caracteres',
             'version.unique' => 'La versión ya está registrada',
 
             'content.required' => 'El campo texto de los términos es obligatorio',
-            'content.string' => 'El campo texto de los términos no tiene un formato válido',
+            'content.string' => 'El texto de los términos no tiene un formato válido',
 
             'effective_at.required' => 'El campo entrada en vigor es obligatorio',
             'effective_at.date_format' => 'La fecha de entrada en vigor no tiene un formato válido',

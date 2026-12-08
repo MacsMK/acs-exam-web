@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Http/Controllers/TeacherAiCreditsController.php
  * Requerimiento:  RF-SUS-013, RF-IAR-001..014, ADR-059 (Monitor de Créditos IA)
  * Autor:          Equipo 4 (A-Code Solutions)
- * Versión:        2.0.0
+ * Versión:        2.1.0
  * Fecha Creación: 09/11/2026
  * Descripción:    Controlador Skinny para el monitor de créditos y evaluaciones
  *                 asistidas por IA, delegando la agregación a AiEvaluationService.
@@ -20,9 +20,14 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\PurchaseAiCreditsRequest;
+use App\Models\PaymentTransaction;
 use App\Models\User;
+use App\Services\AiCreditPurchaseService;
 use App\Services\AiEvaluationService;
+use DomainException;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
@@ -39,6 +44,7 @@ class TeacherAiCreditsController extends Controller
      */
     public function __construct(
         private readonly AiEvaluationService $aiEvaluationService,
+        private readonly AiCreditPurchaseService $purchases,
     ) {
     }
 
@@ -56,6 +62,65 @@ class TeacherAiCreditsController extends Controller
         return view(
             'teacher.ai-credits.index',
             $this->aiEvaluationService->getTeacherAiCreditsOverview($teacher),
+        );
+    }
+
+    /**
+     * Formulario de compra de créditos de IA adicionales (RF-IAR-008).
+     *
+     * @param Request $request Solicitud HTTP del docente autenticado.
+     * @return View|RedirectResponse
+     */
+    public function purchaseForm(Request $request): View|RedirectResponse
+    {
+        /** @var User $teacher */
+        $teacher = $request->user();
+        $package = $this->purchases->eligiblePackage($teacher);
+        if ($package === null) {
+            return to_route('teacher.ai-credits.index')
+                ->withErrors(['packs' => 'La compra de créditos está disponible para los planes Básico y Avanzado vigentes']);
+        }
+
+        return view('teacher.ai-credits.purchase', [
+            'teacher' => $teacher,
+            'package' => $package,
+            'creditsPerPack' => AiCreditPurchaseService::CREDITS_PER_PACK,
+            'pricePerPack' => AiCreditPurchaseService::PRICE_PER_PACK,
+            'maxPacks' => AiCreditPurchaseService::MAX_PACKS,
+        ]);
+    }
+
+    /**
+     * Cobra y abona los créditos comprados (RF-IAR-008).
+     *
+     * @param PurchaseAiCreditsRequest $request Solicitud validada.
+     * @return RedirectResponse
+     */
+    public function purchase(PurchaseAiCreditsRequest $request): RedirectResponse
+    {
+        /** @var User $teacher */
+        $teacher = $request->user();
+
+        try {
+            $transaction = $this->purchases->purchase(
+                $teacher,
+                (int) $request->validated('packs'),
+                $request->safe()->only(['card_holder_name', 'card_number', 'card_expiry', 'card_cvv']),
+                $request->ip(),
+                $request->userAgent(),
+            );
+        } catch (DomainException $exception) {
+            return back()->withErrors(['packs' => $exception->getMessage()]);
+        }
+
+        if ($transaction->status !== PaymentTransaction::STATUS_PAID) {
+            return back()->withInput($request->only('packs', 'card_holder_name'))
+                ->withErrors(['card_number' => $transaction->failure_message ?? 'El pago fue rechazado']);
+        }
+
+        return to_route('teacher.ai-credits.index')->with(
+            'status',
+            sprintf('Se abonaron %d créditos de IA. Folio %s', $transaction->metadata['credits'] ?? 0, $transaction->reference_code)
         );
     }
 }

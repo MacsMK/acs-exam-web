@@ -32,3 +32,19 @@ Asimismo, los requerimientos `RF-REP-005` y `RF-REP-006` exigen que el alumno pu
   - Se previene la filtración de reactivos y soluciones entre estudiantes durante ventanas de examen activas.
 - **Negativas:**
   - Los estudiantes deben esperar a que el docente concluya la etapa de recoteje para conocer su dictamen cualitativo definitivo.
+
+## Actualización del 07/12/2026 (ACT-WEB-078)
+
+`RF-REP-002` (DE-01 validado) establece que, mientras la evaluación del intento esté pendiente conforme a P-137, el estudiante
+ve únicamente «Pendiente de evaluación», sin calificaciones parciales ni estimaciones de IA. Como el requerimiento prevalece
+sobre esta decisión técnica:
+
+- Con revisión pendiente, `result-summary.blade.php` y la API muestran solo «Pendiente de evaluación» en los modos
+  `final_score`, `estimated_score` y `objective_only_pending` (commit `367fa73`). El modo `hidden` conserva la reserva hasta
+  que el docente libere los resultados.
+- En consecuencia, para el estudiante los tres primeros modos solo se distinguen por lo que ocurre después de la revisión:
+  todos muestran la calificación definitiva publicada (`RF-REP-001`, `RF-REP-004`). Las descripciones de los modos en
+  `exams/create`, `exams/edit` y `exams/configuration` se ajustaron a este comportamiento.
+- El blindaje de la retroalimentación de IA (`RF-EVA-009`, `RF-REP-006`) y el control de acceso a soluciones descritos arriba
+  no cambian.
+

@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Http/Controllers/AdminOperationsController.php
  * Requerimiento:  RF-ADM-002, RF-ADM-010, RF-ADM-011, RF-ADM-012
  * Autor:          Carranza Ortiz Armando Balam
- * Versión:        1.0.0
+ * Versión:        1.1.0
  * Fecha Creación: 23/11/2026
  * Descripción:    Presenta estados y movimientos operativos de cuentas docentes y estudiantiles.
  * ============================================================================
@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\AiCreditPurchase;
 use App\Models\AiCreditUsage;
 use App\Models\Exam;
 use App\Models\Group;
@@ -68,6 +69,9 @@ class AdminOperationsController extends Controller
             'teacher' => $teacher, 'groups' => $groups, 'exams' => $exams,
             'movements' => $movements, 'payments' => $payments, 'subscription' => $teacher->subscription,
             'credits' => $limits->getAiCreditQuotaSummary($teacher),
+            'creditCycles' => $limits->getAiCreditCycleHistory($teacher),
+            'creditPurchases' => AiCreditPurchase::where('teacher_id', $teacher->id)->with('paymentTransaction:id,reference_code')
+                ->orderByDesc('id')->limit(20)->get(),
         ]);
     }
 }

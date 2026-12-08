@@ -27,6 +27,8 @@
         validate(input) {
             const { value } = input;
             let message = '';
+            // Sujeto con artículo según la Tabla 18 del MPW-V3 §8.11 («La cantidad a sortear…»).
+            const subject = typeof window.acodeFieldSubject === 'function' ? window.acodeFieldSubject(input) : 'El valor';
             if (value !== '') {
                 const integer = input.dataset.numeric === 'integer';
                 const format = integer ? /^[0-9]+$/ : /^[0-9]+(?:[.,][0-9]{1,2})?$/;
@@ -35,11 +37,11 @@
                 const max = input.getAttribute('max');
 
                 if (number < Number(min)) {
-                    message = 'El valor debe ser mayor o igual a ' + min + '.';
+                    message = subject + ' debe ser mayor o igual que ' + min;
                 } else if (!format.test(value)) {
-                    message = integer ? 'Escribe un número entero.' : 'Escribe un número con hasta dos decimales.';
+                    message = subject + (integer ? ' debe ser un número entero' : ' debe tener como máximo dos decimales');
                 } else if (max !== null && number > Number(max)) {
-                    message = 'El valor debe ser menor o igual a ' + max + '.';
+                    message = subject + ' debe ser menor o igual que ' + max;
                 }
             }
 

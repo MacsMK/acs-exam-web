@@ -11,7 +11,7 @@
         </p>
     </div>
 
-    <form method="POST" action="{{ route('password.update') }}" class="space-y-4">
+    <form method="POST" action="{{ route('password.update') }}" class="space-y-4" data-validation-es>
         @csrf
         <input type="hidden" name="token" value="{{ $token }}">
 

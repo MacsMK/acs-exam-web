@@ -12,7 +12,7 @@ declare(strict_types=1);
  * Requerimiento:  RF-GRU-007..012, RF-GRU-017, RF-EXA-028, RF-EVA-009,
  *                 RF-REP-003, RF-REP-005, RF-REP-007
  * Autor:          Carranza Ortiz Armando Balam
- * Versión:        1.0.0
+ * Versión:        1.0.1
  * Fecha Creación: 09/11/2026
  * Descripción:    Suite de certificación normativa y funcional del módulo web
  *                 del estudiante en acs-exam-web (MPW-V3 §7 y §8, MC-V3, P-01
@@ -280,8 +280,9 @@ class StudentWebModuleComplianceTest extends TestCase
         $response = $this->actingAs($this->student)->get(route('attempts.result', $attempt));
 
         $response->assertOk();
-        // Debe mostrar insignia de pendiente
-        $response->assertSee('Pendiente de evaluación docente');
+        // Solo muestra el estado pendiente, sin puntos parciales (RF-REP-002)
+        $response->assertSee('Pendiente de evaluación');
+        $response->assertDontSee('8.50');
         // NO debe revelar la retroalimentación de IA preliminar
         $response->assertDontSee('Cumple parcialmente con la definición formal.');
         $response->assertDontSee('IA: Cumple objetivo');
@@ -437,6 +438,91 @@ class StudentWebModuleComplianceTest extends TestCase
             ->assertSee('92.75')
             ->assertSee('Exámenes 50 % + Tareas 25 % + Proyecto 15 % + Otros rubros 10 %')
             ->assertDontSee('exams*0.5');
+    }
+
+    /**
+     * Con la calificación publicada el alumno ve los puntos por apartado (RF-REP-004).
+     */
+    public function test_student_sees_points_per_section_once_published(): void
+    {
+        $section = ExamSection::create([
+            'exam_id' => $this->exam->id,
+            'title' => 'Apartado de Conceptos',
+            'question_type' => 'open',
+            'requested_quantity' => 1,
+            'sort_order' => 0,
+        ]);
+        $item = OpenItem::create(['reference_answer' => 'Respuesta de referencia.']);
+        $question = Question::create([
+            'teacher_id' => $this->teacher->id,
+            'title' => 'Pregunta Publicada',
+            'stem' => 'Explique el acoplamiento.',
+            'question_type' => 'open',
+            'default_points' => 10,
+            'default_time_seconds' => 180,
+            'questionable_type' => OpenItem::class,
+            'questionable_id' => $item->id,
+        ]);
+        $examQuestion = ExamQuestion::create([
+            'exam_id' => $this->exam->id,
+            'exam_section_id' => $section->id,
+            'question_id' => $question->id,
+            'time_limit_seconds' => 180,
+            'points_weight' => 10,
+            'sort_order' => 0,
+        ]);
+        $attempt = StudentAttempt::create([
+            'exam_id' => $this->exam->id,
+            'student_id' => $this->student->id,
+            'group_id' => $this->group->id,
+            'question_sequence_payload' => [$examQuestion->id],
+            'current_question_index' => 1,
+            'started_at' => now()->subMinutes(10),
+            'submitted_at' => now()->subMinutes(2),
+            'status' => 'submitted',
+            'objective_score' => 0.0,
+            'final_score' => 8.0,
+            'pending_ai_count' => 0,
+        ]);
+        StudentAnswer::create([
+            'student_attempt_id' => $attempt->id,
+            'exam_question_id' => $examQuestion->id,
+            'answer_payload' => 'Grado de dependencia entre módulos.',
+            'is_correct' => true,
+            'points_awarded' => 8.0,
+            'teacher_recoteje_score' => 8.0,
+        ]);
+
+        $this->actingAs($this->student)->get(route('attempts.result', $attempt))
+            ->assertOk()
+            ->assertSee('Puntos por apartado')
+            ->assertSee('Apartado de Conceptos')
+            ->assertSee('8.00 / 10.00 pts');
+    }
+
+    /**
+     * Los rubros sin calificación se identifican como pendientes, sin sustituirlos por cero (RF-REP-007).
+     */
+    public function test_student_period_identifies_pending_rubrics(): void
+    {
+        $period = EvaluationPeriod::create([
+            'group_id' => $this->group->id,
+            'name' => 'Segundo parcial',
+            'formula' => 'exams*0.5+homework*0.5',
+            'starts_at' => now()->subMonth(),
+            'ends_at' => now()->addMonth(),
+        ]);
+        StudentPeriodGrade::create([
+            'evaluation_period_id' => $period->id,
+            'student_id' => $this->student->id,
+            'exams_component' => 90.0,
+            'homework_component' => null,
+            'final_grade' => null,
+        ]);
+
+        $this->actingAs($this->student)->get(route('student.grades.show', $this->group))
+            ->assertOk()
+            ->assertSeeInOrder(['Examen (50 %):', '90.00', 'Tareas (50 %):', 'Pendiente']);
     }
 
     private function createUser(string $role): User

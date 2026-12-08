@@ -49,7 +49,7 @@
             @endif
         </p>
         @if ($fit['compatible'] && $current->scheduled_package_id === null)
-            <form class="mt-4 space-y-4" method="POST" action="{{ route('teacher.subscription.schedule-change', $package) }}">
+            <form class="mt-4 space-y-4" method="POST" action="{{ route('teacher.subscription.schedule-change', $package) }}" data-validation-es>
                 @csrf
                 <input type="hidden" name="monthly_price" value="{{ $package->monthly_price }}">
                 <input type="hidden" name="effective_at" value="{{ $current->expires_at->getTimestamp() }}">

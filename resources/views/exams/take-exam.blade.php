@@ -185,6 +185,8 @@
     @if (\Illuminate\Support\Facades\Route::has('attempts.incident'))
         <script>
             window.acodeIncidentEndpoint = @js(route('attempts.incident', $attempt));
+            // Incidencias ya registradas en el intento, para que el aviso muestre el total y no solo las de esta página.
+            window.acodeIncidentCount = @js((int) $attempt->incidents_count);
         </script>
     @endif
 @endpush

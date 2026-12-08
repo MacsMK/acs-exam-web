@@ -1,6 +1,7 @@
 {{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Componente: x-form.textarea (MPW-V3 §7.3, §8.5) --}}
 @props([
     'name' => null,
+    'id' => null,
     'rows' => 4,
     'mono' => false,
     'hasError' => false,
@@ -19,7 +20,8 @@
 @endphp
 
 <textarea
-    @if ($name) name="{{ $name }}" id="{{ $name }}" @endif
+    @if ($name) name="{{ $name }}" @endif
+    @if ($id ?? $name) id="{{ $id ?? $name }}" @endif
     rows="{{ $rows }}"
     {{ $disabled ? 'disabled' : '' }}
     {{ $attributes->merge([

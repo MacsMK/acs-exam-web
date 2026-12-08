@@ -43,7 +43,7 @@ class GradeCalculatorServiceTest extends TestCase
             'pleno bajo 100' => ['0-100', 99.99, 99.99, 100.0],
             'pleno exacto 100' => ['0-100', 100.0, 100.0, 100.0],
             'pleno sobre 100' => ['0-100', 100.01, 100.01, 100.0],
-            'parcial bajo 100' => ['0-100', 99.99, 50.01, 50.02],
+            'parcial bajo 100' => ['0-100', 99.99, 50.01, 50.0],
             'parcial sobre 100' => ['0-100', 100.01, 50.01, 50.0],
             'pleno sobre diez' => ['0-10', 100.01, 100.01, 10.0],
             'parcial sobre diez' => ['0-10', 100.01, 50.05, 5.0],

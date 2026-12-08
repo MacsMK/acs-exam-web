@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Http/Requests/SuspendTeacherSubscriptionRequest.php
  * Requerimiento:  RF-SUS-005, RF-ADM-017, RF-ADM-018
  * Autor:          Codex
- * Versión:        1.0.0
+ * Versión:        1.0.1
  * Fecha Creación: 06/12/2026
  * Descripción:    Valida la suscripción y el motivo de suspensión por impago.
  * ============================================================================
@@ -43,7 +43,7 @@ class SuspendTeacherSubscriptionRequest extends FormRequest
             'subscription_id.integer' => 'La suscripción no tiene un formato válido',
             'nonpayment_reason.required' => 'El campo motivo de suspensión por impago es obligatorio',
             'nonpayment_reason.string' => 'El motivo de suspensión por impago no tiene un formato válido',
-            'nonpayment_reason.max' => 'El campo motivo de suspensión por impago no debe exceder los 500 caracteres',
+            'nonpayment_reason.max' => 'El motivo de suspensión por impago no debe exceder los 500 caracteres',
         ];
     }
 

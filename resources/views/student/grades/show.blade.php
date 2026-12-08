@@ -62,7 +62,7 @@
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="font-mono text-base font-semibold text-acode-primary">{{ $group->formatGrade($grade->final_grade, 2) }}</span>
                                 @if ($group->passing_score !== null)
-                                    @php($isPassing = (float) $grade->final_grade >= (float) $group->passing_score)
+                                    @php $isPassing = (float) $grade->final_grade >= (float) $group->passing_score; @endphp
                                     <x-badge :variant="$isPassing ? 'accent' : 'danger'" :class="$isPassing ? '' : '!text-acode-danger-dark'">
                                         {{ $isPassing ? 'Aprobado' : 'Reprobado' }}
                                     </x-badge>
@@ -77,32 +77,33 @@
                         Fórmula de ponderación: <span class="font-semibold text-acode-ink">{{ $period->readableFormula() }}</span>
                     </p>
 
-                    @if ($grade)
+                    {{-- Rubros con su ponderación; los que aún no tienen nota se identifican como pendientes, sin sustituirlos por cero (RF-REP-007) --}}
+                    @php
+                        $componentLabels = ['exams' => 'Examen', 'homework' => 'Tareas', 'project' => 'Proyecto', 'other' => 'Otros rubros'];
+                        $periodWeights = array_filter($period->parsed_weights, static fn (float $weight): bool => $weight > 0);
+                        if ($periodWeights === []) {
+                            $periodWeights = array_filter(
+                                ['exams' => null, 'homework' => null, 'project' => null, 'other' => null],
+                                static fn ($unused, string $component): bool => $grade?->{$component . '_component'} !== null,
+                                ARRAY_FILTER_USE_BOTH,
+                            );
+                        }
+                    @endphp
+                    @if ($periodWeights !== [])
                         <div class="space-y-1.5 border-t border-slate-100 pt-3 text-xs text-slate-600">
-                            @if ($grade->exams_component !== null)
-                                <div class="flex justify-between">
-                                    <span class="text-slate-500">Examen:</span>
-                                    <span class="font-mono font-semibold text-slate-800">{{ $group->formatGrade($grade->exams_component) }}</span>
+                            @foreach ($periodWeights as $component => $weight)
+                                @php $componentValue = $grade?->{$component . '_component'}; @endphp
+                                <div class="flex justify-between gap-2">
+                                    <span class="text-slate-500">
+                                        {{ $componentLabels[$component] }}@if ($weight !== null) ({{ rtrim(rtrim(number_format($weight, 2, '.', ''), '0'), '.') }} %)@endif:
+                                    </span>
+                                    @if ($componentValue !== null)
+                                        <span class="font-mono font-semibold text-slate-800">{{ $group->formatGrade($componentValue) }}</span>
+                                    @else
+                                        <span class="font-semibold text-slate-600">Pendiente</span>
+                                    @endif
                                 </div>
-                            @endif
-                            @if ($grade->homework_component !== null)
-                                <div class="flex justify-between">
-                                    <span class="text-slate-500">Tareas:</span>
-                                    <span class="font-mono font-semibold text-slate-800">{{ $group->formatGrade($grade->homework_component) }}</span>
-                                </div>
-                            @endif
-                            @if ($grade->project_component !== null)
-                                <div class="flex justify-between">
-                                    <span class="text-slate-500">Proyecto:</span>
-                                    <span class="font-mono font-semibold text-slate-800">{{ $group->formatGrade($grade->project_component) }}</span>
-                                </div>
-                            @endif
-                            @if ($grade->other_component !== null)
-                                <div class="flex justify-between">
-                                    <span class="text-slate-500">Otros rubros:</span>
-                                    <span class="font-mono font-semibold text-slate-800">{{ $group->formatGrade($grade->other_component) }}</span>
-                                </div>
-                            @endif
+                            @endforeach
                         </div>
                     @endif
                 </x-card>

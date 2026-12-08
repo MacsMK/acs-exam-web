@@ -213,7 +213,7 @@
             method="POST"
             class="space-y-5"
             @submit="submitReview($event)"
-        >
+         data-validation-es>
             @csrf
 
             @php
@@ -371,6 +371,62 @@
                             </div>
                         @endunless
 
+                        {{-- Referencia y criterios del reactivo para la revisión docente (RF-EVA-003) --}}
+                        @php
+                            $referenceText = match ($questionType) {
+                                'open' => $questionable?->reference_answer,
+                                'code' => $questionable?->reference_solution,
+                                default => null,
+                            };
+                            $criteriaText = in_array($questionType, ['open', 'code'], true) ? $questionable?->evaluation_rubric : null;
+                            $expectedPairs = [];
+                            if ($questionType === 'matching') {
+                                $expectedLeft = collect($questionable?->left_column_payload ?? [])->pluck('text', 'id');
+                                $expectedRight = collect($questionable?->right_column_payload ?? [])->pluck('text', 'id');
+                                foreach ((array) ($questionable?->pairs_payload ?? []) as $expectedPair) {
+                                    if (! is_array($expectedPair)) {
+                                        continue;
+                                    }
+                                    $expectedPairs[] = [
+                                        'left' => (string) ($expectedLeft->get((string) ($expectedPair['left_id'] ?? '')) ?? ''),
+                                        'right' => (string) ($expectedRight->get((string) ($expectedPair['right_id'] ?? '')) ?? ''),
+                                    ];
+                                }
+                            }
+                        @endphp
+                        @if (filled($referenceText) || filled($criteriaText) || $expectedPairs !== [])
+                            <div class="space-y-3 rounded-xl border border-slate-200 bg-white p-4 text-sm">
+                                @if ($expectedPairs !== [])
+                                    <div class="space-y-1.5">
+                                        <span class="text-xs font-semibold text-slate-600">Correspondencias correctas</span>
+                                        @foreach ($expectedPairs as $expectedPair)
+                                            <div class="flex items-center gap-2 text-xs text-slate-700">
+                                                <span class="font-semibold text-acode-primary">{{ $expectedPair['left'] }}</span>
+                                                <span class="text-slate-600" aria-hidden="true">→</span>
+                                                <span class="font-medium">{{ $expectedPair['right'] }}</span>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @endif
+                                @if (filled($referenceText))
+                                    <div class="space-y-1.5">
+                                        <span class="text-xs font-semibold text-slate-600">{{ $questionType === 'code' ? 'Solución de referencia' : 'Respuesta de referencia' }}</span>
+                                        @if ($questionType === 'code')
+                                            <pre class="whitespace-pre-wrap break-words rounded-lg border border-slate-300 bg-slate-100 p-4 font-mono text-[13px] leading-5 text-acode-ink"><code>{{ $referenceText }}</code></pre>
+                                        @else
+                                            <p class="whitespace-pre-wrap break-words leading-relaxed text-slate-800">{{ $referenceText }}</p>
+                                        @endif
+                                    </div>
+                                @endif
+                                @if (filled($criteriaText))
+                                    <div class="space-y-1.5">
+                                        <span class="text-xs font-semibold text-slate-600">Criterios de evaluación</span>
+                                        <p class="whitespace-pre-wrap break-words leading-relaxed text-slate-800">{{ $criteriaText }}</p>
+                                    </div>
+                                @endif
+                            </div>
+                        @endif
+
                         @if ($hasAnswerText)
                             @php
                                 $fieldPrefix = 'review-' . $answer->id;
@@ -425,6 +481,7 @@
                                         data-review-initial="{{ $initialScore }}"
                                         data-review-server-invalid="{{ $scoreError ? 'true' : 'false' }}"
                                         @invalid="showFieldError($event)"
+                                        data-validation-propia
                                         @input="clearFieldError($event)"
                                         ::aria-invalid="fieldErrors[$el.id] || $el.dataset.reviewServerInvalid === 'true' ? 'true' : null"
                                         class="font-semibold tabular-nums aria-[invalid=true]:border-acode-danger"
@@ -453,6 +510,28 @@
                                         data-review-initial="{{ $initialNotes }}"
                                     />
                                 </x-form.group>
+
+                                @if ($teacherScore !== null)
+                                    {{-- Motivo propio de la corrección, distinto de la observación al alumno (RF-EVA-013) --}}
+                                    <x-form.group
+                                        :name="$fieldKey . '.reason'"
+                                        :field-id="$fieldPrefix . '-reason'"
+                                        label="Motivo si corriges el puntaje"
+                                        help-text="Obligatorio solo si cambias el puntaje guardado. No lo ve el alumno."
+                                        :accessible="true"
+                                        class="lg:col-span-12"
+                                    >
+                                        <x-form.input
+                                            :id="$fieldPrefix . '-reason'"
+                                            name="reviews[{{ $reviewIndex }}][reason]"
+                                            :value="old($fieldKey . '.reason')"
+                                            maxlength="500"
+                                            :disabled="! $canSubmitRecoteje"
+                                            :has-error="$errors->has($fieldKey . '.reason')"
+                                            :accessible="true"
+                                        />
+                                    </x-form.group>
+                                @endif
                             </div>
                             @php($reviewIndex++)
 

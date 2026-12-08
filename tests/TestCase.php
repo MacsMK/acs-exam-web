@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      tests/TestCase.php
  * Requerimiento:  RNF-TEC-001
  * Autor:          Calvo Sandoval Miguel Alexander
- * Versión:        1.0.0
+ * Versión:        1.0.1
  * Fecha Creación: 26/10/2026
  * Descripción:    Clase base de todas las pruebas automatizadas de PHPUnit
  *                 del proyecto.
@@ -25,7 +25,7 @@ use Egulias\EmailValidator\Validation\DNSGetRecordWrapper;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Validation\FakeDnsGetRecordWrapper;
-use Illuminate\Validation\Validator;
+use App\Validation\SpanishValidator;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -36,8 +36,8 @@ abstract class TestCase extends BaseTestCase
         $factory = $app->make('validator');
 
         $factory->fakeDnsLookups();
-        $factory->resolver(static function ($translator, $data, $rules, $messages, $attributes): Validator {
-            return new class($translator, $data, $rules, $messages, $attributes) extends Validator
+        $factory->resolver(static function ($translator, $data, $rules, $messages, $attributes): SpanishValidator {
+            return new class($translator, $data, $rules, $messages, $attributes) extends SpanishValidator
             {
                 public function validateEmail($attribute, $value, $parameters): bool
                 {

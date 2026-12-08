@@ -448,7 +448,7 @@
                             </p>
                         @else
                         <form id="create-draw-proposal" method="POST" action="{{ route('exams.proposals.generate', $exam) }}" class="space-y-4"
-                              @submit="if (drawQuantityLimit === 0) $event.preventDefault()">
+                              @submit="if (drawQuantityLimit === 0) $event.preventDefault()" data-validation-es>
                             @csrf
                             <input type="hidden" name="subject_id" :value="resolvedSubjectId">
                             <input type="hidden" name="subject_tag" :value="resolvedSubjectTag">
@@ -617,7 +617,7 @@
                         </x-search-filter>
 
                         <form id="add-manual-questions" method="POST" action="{{ route('exams.questions.manual.store', $exam) }}"
-                              class="space-y-4" @submit="if (!manualCanSubmit) $event.preventDefault()">
+                              class="space-y-4" @submit="if (!manualCanSubmit) $event.preventDefault()" data-validation-es>
                             @csrf
                             <input type="hidden" name="manual_target_mode" :value="manualTargetMode">
 
@@ -917,7 +917,7 @@
                                         method="POST"
                                         action="{{ route('exams.sections.update', [$exam, $section]) }}"
                                         class="pt-3 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end"
-                                    >
+                                     data-validation-es>
                                         @csrf
                                         @method('PUT')
                                         <input type="hidden" name="editing_section_id" value="{{ $section->id }}">

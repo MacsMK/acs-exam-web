@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Http/Requests/AttemptAnswerApiRequest.php
  * Requerimiento:  RF-EXA-032, RF-EXA-035..038
  * Autor:          Carranza Ortiz Armando Balam
- * Versión:        1.0.0
+ * Versión:        1.0.1
  * Fecha Creación: 27/10/2026
  * Descripción:    Validación de respuesta por reactivo desde la API móvil v1
  *                 con blindaje contra producto cartesiano en matching
@@ -47,8 +47,8 @@ class AttemptAnswerApiRequest extends FormRequest
             'selected_option_ids.*' => ['string'],
             'pairs' => ['sometimes', 'nullable', 'array', 'max:8'],
             'pairs.*' => ['nullable', 'string'],
-            'text' => ['sometimes', 'nullable', 'string'],
-            'code' => ['sometimes', 'nullable', 'string'],
+            'text' => ['sometimes', 'nullable', 'string', 'max:10000'],
+            'code' => ['sometimes', 'nullable', 'string', 'max:10000'],
             'given_answer' => ['nullable'],
             'time_spent_seconds' => ['nullable', 'integer', 'min:0'],
         ];
@@ -76,7 +76,7 @@ class AttemptAnswerApiRequest extends FormRequest
                 if (isset($seenRightIds[$trimmed])) {
                     $validator->errors()->add(
                         'pairs',
-                        'No se permite repetir identificadores de la columna derecha en una relación de columnas.'
+                        'No se permite repetir identificadores de la columna derecha en una relación de columnas'
                     );
 
                     return;
@@ -92,7 +92,7 @@ class AttemptAnswerApiRequest extends FormRequest
                 if (is_array($rightColumn) && $rightColumn !== [] && count($pairs) > count($rightColumn)) {
                     $validator->errors()->add(
                         'pairs',
-                        'La cantidad de pares enviados supera el tamaño de la columna derecha.'
+                        'La cantidad de pares enviados supera el tamaño de la columna derecha'
                     );
                 }
             }

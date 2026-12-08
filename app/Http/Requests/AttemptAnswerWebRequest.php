@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Http/Requests/AttemptAnswerWebRequest.php
  * Requerimiento:  RF-EXA-031, RF-EXA-033, RF-EXA-035..039
  * Autor:          Carranza Ortiz Armando Balam
- * Versión:        1.0.0
+ * Versión:        1.0.1
  * Fecha Creación: 27/10/2026
  * Descripción:    Validación de envío de respuesta en aplicación de examen
  *                 web con integridad biyectiva en relación de columnas
@@ -58,7 +58,7 @@ class AttemptAnswerWebRequest extends FormRequest
             'pairs' => ['nullable', 'array', 'max:8'],
             'pairs.*.left_id' => ['required_with:pairs', 'string', 'distinct'],
             'pairs.*.right_id' => ['nullable', 'string'],
-            'answer_text' => ['nullable', 'string'],
+            'answer_text' => ['nullable', 'string', 'max:10000'],
             'given_answer' => ['nullable'],
         ];
     }
@@ -85,7 +85,7 @@ class AttemptAnswerWebRequest extends FormRequest
                 if (isset($selectedRightIds[$rightId])) {
                     $validator->errors()->add(
                         'pairs',
-                        'No puedes repetir la misma definición de la columna derecha en múltiples conceptos.'
+                        'No puedes repetir la misma definición de la columna derecha en múltiples conceptos'
                     );
 
                     return;
@@ -103,7 +103,7 @@ class AttemptAnswerWebRequest extends FormRequest
                     if (is_array($rightColumn) && $rightColumn !== [] && count($pairs) > count($rightColumn)) {
                         $validator->errors()->add(
                             'pairs',
-                            'La cantidad de pares enviados excede la columna derecha del reactivo.'
+                            'La cantidad de pares enviados excede la columna derecha del reactivo'
                         );
                     }
                 }

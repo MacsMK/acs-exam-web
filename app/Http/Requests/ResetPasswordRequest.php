@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Http/Requests/ResetPasswordRequest.php
  * Requerimiento:  RF-AUT-016, RNF-SEG-002
  * Autor:          Equipo 4 (A-Code Solutions)
- * Versión:        1.0.0
+ * Versión:        1.0.1
  * Fecha Creación: 01/12/2026
  * Descripción:    Valida el token, correo y nueva contraseña al restablecer
  *                 el acceso desde el enlace enviado por correo (MPW-V3 Tabla
@@ -63,7 +63,7 @@ class ResetPasswordRequest extends FormRequest
             'email.max' => 'El correo electrónico no debe exceder los 255 caracteres',
 
             'password.required' => 'El campo contraseña es obligatorio',
-            'password.string' => 'El campo contraseña no tiene un formato válido',
+            'password.string' => 'La contraseña no tiene un formato válido',
             'password.min' => 'La contraseña debe tener al menos 8 caracteres',
             'password.confirmed' => 'Los campos contraseña y confirmar contraseña deben coincidir',
         ];

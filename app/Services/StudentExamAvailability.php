@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Services/StudentExamAvailability.php
  * Requerimiento:  RF-EXA-026, RF-EXA-027, RF-EXA-050, RF-EXA-051
  * Autor:          Carranza Ortiz Armando Balam
- * Versión:        1.0.0
+ * Versión:        1.1.0
  * Fecha Creación: 24/11/2026
  * Descripción:    Calcula, para el estudiante, los exámenes asignados a sus
  *                 grupos con su estado de disponibilidad, intentos usados y
@@ -118,7 +118,12 @@ class StudentExamAvailability
 
     private function describeExam(Exam $exam, ?StudentAttempt $attempt, ?CarbonInterface $deadline, CarbonInterface $now): array
     {
-        $window = $this->attempts->examWindowState($exam, $now);
+        // Programación efectiva de la aplicación en el grupo del alumno (RF-EXA-016, RF-EXA-017).
+        $groupId = $attempt?->group_id
+            ?? $exam->groups->first(fn ($group): bool => $this->attempts->examWindowState($exam->forGroup((int) $group->id), $now) === Exam::STATUS_ACTIVE)?->id
+            ?? $exam->groups->first()?->id;
+        $schedule = $exam->forGroup($groupId !== null ? (int) $groupId : null);
+        $window = $this->attempts->examWindowState($schedule, $now);
         $state = $window;
         $action = null;
         $reapplicationNumber = null;
@@ -183,8 +188,8 @@ class StudentExamAvailability
             'statusLabel' => $statusLabel,
             'statusVariant' => $statusVariant,
             'durationMinutes' => $exam->maxDurationMinutes((int) $exam->exam_questions_sum_time_limit_seconds),
-            'startsAt' => $exam->starts_at,
-            'endsAt' => $exam->ends_at,
+            'startsAt' => $schedule->starts_at,
+            'endsAt' => $schedule->ends_at,
             'attemptDeadline' => $deadline,
             'attemptEndsAt' => $editEndsAt ?? $deadline,
             'attemptHasGrace' => $attemptHasGrace,
@@ -197,9 +202,9 @@ class StudentExamAvailability
             },
             'dateOrder' => match ($state) {
                 'in_progress' => $deadline?->timestamp ?? PHP_INT_MAX,
-                Exam::STATUS_ACTIVE => $exam->ends_at?->timestamp ?? PHP_INT_MAX,
-                Exam::STATUS_SCHEDULED => $exam->starts_at?->timestamp ?? PHP_INT_MAX,
-                default => -($attempt?->submitted_at?->timestamp ?? $exam->ends_at?->timestamp ?? 0),
+                Exam::STATUS_ACTIVE => $schedule->ends_at?->timestamp ?? PHP_INT_MAX,
+                Exam::STATUS_SCHEDULED => $schedule->starts_at?->timestamp ?? PHP_INT_MAX,
+                default => -($attempt?->submitted_at?->timestamp ?? $schedule->ends_at?->timestamp ?? 0),
             },
         ];
     }

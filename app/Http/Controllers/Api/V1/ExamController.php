@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Http/Controllers/Api/V1/ExamController.php
  * Requerimiento:  RF-EXA-007, RF-EXA-026, RF-EXA-052, RF-GRU-019, RF-REP-009
  * Autor:          Calvo Sandoval Miguel Alexander
- * Versión:        1.0.0
+ * Versión:        1.1.0
  * Fecha Creación: 26/10/2026
  * Descripción:    api.v1.exams.index y api.v1.exams.progress (MPM-V3 Tabla
  *                 12). La aplicación del examen en sí (take/answers/
@@ -117,8 +117,8 @@ class ExamController extends Controller
      * Examen visto por el alumno (ADR-061). Requiere `teacher`, `groups`
      * (solo los del alumno), `studentAttempts` (solo el suyo) y el conteo
      * `exam_questions_count` ya cargados. `starts_at` y `ends_at` son la
-     * programación común del examen; cuando exista la programación por grupo
-     * (CAM-002, ACT-WEB-027) se entregará la del grupo del alumno.
+     * programación efectiva de la aplicación en el grupo del alumno
+     * (RF-EXA-016, RF-EXA-017).
      *
      * @return array<string, mixed>
      */
@@ -136,6 +136,8 @@ class ExamController extends Controller
             ? ($exam->groups->firstWhere('id', $attempt->group_id) ?? $exam->groups->first())
             : $exam->groups->first();
 
+        $window = $exam->forGroup($group !== null ? (int) $group->id : null);
+
         return [
             'id' => (string) $exam->id,
             'title' => $exam->title,
@@ -145,13 +147,13 @@ class ExamController extends Controller
                 'name' => $group->name,
                 'subject' => $group->subject,
             ],
-            'starts_at' => $exam->starts_at,
-            'ends_at' => $exam->ends_at,
+            'starts_at' => $window->starts_at,
+            'ends_at' => $window->ends_at,
             'questions_count' => (int) $exam->exam_questions_count,
             'web_only' => $exam->free_duration_minutes !== null,
             'attempts_allowed' => max(self::ATTEMPTS_PER_STUDENT, $attemptsUsed + ($isReapplicationPending ? 1 : 0)),
             'attempts_used' => $attemptsUsed,
-            'attempt_status' => $this->attemptStatus($attempt, $exam),
+            'attempt_status' => $this->attemptStatus($attempt, $window),
         ];
     }
 

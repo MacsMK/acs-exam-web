@@ -12,7 +12,7 @@ declare(strict_types=1);
  * Requerimiento:  RF-SUS-007..010, RF-GRU-014, RF-GRU-020, RNF-SEG-003,
  *                 RNF-SEG-004
  * Autor:          Equipo de Ingeniería (A-Code Solutions)
- * Versión:        1.1.0
+ * Versión:        1.2.0
  * Fecha Creación: 08/11/2026
  * Descripción:    Servicio de dominio encargado de auditar y hacer cumplir
  *                 las cotas de suscripción SaaS, bloqueo pesimista contra
@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 use App\Exceptions\SubscriptionLimitExceededException;
+use App\Models\AiCreditPurchase;
 use App\Models\AiCreditUsage;
 use App\Models\Exam;
 use App\Models\Group;
@@ -638,7 +639,9 @@ class SubscriptionLimitService
         $hasNextCycle = $subscription?->expires_at === null
             || $subscription->expires_at->gt($cycleEnd)
             || ($subscription->renewsAutomatically() && ! $subscription->isInRenewalGracePeriod());
-        $remaining = max(0, $limit - $used);
+        // Los créditos comprados aparte se suman al saldo y se usan después de la cuota del ciclo (RF-IAR-008).
+        $purchased = $this->purchasedCreditsRemaining($teacher);
+        $remaining = max(0, $limit - $used) + $purchased;
         $percent = min(100, (int) round(($used / max(1, $limit)) * 100));
         $variant = $percent >= 75 ? 'warning' : 'tech';
 
@@ -656,6 +659,7 @@ class SubscriptionLimitService
             'cycle_starts_at' => $cycleStart,
             'cycle_ends_at' => $cycleEnd,
             'next_reset_at' => $hasNextCycle ? $cycleEnd : null,
+            'purchased_remaining' => $purchased,
         ];
     }
 
@@ -724,6 +728,101 @@ class SubscriptionLimitService
                 $summary['tier']
             );
         }
+    }
+
+    /**
+     * Saldo de créditos de IA comprados aparte del paquete (RF-IAR-008).
+     *
+     * @param User $teacher Cuenta docente titular.
+     * @return int Créditos comprados pendientes de usar.
+     */
+    public function purchasedCreditsRemaining(User $teacher): int
+    {
+        return (int) AiCreditPurchase::query()->where('teacher_id', $teacher->id)->sum('credits_remaining');
+    }
+
+    /**
+     * Descuenta un crédito comprado cuando el consumo del ciclo ya superó la cuota
+     * del paquete. Se usa primero la compra más antigua (RF-IAR-008; DE-03, acuerdo
+     * del 07/12/2026). Debe llamarse dentro de la transacción del consumo.
+     *
+     * @param User $teacher Cuenta docente titular.
+     * @return void
+     */
+    public function consumePurchasedCreditIfCycleExhausted(User $teacher): void
+    {
+        try {
+            $package = $this->resolveActivePackage($teacher);
+        } catch (SubscriptionLimitExceededException) {
+            return;
+        }
+        if ($package === null || $package->ai_requests_limit === null) {
+            return;
+        }
+
+        $summary = $this->getAiCreditQuotaSummary($teacher);
+        $cycleUsed = (int) $summary['used'];
+        if ($cycleUsed <= (int) $package->ai_requests_limit) {
+            return;
+        }
+
+        $purchase = AiCreditPurchase::query()
+            ->where('teacher_id', $teacher->id)
+            ->where('credits_remaining', '>', 0)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->first();
+        $purchase?->decrement('credits_remaining');
+    }
+
+    /**
+     * Abonos mensuales de créditos de IA por ciclo, del más reciente al más antiguo
+     * (RF-IAR-009, RF-ADM-010). Cada ciclo abona la cuota del paquete; los créditos
+     * no utilizados no se acumulan al siguiente ciclo (DE-03, acuerdo del 07/12/2026).
+     *
+     * @param User $teacher Cuenta docente titular.
+     * @param int $maxCycles Cantidad máxima de ciclos a devolver.
+     * @return list<array{starts_at: CarbonInterface, ends_at: CarbonInterface, credited: int, used: int, unused: int, is_current: bool}>
+     */
+    public function getAiCreditCycleHistory(User $teacher, int $maxCycles = 12): array
+    {
+        try {
+            $package = $this->resolveActivePackage($teacher);
+        } catch (SubscriptionLimitExceededException) {
+            return [];
+        }
+
+        $anchor = $teacher->subscription?->starts_at;
+        if ($package === null || $package->ai_requests_limit === null || $anchor === null) {
+            return [];
+        }
+
+        $now = now();
+        $limit = (int) $package->ai_requests_limit;
+        $cycles = [];
+        for ($index = 0; $index < 240; $index++) {
+            $start = $anchor->copy()->addMonthsNoOverflow($index);
+            if ($start->gt($now)) {
+                break;
+            }
+            $end = $anchor->copy()->addMonthsNoOverflow($index + 1);
+            $used = (int) AiCreditUsage::query()
+                ->where('teacher_id', $teacher->id)
+                ->where('status', AiCreditUsage::STATUS_CONSUMED)
+                ->where('created_at', '>=', $start)
+                ->where('created_at', '<', $end)
+                ->sum('credits_consumed');
+            $cycles[] = [
+                'starts_at' => $start,
+                'ends_at' => $end,
+                'credited' => $limit,
+                'used' => $used,
+                'unused' => max(0, $limit - $used),
+                'is_current' => $now->gte($start) && $now->lt($end),
+            ];
+        }
+
+        return array_slice(array_reverse($cycles), 0, $maxCycles);
     }
 
     /**

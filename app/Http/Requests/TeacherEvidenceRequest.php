@@ -33,7 +33,7 @@ abstract class TeacherEvidenceRequest extends FormRequest
     // Compartido con el atributo HTML pattern. Admite nombres como «CBTis N° 122».
     public const INSTITUTION_PATTERN = '(?=.*\p{L})[\p{L}\p{M}\p{N}\p{Zs}\p{P}&+°№]+';
 
-    public const INSTITUTION_FORMAT_MESSAGE = 'El campo institución educativa no tiene un formato válido';
+    public const INSTITUTION_FORMAT_MESSAGE = 'La institución educativa no tiene un formato válido';
 
     public const INSTITUTION_REQUIRED_MESSAGE = 'El campo institución educativa es obligatorio';
 
@@ -65,7 +65,7 @@ abstract class TeacherEvidenceRequest extends FormRequest
             'institution_name.required_without' => self::INSTITUTION_REQUIRED_MESSAGE,
             'institution_name.string' => self::INSTITUTION_FORMAT_MESSAGE,
             'institution_name.regex' => self::INSTITUTION_FORMAT_MESSAGE,
-            'institution_name.max' => 'El campo institución educativa no debe exceder los 150 caracteres',
+            'institution_name.max' => 'La institución educativa no debe exceder los 150 caracteres',
             'educational_level.string' => 'El nivel educativo no tiene un formato válido',
             'educational_level.in' => 'La opción seleccionada en nivel educativo no es válida',
             'professional_license.string' => 'La cédula profesional no tiene un formato válido',

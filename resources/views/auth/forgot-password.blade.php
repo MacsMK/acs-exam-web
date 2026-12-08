@@ -41,6 +41,3 @@
     </div>
 @endsection
 
-@push('scripts')
-    <script src="{{ asset('js/form-validation.js') }}" defer></script>
-@endpush

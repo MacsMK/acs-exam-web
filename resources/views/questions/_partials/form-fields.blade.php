@@ -784,7 +784,6 @@
 
 @once
     @push('scripts')
-        <script src="{{ asset('js/form-validation.js') }}" defer></script>
         <script>
             window.acodeQuestionForm = function (config) {
                 let uidCounter = 1;

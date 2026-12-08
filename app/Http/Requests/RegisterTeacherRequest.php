@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Http/Requests/RegisterTeacherRequest.php
  * Requerimiento:  RF-AUT-001, RF-AUT-011, ADR-057
  * Autor:          Equipo 4 (A-Code Solutions)
- * Versión:        2.0.0
+ * Versión:        2.0.1
  * Fecha Creación: 26/10/2026
  * Descripción:    Valida el alta de una cuenta docente con acreditación
  *                 híbrida obligatoria: canje de código institucional vigente
@@ -97,7 +97,7 @@ class RegisterTeacherRequest extends TeacherEvidenceRequest
             'phone.regex' => 'El teléfono debe contener 10 dígitos',
 
             'password.required' => 'El campo contraseña es obligatorio',
-            'password.string' => 'El campo contraseña no tiene un formato válido',
+            'password.string' => 'La contraseña no tiene un formato válido',
             'password.min' => 'La contraseña debe tener al menos 8 caracteres',
             'password.confirmed' => 'Los campos contraseña y confirmar contraseña deben coincidir',
 

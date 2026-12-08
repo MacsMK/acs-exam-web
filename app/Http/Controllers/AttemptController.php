@@ -13,7 +13,7 @@ declare(strict_types=1);
  *                 RF-EXA-045, RF-EXA-048, RF-EXA-049, RF-EXA-053, RF-REP-005,
  *                 RNF-CON-003
  * Autor:          Calvo Sandoval Miguel Alexander
- * Versión:        1.0.1
+ * Versión:        1.0.2
  * Fecha Creación: 26/10/2026
  * Descripción:    Versión web (sesión) de la aplicación de examen (MPW-V3
  *                 §5.6, §6.1, §6.3): delega a AttemptService y bloquea envíos
@@ -232,11 +232,18 @@ class AttemptController extends Controller
         }
 
         $attempt->load('exam', 'answers.examQuestion.question', 'group.teacher');
+        $summary = $this->studentResultService->buildWebResultSummary($attempt);
+
+        // Los puntos por apartado solo se muestran con la calificación publicada (RF-REP-004).
+        $sections = $summary['grade']['status'] === 'published'
+            ? ($this->studentResultService->detail($attempt)['sections'] ?? [])
+            : [];
 
         return view('exams.result-summary', [
             'attempt' => $attempt,
             'reviewAvailable' => $this->studentResultService->reviewIsAvailable($attempt),
-            'summary' => $this->studentResultService->buildWebResultSummary($attempt),
+            'summary' => $summary,
+            'sections' => $sections,
         ]);
     }
 

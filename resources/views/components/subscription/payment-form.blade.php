@@ -23,7 +23,7 @@
         @submit="beginPayment($event)"
         aria-labelledby="subscription-payment-title"
         class="space-y-5"
-    >
+     data-validation-es>
         @csrf
         @if ($onboarding)
             <input type="hidden" name="onboarding_overlay" value="1">

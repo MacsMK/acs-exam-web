@@ -67,7 +67,7 @@
             return this.weights.every(weight => weight !== null) && this.total === 10000;
         },
         get weightHint() {
-            if (this.weights.some(weight => weight === null)) return 'Captura valores de 0 a 100 con hasta dos decimales.';
+            if (this.weights.some(weight => weight === null)) return 'Las ponderaciones deben estar entre 0 y 100 y tener como máximo dos decimales';
 
             const remaining = 10000 - this.total;
             return remaining > 0 ? 'Faltan ' + (remaining / 100) + ' % para completar el total.'
@@ -115,6 +115,14 @@
                 <x-icon name="arrowLeft" class="w-4 h-4" />
                 {{ $catalogUrl ? 'Volver a calificaciones' : 'Volver al grupo' }}
             </x-button>
+
+            @if (count($periods) > 0)
+                {{-- Exportación del conjunto de periodos con la calificación final (RF-REP-014) --}}
+                <x-button :href="route('groups.periods.export', $group)" variant="secondary" size="md" class="whitespace-nowrap">
+                    <x-icon name="downloadReport" class="w-4 h-4" />
+                    Descargar todos los periodos
+                </x-button>
+            @endif
 
             @unless ($group->is_closed)
                 <x-button :href="route('groups.final-plan', $group)" variant="secondary" size="md" class="whitespace-nowrap">
@@ -201,7 +209,7 @@
                 </x-slot:actions>
 
                 <form method="POST" action="{{ route('groups.periods.store', [$group, ...$catalogContext]) }}" class="space-y-5"
-                      x-ref="createPeriodForm" @submit="if (saving) $event.preventDefault(); else saving = true">
+                      x-ref="createPeriodForm" @submit="if (saving) $event.preventDefault(); else saving = true" data-validation-es>
                     @csrf
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">

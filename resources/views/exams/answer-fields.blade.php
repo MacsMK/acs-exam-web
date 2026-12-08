@@ -50,6 +50,7 @@
             <x-form.textarea
                 name="answer_text"
                 rows="6"
+                maxlength="10000"
                 placeholder="Escribe tu argumentación pedagógica aquí…"
             >{{ is_string($draft ?? null) ? $draft : '' }}</x-form.textarea>
         </x-form.group>
@@ -72,6 +73,7 @@
             <x-form.textarea
                 name="answer_text"
                 rows="10"
+                maxlength="10000"
                 :mono="true"
                 data-starter="{{ $current['question']['starter_code'] }}"
                 onpaste="return false;"

@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      tests/Feature/Api/ApiErrorMessagesTest.php
  * Requerimiento:  RNF-SEG-010
  * Autor:          Meneses Mendoza Elizabeth (A-Code Solutions)
- * Versión:        1.0.0
+ * Versión:        1.0.1
  * Fecha Creación: 05/12/2026
  * Descripción:    Verifica que la API v1 responda en español, sin claves de
  *                 traducción ni nombres internos de modelos, en rutas
@@ -95,11 +95,11 @@ class ApiErrorMessagesTest extends TestCase
 
         $this->postJson('/api/v1/devices', ['token' => ['x'], 'platform' => 'android'])
             ->assertUnprocessable()
-            ->assertJsonPath('message', 'El campo token del dispositivo no tiene un formato válido');
+            ->assertJsonPath('message', 'El token del dispositivo no tiene un formato válido');
 
         $this->postJson('/api/v1/exams/take', ['exam_id' => 'abc'])
             ->assertUnprocessable()
-            ->assertJsonPath('message', 'El campo examen debe ser un número entero');
+            ->assertJsonPath('message', 'El examen debe ser un número entero');
     }
 
     /**

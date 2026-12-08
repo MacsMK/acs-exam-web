@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      tests/Feature/GradePlanComplianceTest.php
  * Requerimiento:  RF-CAL-006 a 008, 010 y 011, 013, 015, 016 y 018 a 020, 023 a 025 y 028, RF-REP-008 y 017
  * Autor:          Carranza Ortiz Armando Balam
- * Versión:        1.0.0
+ * Versión:        1.0.1
  * Fecha Creación: 23/11/2026
  * Descripción:    Verifica configuración, correcciones, resultados y avisos con datos sintéticos.
  * ============================================================================
@@ -178,9 +178,11 @@ class GradePlanComplianceTest extends TestCase
         $this->plan($this->first, $cfg + ['previous' => [$this->first->id => 50]])->assertSessionHasErrors('previous');
         $this->plan($this->first, $cfg + ['previous' => [$this->second->id => 50]])->assertSessionHasErrors('previous');
         $this->plan($this->second, $cfg + ['previous' => [$this->first->id => 50]])->assertSessionHasNoErrors();
+        // Sin unidad de captura definida, la captura manual en 0–10 no está disponible.
+        config(['grading.manual_input_for_ten' => null]);
         $this->capture($this->first, ['homework_component' => 8])->assertSessionHasErrors('grades.0.homework_component');
         $this->assertDatabaseCount('acs_student_period_grades', 0);
-        // La unidad solo se selecciona en este escenario sintético.
+        // Unidad acordada el 07/12/2026: la escala del grupo.
         config(['grading.manual_input_for_ten' => 'group_scale']);
         $this->capture($this->first, ['homework_component' => 8])->assertSessionHasNoErrors();
         $route = route('student.grades.show', $this->group);
@@ -263,12 +265,16 @@ class GradePlanComplianceTest extends TestCase
      *
      * @return void
      */
-    public function test_inverse_conversion_is_exact_and_legacy_fractions_require_a_policy(): void
+    public function test_inverse_conversion_is_exact_and_legacy_fractions_are_rounded(): void
     {
         $this->capture($this->first, ['homework_component' => '85.25'])->assertSessionHasNoErrors();
-        $this->postFinal(['scale' => '0-100', 'minimum' => 60])->assertSessionHasErrors('scale');
-        $this->postFinal(['scale' => '0-10', 'minimum' => 6])->assertSessionHasErrors('scale');
         $this->assertEquals('85.25', $this->first->studentGrades()->sole()->final_grade);
+        // Las notas históricas (0–100) se convierten con redondeo tras confirmar (DE-03, acuerdo del 07/12/2026).
+        $confirmation = $this->postFinal(['scale' => '0-10', 'minimum' => 6])->assertOk()->viewData('confirmation');
+        $this->postFinal(['scale' => '0-10', 'minimum' => 6, 'confirmation' => $confirmation])->assertRedirect();
+        $converted = $this->first->studentGrades()->sole();
+        $this->assertEquals('8.53', $converted->homework_component);
+        $this->assertEquals('8.53', $converted->final_grade);
 
         $this->group = Group::create(['teacher_id' => $this->teacher->id, 'name' => 'Conversión exacta', 'access_folio' => 'DECIMAL2']);
         $this->group->students()->attach($this->student, ['joined_at' => now()]);
@@ -284,11 +290,11 @@ class GradePlanComplianceTest extends TestCase
     }
 
     /**
-     * Comprueba los límites de la escala y una media que requiere decidir el redondeo.
+     * Comprueba los límites de la escala y el redondeo de una media a la precisión del grupo.
      *
      * @return void
      */
-    public function test_ambiguous_rounding_is_not_published_and_threshold_is_validated(): void
+    public function test_rounding_follows_the_group_scale_and_threshold_is_validated(): void
     {
         $this->postFinal(['scale' => '0-10', 'minimum' => 11])->assertSessionHasErrors('minimum');
         $this->postFinal(['scale' => '0-100', 'minimum' => '80.5'])->assertSessionHasErrors('minimum');
@@ -296,8 +302,9 @@ class GradePlanComplianceTest extends TestCase
         $this->capture($this->first, ['homework_component' => '80.5'])->assertSessionHasErrors('grades.0.homework_component');
         $this->plan($this->first, ['components' => ['exams' => 0,'homework' => 50,'project' => 50,'other' => 0]])->assertSessionHasNoErrors();
         $this->capture($this->first, ['homework_component' => 80, 'project_component' => 81])->assertSessionHasNoErrors();
+        // 80.5 en escala 0–100 se redondea a entero con la mitad hacia arriba (DE-03, acuerdo del 07/12/2026).
         $results = app(GroupGradeResults::class)->calculate($this->group->fresh());
-        $this->assertNull($results['finals'][$this->student->id]);
-        $this->actingAs($this->student)->get(route('student.grades.show', $this->group))->assertDontSee('Definitiva ·');
+        $this->assertSame('81.00', $results['finals'][$this->student->id]);
+        $this->actingAs($this->student)->get(route('student.grades.show', $this->group))->assertSee('Definitiva · 81 · Aprobada');
     }
 }

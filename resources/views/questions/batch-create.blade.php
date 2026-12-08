@@ -602,7 +602,6 @@
     </div>
 
     @push('scripts')
-        <script src="{{ asset('js/form-validation.js') }}" defer></script>
         <script>
             window.acodeBatchCreator = function (config) {
                 let uidCounter = 1;

@@ -70,30 +70,20 @@
                     @endif
                 </x-summary-item>
             </x-summary-list>
-        @elseif ($grade['status'] === 'pending' && $summary['visibilityMode'] === 'estimated_score')
-            {{-- Modo estimated_score: muestra puntaje preliminar sin exponer ai_feedback (ADR-050) --}}
-            <x-summary-list>
-                <x-summary-item label="Calificación preliminar estimada" :value="number_format((float) $summary['preliminaryScore'], 2)" />
-                <x-summary-item label="Puntaje objetivo" :value="number_format($summary['objectiveScoreRaw'], 2) . ' pts'" />
-                <x-summary-item label="Estado de la evaluación" compact>
-                    <x-slot:valueSlot><x-badge variant="warning">Pendiente de evaluación docente</x-badge></x-slot:valueSlot>
-                    Esta calificación es preliminar y está sujeta a validación docente.
-                </x-summary-item>
-            </x-summary-list>
         @elseif ($grade['status'] === 'pending')
-            {{-- Modo objective_only_pending o final_score con revisión pendiente --}}
+            {{-- Con la revisión pendiente solo se informa el estado, sin puntajes parciales ni estimaciones de IA (RF-REP-002, RF-EVA-009) --}}
             <x-summary-list>
-                <x-summary-item label="Puntaje Objetivo Registrado" :value="number_format($summary['objectiveScoreRaw'], 2) . ' pts'" />
                 <x-summary-item label="Estado de la evaluación" compact>
-                    <x-slot:valueSlot><x-badge variant="warning">Pendiente de evaluación docente</x-badge></x-slot:valueSlot>
-                    @if ($summary['pendingAiCount'] > 0)
-                        {{ $summary['pendingAiCount'] }} {{ $summary['pendingAiCount'] === 1 ? 'reactivo en revisión' : 'reactivos en revisión' }}.
-                    @endif
+                    <x-slot:valueSlot><x-badge variant="warning">Pendiente de evaluación</x-badge></x-slot:valueSlot>
+                    La calificación se mostrará cuando el docente concluya la revisión.
                 </x-summary-item>
             </x-summary-list>
         @elseif ($grade['status'] === 'published')
             <x-summary-list>
-                <x-summary-item label="Calificación Definitiva" :value="number_format($grade['score'], 2) . ' / ' . $grade['scaleMax']" />
+                <x-summary-item
+                    label="Calificación Definitiva"
+                    :value="number_format($grade['score'], (int) $grade['scaleMax'] === 100 ? 0 : 2) . ' / ' . $grade['scaleMax']"
+                />
                 <x-summary-item label="Dictamen de acreditación" compact>
                     <x-slot:valueSlot>
                         <x-badge :variant="$grade['variant']" :class="$grade['variant'] === 'danger' ? '!text-acode-danger-dark' : ''">
@@ -105,8 +95,25 @@
         @endif
     </x-card>
 
-    {{-- Nivel 3: Desglose Detallado por Reactivo (si no está oculto) --}}
-    @if (in_array($grade['status'], ['pending', 'published'], true))
+    {{-- Nivel 3: Puntos por apartado y desglose por reactivo, solo con la calificación publicada (RF-REP-002, RF-REP-004) --}}
+    @if ($grade['status'] === 'published')
+        @if ($sections !== [])
+            <div class="space-y-4">
+                <x-section-header
+                    title="Puntos por apartado"
+                    subtitle="Puntos obtenidos en cada apartado del examen."
+                    :institutional="true"
+                />
+                <x-card padding="p-5">
+                    <x-summary-list>
+                        @foreach ($sections as $section)
+                            <x-summary-item :label="$section['title']" :value="number_format((float) $section['points_earned'], 2) . ' / ' . number_format((float) $section['points_possible'], 2) . ' pts'" />
+                        @endforeach
+                    </x-summary-list>
+                </x-card>
+            </div>
+        @endif
+
         <div class="space-y-4">
             <x-section-header
                 title="Desglose de Reactivos"

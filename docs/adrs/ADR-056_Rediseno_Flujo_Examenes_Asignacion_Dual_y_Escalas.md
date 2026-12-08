@@ -34,6 +34,9 @@ La auditoría integral del módulo de exámenes docentes identificó cuellos de 
 3. **Activación Integral de los 4 Modos de `result_visibility_mode` (`ADR-050`):**
    - `'final_score'`: publica `final_score` inmediatamente cuando no queden evaluaciones pendientes de IA.
    - `'estimated_score'` y `'objective_only_pending'`: retienen `final_score = null` y contabilizan en `pending_ai_count` cualquier respuesta `open` o `code` con `teacher_recoteje_score === null` hasta que el docente concluya el recoteje, manteniendo blindado `ai_feedback` (`ADR-050`).
+   - **Actualización del 07/12/2026 (`RF-REP-002`, ACT-WEB-078):** mientras la revisión esté pendiente, el estudiante ve únicamente
+     «Pendiente de evaluación» en `final_score`, `estimated_score` y `objective_only_pending`; ninguno muestra puntaje objetivo ni
+     estimado. Ver la actualización de `ADR-050`.
    - `'hidden'`: `StudentResultService::isPending()` devuelve `true` y `reviewIsAvailable()` devuelve `false` de manera estricta hasta que el docente libere los resultados (`PATCH exams/{exam}/visibilidad-resultados` → `exams.results.release`).
 
 4. **Checklist Pre-Publicación 5/5, Ciclo de Vida y Cuotas SaaS:**
@@ -55,3 +58,10 @@ La auditoría integral del módulo de exámenes docentes identificó cuellos de 
   2. Incorporar el flujo de armado dual (sorteo con conteo real + selección manual) y edición/eliminación de apartados (`MPW-V2`).
   3. Especificar la regla matemática de ponderación base `100.00` y la conversión de la fracción obtenida al máximo de escala.
   4. Documentar las acciones de ciclo de vida post-publicación (despublicar con 0 intentos, cerrar anticipadamente y liberar resultados ocultos).
+
+## Actualización del 07/12/2026: escala 0-100 sin decimales (ACT-WEB-078)
+
+`RF-EXA-011` y `RF-CAL-010` definen la escala 0-100 «sin decimales», y el acuerdo `ACU-009` (DE-03) fija el redondeo al valor
+más cercano con las mitades hacia arriba. `GradeCalculatorService::normalizeScoreForExam()` redondea a entero la calificación
+de los exámenes en escala 0-100; la escala 0-10 conserva dos decimales. Las calificaciones calculadas antes del cambio se
+actualizan cuando se recalculan.

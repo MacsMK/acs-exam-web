@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Http/Requests/AssignTeacherPackageRequest.php
  * Requerimiento:  RF-ADM-006, RF-SUS-004
  * Autor:          Equipo 4 (A-Code Solutions)
- * Versión:        1.0.0
+ * Versión:        1.0.1
  * Fecha Creación: 18/11/2026
  * Descripción:    Valida la asignación manual de paquete SaaS y estado de
  *                 pago para una cuenta docente desde el portal
@@ -74,7 +74,7 @@ class AssignTeacherPackageRequest extends FormRequest
 
             'payment_reference.required_if' => 'El campo folio de pago es obligatorio',
             'payment_reference.string' => 'El folio de pago no tiene un formato válido',
-            'payment_reference.max' => 'El campo folio de pago no debe exceder los 32 caracteres',
+            'payment_reference.max' => 'El folio de pago no debe exceder los 32 caracteres',
 
             'notes.string' => 'El campo notas no tiene un formato válido',
             'notes.max' => 'El campo notas no debe exceder los 255 caracteres',

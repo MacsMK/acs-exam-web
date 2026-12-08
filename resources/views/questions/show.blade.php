@@ -340,7 +340,7 @@
                     <form method="POST" action="{{ route('questions.paraphrase.store', $question) }}" class="space-y-3"
                         @submit="if (saving || matchesOriginal) { $event.preventDefault() } else { saving = true }"
                         @pageshow.window="saving = false"
-                    >
+                     data-validation-es>
                         @csrf
                         <div>
                             <label for="stem" class="mb-1.5 block text-sm font-medium text-slate-800">Redacción alternativa</label>

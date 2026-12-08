@@ -9,7 +9,7 @@
         <p class="text-xs text-slate-500 mt-1">Ingresa tus credenciales oficiales para acceder a la plataforma.</p>
     </div>
 
-    <form method="POST" action="{{ route('auth.login.store') }}" class="space-y-4">
+    <form method="POST" action="{{ route('auth.login.store') }}" class="space-y-4" data-validation-es>
         @csrf
 
         {{-- Correo Electrónico Institucional --}}

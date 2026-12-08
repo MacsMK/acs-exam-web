@@ -131,6 +131,11 @@
                 return Boolean(this.startsAt && this.startsAt < this.minimumStart);
             },
 
+            // Distingue el motivo para mostrar el mismo mensaje que el servidor (ExamStoreRequest).
+            get endsBeforeStart() {
+                return Boolean(this.endsAt && this.startsAt && this.endsAt <= this.startsAt);
+            },
+
             get endsTooEarly() {
                 return Boolean(this.endsAt && this.endsAt < this.minimumEnd);
             },

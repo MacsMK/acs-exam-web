@@ -12,7 +12,7 @@ declare(strict_types=1);
  * Requerimiento:  RF-IAR-001..014, RF-EVA-004..013, RNF-PRI-001, RNF-CON-002,
  *                 ADR-059
  * Autor:          Equipo 4 (A-Code Solutions)
- * Versión:        1.1.0
+ * Versión:        1.2.0
  * Fecha Creación: 19/11/2026
  * Descripción:    Servicio de dominio transaccional que orquesta la evaluación
  *                 asistida por IA bajo demanda (individual y en lote), el
@@ -418,6 +418,8 @@ class AiEvaluationService
                     'model_used' => $modelUsed,
                     'status' => AiCreditUsage::STATUS_CONSUMED,
                 ]);
+                // Si la cuota del ciclo ya se agotó, el crédito sale de los comprados aparte (RF-IAR-008).
+                $this->subscriptionLimitService->consumePurchasedCreditIfCycleExhausted($lockedTeacher);
 
                 AuditLog::create([
                     'user_id' => $lockedTeacher->id,

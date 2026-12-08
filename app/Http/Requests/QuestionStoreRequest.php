@@ -119,7 +119,7 @@ class QuestionStoreRequest extends FormRequest
             if ($normalizedStem !== '' && $normalized === $normalizedStem) {
                 $validator->errors()->add(
                     "initial_paraphrases.{$index}",
-                    'La paráfrasis inicial no puede ser equivalente al enunciado principal.'
+                    'La paráfrasis inicial no puede ser equivalente al enunciado principal'
                 );
                 continue;
             }
@@ -127,7 +127,7 @@ class QuestionStoreRequest extends FormRequest
             if (isset($seen[$normalized])) {
                 $validator->errors()->add(
                     "initial_paraphrases.{$index}",
-                    'Las paráfrasis iniciales no pueden ser equivalentes entre sí.'
+                    'Las paráfrasis iniciales no pueden ser equivalentes entre sí'
                 );
                 continue;
             }

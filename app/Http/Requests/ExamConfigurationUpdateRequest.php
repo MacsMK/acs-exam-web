@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      app/Http/Requests/ExamConfigurationUpdateRequest.php
  * Requerimiento:  RF-EXA-009..019
  * Autor:          Equipo 4 (A-Code Solutions)
- * Versión:        1.2.0
+ * Versión:        1.3.0
  * Fecha Creación: 09/11/2026
  * Descripción:    Validación formal para la configuración de tiempos,
  *                 ponderaciones decimales exactas (100.00), ventana horaria,
@@ -85,6 +85,10 @@ class ExamConfigurationUpdateRequest extends FormRequest
                 'distinct',
                 Rule::exists('acs_groups', 'id')->where('teacher_id', $teacherId),
             ],
+            'group_windows' => ['sometimes', 'array'],
+            'group_windows.*' => ['array:starts_at,ends_at'],
+            'group_windows.*.starts_at' => ['nullable', 'date'],
+            'group_windows.*.ends_at' => ['nullable', 'date'],
             'questions' => ['required', 'array', 'min:1'],
             'questions.*.points_weight' => ['required', 'numeric', 'min:0.01', 'max:100'],
             'questions.*.time_limit_seconds' => ['required', 'integer', 'min:1'],
@@ -151,6 +155,29 @@ class ExamConfigurationUpdateRequest extends FormRequest
                 $this->validateExamWindowChanges($validator, $exam);
             }
 
+            // Programación propia de cada aplicación dentro de la común (RF-EXA-016, RF-EXA-017;
+            // DE-03, acuerdo del 07/12/2026).
+            $commonStart = $this->submittedWindowDate($validator, 'starts_at') ?? $exam->starts_at;
+            $commonEnd = $this->submittedWindowDate($validator, 'ends_at') ?? $exam->ends_at;
+            foreach ((array) $this->input('group_windows', []) as $groupKey => $window) {
+                if (! is_array($window)) {
+                    continue;
+                }
+                $start = filled($window['starts_at'] ?? null) && strtotime((string) $window['starts_at']) !== false
+                    ? \Illuminate\Support\Carbon::parse((string) $window['starts_at']) : null;
+                $end = filled($window['ends_at'] ?? null) && strtotime((string) $window['ends_at']) !== false
+                    ? \Illuminate\Support\Carbon::parse((string) $window['ends_at']) : null;
+                if ($start !== null && $end !== null && $end->lte($start)) {
+                    $validator->errors()->add("group_windows.{$groupKey}.ends_at", 'La hora límite del grupo debe ser posterior a su apertura');
+                }
+                if ($start !== null && (($commonStart !== null && $start->lt($commonStart)) || ($commonEnd !== null && $start->gte($commonEnd)))) {
+                    $validator->errors()->add("group_windows.{$groupKey}.starts_at", 'La apertura del grupo debe quedar dentro de la programación común del examen');
+                }
+                if ($end !== null && (($commonEnd !== null && $end->gt($commonEnd)) || ($commonStart !== null && $end->lte($commonStart)))) {
+                    $validator->errors()->add("group_windows.{$groupKey}.ends_at", 'La hora límite del grupo debe quedar dentro de la programación común del examen');
+                }
+            }
+
             // 4. Validar que los grupos seleccionados estén abiertos o ya asignados al examen
             $submittedGroups = $this->input('group_ids');
             if ($teacherId !== null && is_array($submittedGroups) && $submittedGroups !== []) {
@@ -189,6 +216,9 @@ class ExamConfigurationUpdateRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'group_windows.*.array' => 'La programación del grupo no tiene un formato válido',
+            'group_windows.*.starts_at.date' => 'La apertura del grupo no tiene un formato válido',
+            'group_windows.*.ends_at.date' => 'La hora límite del grupo no tiene un formato válido',
             'title.required' => 'El campo título es obligatorio',
             'title.string' => 'El título debe ser una cadena de texto válida',
             'title.max' => 'El título no debe exceder los 150 caracteres',
