@@ -445,7 +445,12 @@ class SubscriptionLimitService
         $suggestions = [];
         $overfull = [];
         $perGroup = $this->studentLimit($target);
-        foreach (['groups' => 'grupos activos', 'questions' => 'reactivos en el banco', 'exams' => 'exámenes publicados vigentes o programados'] as $key => $label) {
+        $resourceLabels = [
+            'groups' => 'grupos activos',
+            'questions' => 'reactivos en el banco',
+            'exams' => 'exámenes publicados vigentes o programados',
+        ];
+        foreach ($resourceLabels as $key => $label) {
             $quota = $quotas[$key];
             if ($quota['excess'] > 0) {
                 $issues[] = [
@@ -474,7 +479,11 @@ class SubscriptionLimitService
             $candidates = $aboveLimit->concat($withinLimit)->take(min(5, $quotas['groups']['excess']));
             foreach ($candidates as $group) {
                 $suggestions[] = [
-                    'message' => sprintf('Revisa %s, con %d inscritos y sin intentos registrados. Cerrarlo liberaría un grupo activo.', $group->name, $group->students_count),
+                    'message' => sprintf(
+                        'Revisa %s, con %d inscritos y sin intentos registrados. Cerrarlo liberaría un grupo activo.',
+                        $group->name,
+                        $group->students_count,
+                    ),
                     'url' => route('groups.show', $group),
                 ];
             }
@@ -488,13 +497,23 @@ class SubscriptionLimitService
         }
 
         if ($quotas['questions']['excess'] > 0) {
-            foreach ($questions->whereDoesntHave('examQuestions')->orderBy('id')->limit(min(5, $quotas['questions']['excess']))->get(['id', 'title']) as $question) {
-                $suggestions[] = ['message' => sprintf('Revisa «%s». No está en ningún examen y retirarlo liberaría un reactivo.', $question->title), 'url' => route('questions.show', $question)];
+            $unusedQuestions = $questions->whereDoesntHave('examQuestions')
+                ->orderBy('id')
+                ->limit(min(5, $quotas['questions']['excess']))
+                ->get(['id', 'title']);
+            foreach ($unusedQuestions as $question) {
+                $suggestions[] = [
+                    'message' => sprintf('Revisa «%s». No está en ningún examen y retirarlo liberaría un reactivo.', $question->title),
+                    'url' => route('questions.show', $question),
+                ];
             }
         }
         if ($quotas['exams']['excess'] > 0) {
             foreach ($exams->whereNotNull('ends_at')->orderBy('ends_at')->limit(min(5, $quotas['exams']['excess']))->get(['id', 'title', 'ends_at']) as $exam) {
-                $suggestions[] = ['message' => sprintf('«%s» liberará un cupo al concluir el %s.', $exam->title, $exam->ends_at->format('d/m/Y H:i')), 'url' => route('exams.review', $exam)];
+                $suggestions[] = [
+                    'message' => sprintf('«%s» liberará un cupo al concluir el %s.', $exam->title, $exam->ends_at->format('d/m/Y H:i')),
+                    'url' => route('exams.review', $exam),
+                ];
             }
         }
 

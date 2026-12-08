@@ -2,6 +2,24 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        SubscriptionPlanChangeService.php
+ * Ubicación:      app/Services/SubscriptionPlanChangeService.php
+ * Requerimiento:  RF-SUS-016 (DE-06), RF-SUS-007..010, ADR-071
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 07/12/2026
+ * Descripción:    Simula, programa y cancela la reducción de plan al
+ *                 vencimiento: exige un destino vigente, de menor precio y
+ *                 compatible con el uso actual, y guarda destino, tarifa
+ *                 autorizada y fase del cambio.
+ * ============================================================================
+ */
+
 namespace App\Services;
 
 use App\Models\AuditLog;

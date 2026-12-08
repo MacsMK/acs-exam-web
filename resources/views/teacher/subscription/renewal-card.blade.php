@@ -1,3 +1,5 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: teacher/subscription/renewal-card.blade.php (MPW-V3 §7.3, §7.8.2, §8.5, RF-SUS-005, ADR-058, ADR-071) --}}
+{{-- Formulario para autorizar o sustituir la tarjeta de renovación, con consentimiento expreso del titular. --}}
 @extends('layouts.app')
 
 @section('title', 'Tarjeta de renovación')

@@ -1,3 +1,5 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: teacher/subscription/change.blade.php (MPW-V3 §7.3, §7.8.2, §8.5, RF-SUS-016 (DE-06), ADR-071) --}}
+{{-- Revisión de la reducción de plan: paquete destino, precio, fecha de corte y excedentes antes de confirmar. --}}
 @extends('layouts.app')
 
 @section('title', 'Revisar cambio de plan')

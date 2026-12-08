@@ -1,3 +1,5 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: teacher/subscription/group-occupancy.blade.php (MPW-V3 §§6.9, 7.3, 8, RF-SUS-007..010, RF-GRU-014) --}}
+{{-- Cupo por grupo activo en «Mi suscripción»: inscritos y lugares disponibles. --}}
 <section aria-labelledby="group-occupancy-title" class="space-y-2 border-t border-slate-200 pt-4">
     <h3 id="group-occupancy-title" class="text-base font-semibold text-acode-primary">Alumnos inscritos por grupo</h3>
     @if ($groupOccupancy->isEmpty())

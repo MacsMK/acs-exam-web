@@ -2,6 +2,24 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        TeacherVerificationDocument.php
+ * Ubicación:      app/Rules/TeacherVerificationDocument.php
+ * Requerimiento:  RF-AUT-001, RNF-SEG-007, ADR-057
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 07/12/2026
+ * Descripción:    Formatos del comprobante docente admitidos en la carga y el
+ *                 almacenamiento privado: PDF, JPG o PNG de hasta 5 MB, con
+ *                 extensión correspondiente al tipo MIME detectado por el
+ *                 servidor.
+ * ============================================================================
+ */
+
 namespace App\Rules;
 
 use Closure;

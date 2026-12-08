@@ -874,8 +874,10 @@ class TeacherSubscriptionService
                 ? 'El paquete o el uso de tu cuenta cambió. Revisa los límites y el precio antes de contratar.'
                 : 'Para activar el siguiente periodo, completa el pago desde Mi suscripción.';
             try {
-                Mail::raw("Terminó tu periodo pagado. No se realizó ningún cargo para el cambio a {$package->name}. {$message}",
-                    static fn ($mail) => $mail->to($subscription->teacher->email)->subject('Cambio de plan pendiente'));
+                Mail::raw(
+                    "Terminó tu periodo pagado. No se realizó ningún cargo para el cambio a {$package->name}. {$message}",
+                    static fn ($mail) => $mail->to($subscription->teacher->email)->subject('Cambio de plan pendiente')
+                );
             } catch (Throwable $exception) {
                 Log::warning('No se pudo enviar el aviso de cambio de plan.', ['subscription_id' => $subscription->id]);
             }
