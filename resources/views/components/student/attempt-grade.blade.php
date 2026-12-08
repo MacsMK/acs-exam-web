@@ -4,7 +4,7 @@
 <span {{ $attributes->class(['inline-flex flex-wrap items-center justify-center gap-2']) }}>
     @if ($grade['score'] !== null)
         <span class="whitespace-nowrap font-mono text-sm font-semibold text-acode-primary">
-            {{ number_format($grade['score'], 2) }} / {{ $grade['scaleMax'] }}
+            {{ number_format($grade['score'], (int) $grade['scaleMax'] === 100 ? 0 : 2) }} / {{ $grade['scaleMax'] }}
         </span>
     @endif
 

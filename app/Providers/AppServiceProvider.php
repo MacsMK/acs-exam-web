@@ -118,7 +118,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Mensajes de validación con el artículo del campo (MPW-V3 §8.11, Tabla 18).
-        Validator::resolver(fn ($translator, $data, $rules, $messages, $attributes) => new SpanishValidator($translator, $data, $rules, $messages, $attributes));
+        Validator::resolver(
+            fn ($translator, $data, $rules, $messages, $attributes) => new SpanishValidator($translator, $data, $rules, $messages, $attributes)
+        );
 
         Model::preventLazyLoading(! $this->app->isProduction());
 

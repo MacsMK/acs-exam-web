@@ -30,15 +30,18 @@
         $visibilityModes = [
             'final_score' => [
                 'title' => 'Calificación final inmediata',
-                'desc' => 'El alumno visualiza su nota final al entregar (y tras la revisión docente si incluye preguntas abiertas o de código).',
+                'desc' => 'Mientras haya revisión pendiente, el estudiante solo ve «Pendiente de evaluación»'
+                    . ' (RF-REP-002); al terminarla ve su calificación final.',
             ],
             'estimated_score' => [
                 'title' => 'Puntaje preliminar estimado',
-                'desc' => 'Muestra una estimación de la calificación sin mostrar la retroalimentación de IA.',
+                'desc' => 'Mientras haya revisión pendiente, el estudiante solo ve «Pendiente de evaluación»'
+                    . ' (RF-REP-002); al terminarla ve su calificación final. La retroalimentación de IA nunca se muestra.',
             ],
             'objective_only_pending' => [
                 'title' => 'Solo puntaje objetivo (pendiente docente)',
-                'desc' => 'Muestra únicamente puntos objetivos y marca los reactivos abiertos como pendientes de evaluación docente.',
+                'desc' => 'Mientras haya revisión pendiente, el estudiante solo ve «Pendiente de evaluación»'
+                    . ' (RF-REP-002); al terminarla ve su calificación final.',
             ],
             'hidden' => [
                 'title' => 'Resultados ocultos hasta liberación',

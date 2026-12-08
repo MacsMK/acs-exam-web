@@ -1,4 +1,5 @@
-// Mensajes de validación HTML5 en español para los formularios marcados con data-validation-es (MPW-V3 §8.11). Omite los formularios y campos marcados con data-validation-propia.
+// Mensajes de validación HTML5 en español para los formularios marcados con data-validation-es (MPW-V3 §8.11).
+// Omite los formularios y campos marcados con data-validation-propia.
 (() => {
     const messages = new WeakMap();
     let nextId = 0;
@@ -6,7 +7,10 @@
 
     // Misma regla que App\Support\SpanishFieldSubject: «El título», «La contraseña», «El campo apellidos».
     const singularEndingInS = ['mes', 'país', 'interés', 'análisis', 'tesis', 'cvv', 'estatus', 'énfasis', 'virus'];
-    const feminine = ['clave', 'llave', 'imagen', 'parte', 'fuente', 'frase', 'base', 'red', 'clase', 'sede', 'calle', 'noche', 'tarde', 'nube', 'ley', 'vez', 'voz', 'luz', 'serie', 'especie', 'señal'];
+    const feminine = [
+        'clave', 'llave', 'imagen', 'parte', 'fuente', 'frase', 'base', 'red', 'clase', 'sede', 'calle',
+        'noche', 'tarde', 'nube', 'ley', 'vez', 'voz', 'luz', 'serie', 'especie', 'señal',
+    ];
     const masculineEndingInA = ['tema', 'sistema', 'problema', 'programa', 'día', 'mapa', 'idioma', 'esquema', 'clima', 'diagrama', 'planeta', 'poema'];
 
     function fieldSubject(name) {
@@ -18,14 +22,25 @@
         return (isFeminine ? 'La ' : 'El ') + name;
     }
 
+    function fieldName(field) {
+        const label = field.labels?.[0]?.textContent || field.getAttribute('aria-label') || 'valor';
+        return label.replace(/\s*\([^)]*\)|\*/g, '').replace(/\s+/g, ' ').trim()
+            .split(' ').map(word => /^[A-ZÁÉÍÓÚÑ]{2,}$/.test(word) ? word : word.toLocaleLowerCase('es')).join(' ');
+    }
+
+    function subjectFor(field) {
+        return field.dataset.validationSubject || fieldSubject(fieldName(field));
+    }
+
+    // Disponible para los scripts con validación propia (academic-number.js).
+    window.acodeFieldSubject = subjectFor;
+
     function validationText(field) {
         const validity = field.validity;
         if (validity.customError) return field.validationMessage;
 
-        const label = field.labels?.[0]?.textContent || field.getAttribute('aria-label') || 'valor';
-        const name = label.replace(/\s*\([^)]*\)|\*/g, '').replace(/\s+/g, ' ').trim()
-            .split(' ').map(word => /^[A-ZÁÉÍÓÚÑ]{2,}$/.test(word) ? word : word.toLocaleLowerCase('es')).join(' ');
-        const subject = field.dataset.validationSubject || fieldSubject(name);
+        const name = fieldName(field);
+        const subject = subjectFor(field);
         if (validity.badInput || validity.typeMismatch || validity.patternMismatch) {
             return subject + ' no tiene un formato válido';
         }

@@ -23,15 +23,18 @@
         $visibilityModes = [
             'final_score' => [
                 'title' => 'Calificación final inmediata',
-                'desc' => 'Al entregar, el estudiante ve su calificación final si está lista. Si hay revisión pendiente, primero ve el puntaje objetivo.',
+                'desc' => 'Mientras haya revisión pendiente, el estudiante solo ve «Pendiente de evaluación»'
+                    . ' (RF-REP-002); al terminarla ve su calificación final.',
             ],
             'estimated_score' => [
                 'title' => 'Puntaje preliminar estimado',
-                'desc' => 'Mientras la revisión está pendiente, muestra un puntaje provisional con la estimación de IA disponible. La retroalimentación de IA sigue oculta.',
+                'desc' => 'Mientras haya revisión pendiente, el estudiante solo ve «Pendiente de evaluación»'
+                    . ' (RF-REP-002); al terminarla ve su calificación final. La retroalimentación de IA nunca se muestra.',
             ],
             'objective_only_pending' => [
                 'title' => 'Solo puntaje objetivo (pendiente docente)',
-                'desc' => 'Si hay revisión pendiente, muestra solo los puntos de las respuestas objetivas. La calificación final aparece al terminar la revisión.',
+                'desc' => 'Mientras haya revisión pendiente, el estudiante solo ve «Pendiente de evaluación»'
+                    . ' (RF-REP-002); al terminarla ve su calificación final.',
             ],
             'hidden' => [
                 'title' => 'Resultados ocultos hasta liberación',
@@ -277,7 +280,9 @@
                             />
                             @unless ($errors->has('ends_at'))
                                 <p id="ends-at-limit" x-show="endsTooEarly" x-cloak class="text-xs text-acode-danger-dark"
-                                   x-text="endsBeforeStart ? 'La fecha de cierre debe ser posterior a la fecha de inicio' : 'La fecha de cierre debe ser posterior a la hora actual'"></p>
+                                   x-text="endsBeforeStart
+                                       ? 'La fecha de cierre debe ser posterior a la fecha de inicio'
+                                       : 'La fecha de cierre debe ser posterior a la hora actual'"></p>
                             @endunless
                         </x-form.group>
                     </div>

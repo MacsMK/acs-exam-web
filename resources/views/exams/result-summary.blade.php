@@ -80,7 +80,10 @@
             </x-summary-list>
         @elseif ($grade['status'] === 'published')
             <x-summary-list>
-                <x-summary-item label="Calificación Definitiva" :value="number_format($grade['score'], 2) . ' / ' . $grade['scaleMax']" />
+                <x-summary-item
+                    label="Calificación Definitiva"
+                    :value="number_format($grade['score'], (int) $grade['scaleMax'] === 100 ? 0 : 2) . ' / ' . $grade['scaleMax']"
+                />
                 <x-summary-item label="Dictamen de acreditación" compact>
                     <x-slot:valueSlot>
                         <x-badge :variant="$grade['variant']" :class="$grade['variant'] === 'danger' ? '!text-acode-danger-dark' : ''">

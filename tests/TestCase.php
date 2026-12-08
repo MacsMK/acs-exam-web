@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Ubicación:      tests/TestCase.php
  * Requerimiento:  RNF-TEC-001
  * Autor:          Calvo Sandoval Miguel Alexander
- * Versión:        1.0.0
+ * Versión:        1.0.1
  * Fecha Creación: 26/10/2026
  * Descripción:    Clase base de todas las pruebas automatizadas de PHPUnit
  *                 del proyecto.

@@ -35,10 +35,16 @@ final class SpanishFieldSubject
     private const SINGULAR_ENDING_IN_S = ['mes', 'país', 'interés', 'análisis', 'tesis', 'cvv', 'estatus', 'énfasis', 'virus'];
 
     /** Palabras femeninas que no terminan en «a», «ión», «dad», «tad», «tud» ni «umbre». */
-    private const FEMININE = ['clave', 'llave', 'imagen', 'parte', 'fuente', 'frase', 'base', 'red', 'clase', 'sede', 'calle', 'noche', 'tarde', 'nube', 'ley', 'vez', 'voz', 'luz', 'serie', 'especie', 'señal'];
+    private const FEMININE = [
+        'clave', 'llave', 'imagen', 'parte', 'fuente', 'frase', 'base', 'red', 'clase', 'sede', 'calle',
+        'noche', 'tarde', 'nube', 'ley', 'vez', 'voz', 'luz', 'serie', 'especie', 'señal',
+    ];
 
     /** Palabras masculinas terminadas en «a». */
-    private const MASCULINE_ENDING_IN_A = ['tema', 'sistema', 'problema', 'programa', 'día', 'mapa', 'idioma', 'esquema', 'clima', 'diagrama', 'planeta', 'poema'];
+    private const MASCULINE_ENDING_IN_A = [
+        'tema', 'sistema', 'problema', 'programa', 'día', 'mapa', 'idioma', 'esquema', 'clima', 'diagrama',
+        'planeta', 'poema',
+    ];
 
     /**
      * Devuelve el nombre del campo con su artículo: «El título», «La versión»
