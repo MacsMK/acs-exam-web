@@ -2,6 +2,24 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        TeacherEvidenceRequest.php
+ * Ubicación:      app/Http/Requests/TeacherEvidenceRequest.php
+ * Requerimiento:  RF-AUT-001, RNF-SEG-007, ADR-057
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 07/12/2026
+ * Descripción:    Validación documental común al registro docente y al
+ *                 reenvío tras un rechazo: nombre de la institución (hasta
+ *                 150 caracteres, con al menos una letra) y comprobante PDF,
+ *                 JPG o PNG de hasta 5 MB.
+ * ============================================================================
+ */
+
 namespace App\Http\Requests;
 
 use App\Rules\TeacherVerificationDocument;

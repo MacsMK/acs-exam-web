@@ -2,6 +2,23 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        FakeTeacherEvidenceScanner.php
+ * Ubicación:      tests/Support/FakeTeacherEvidenceScanner.php
+ * Requerimiento:  RF-AUT-001, RNF-SEG-007, ADR-057
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 07/12/2026
+ * Descripción:    Sustituye únicamente al servidor local de inspección de
+ *                 comprobantes durante las pruebas HTTP y entrega vistas
+ *                 previas o rechazos simulados.
+ * ============================================================================
+ */
+
 namespace Tests\Support;
 
 use GuzzleHttp\Promise\PromiseInterface;

@@ -400,7 +400,10 @@ class TeacherVerificationFlowTest extends TestCase
         return [
             'falta confirmación de los filtros' => [FakeTeacherEvidenceScanner::pdfPreview(), ['Content-Type' => 'application/pdf']],
             'bytes ajenos al formato anunciado' => ['error en el servicio', ['Content-Type' => 'application/pdf', 'X-Evidence-Inspection' => 'passed']],
-            'tipo de vista previa inesperado' => [FakeTeacherEvidenceScanner::pdfPreview(), ['Content-Type' => 'text/html', 'X-Evidence-Inspection' => 'passed']],
+            'tipo de vista previa inesperado' => [
+                FakeTeacherEvidenceScanner::pdfPreview(),
+                ['Content-Type' => 'text/html', 'X-Evidence-Inspection' => 'passed'],
+            ],
         ];
     }
 

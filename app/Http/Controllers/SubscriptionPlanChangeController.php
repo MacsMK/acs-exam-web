@@ -2,6 +2,23 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        SubscriptionPlanChangeController.php
+ * Ubicación:      app/Http/Controllers/SubscriptionPlanChangeController.php
+ * Requerimiento:  RF-SUS-016 (DE-06), RF-SUS-007..010, ADR-071
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 07/12/2026
+ * Descripción:    Reducción de plan al vencimiento: simula el cambio con sus
+ *                 excedentes, programa el destino con su tarifa y fecha de
+ *                 corte, y lo cancela para conservar el plan actual.
+ * ============================================================================
+ */
+
 namespace App\Http\Controllers;
 
 use App\Models\SubscriptionPackage;

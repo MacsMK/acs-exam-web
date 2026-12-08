@@ -2,6 +2,24 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        TeacherEvidencePreview.php
+ * Ubicación:      app/Services/Verification/TeacherEvidencePreview.php
+ * Requerimiento:  RF-AUT-001, RF-ADM-019, RNF-SEG-007, ADR-057
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 07/12/2026
+ * Descripción:    Inspección privada del comprobante docente antes de crear o
+ *                 reabrir el expediente: antivirus, conversión a imagen y
+ *                 filtro visual en el analizador local; solo guarda y muestra
+ *                 la vista previa que este produce.
+ * ============================================================================
+ */
+
 namespace App\Services\Verification;
 
 use App\Rules\TeacherVerificationDocument;

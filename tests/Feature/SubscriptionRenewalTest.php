@@ -555,7 +555,11 @@ class SubscriptionRenewalTest extends TestCase
         ])->assertSessionHasNoErrors();
         $this->assertNull($subscription->fresh()->plan_change_status);
         $this->assertFalse($subscription->fresh()->auto_renew);
-        $this->assertDatabaseHas('acs_payment_transactions', ['teacher_subscription_id' => $subscription->id, 'amount' => '299.00', 'payment_method' => 'spei']);
+        $this->assertDatabaseHas('acs_payment_transactions', [
+            'teacher_subscription_id' => $subscription->id,
+            'amount' => '299.00',
+            'payment_method' => 'spei',
+        ]);
     }
 
     public function test_teacher_can_expressly_keep_the_higher_renewal_or_stop_renewal_even_after_exceeding_capacity(): void

@@ -1,3 +1,5 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: teacher/subscription/_plan-fit.blade.php (MPW-V3 §7.3, §8.5, RF-SUS-007..010, ADR-071) --}}
+{{-- Excedentes de la cuenta frente al plan elegido, con enlaces al grupo, reactivo o examen que requiere ajuste. --}}
 @if (! $fit['compatible'])
     <div class="space-y-3" aria-label="Excedentes de la cuenta">
         <h2 class="font-semibold text-acode-primary">Ajustes necesarios</h2>
