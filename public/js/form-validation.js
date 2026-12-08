@@ -1,5 +1,8 @@
-// Mensajes de validación HTML5 en español para los formularios marcados con data-validation-es (MPW-V3 §8.11).
-// Omite los formularios y campos marcados con data-validation-propia.
+/**
+ * Proyecto: acs-exam-web | Organización: A-Code Solutions
+ * Módulo: form-validation.js (MPW-V3 §8.11, Tabla 18) - Mensajes de validación HTML5 en español para los formularios marcados con data-validation-es;
+ *         omite los formularios y campos marcados con data-validation-propia
+ */
 (() => {
     const messages = new WeakMap();
     let nextId = 0;
