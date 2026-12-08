@@ -1,3 +1,5 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Componente: x-subscription.card-fields (MPW-V3 §7.3, §8.5, RF-SUS-002, RF-SUS-005, ADR-058) --}}
+{{-- Campos de la tarjeta (titular, número, vencimiento y CVV) compartidos por el pago y la autorización de renovación, con el consentimiento de cargo recurrente cuando aplica. --}}
 @props(['consentRequired' => false, 'recurring' => true])
 @php($demoExpiry = now()->addYears(2)->format('m/y'))
 

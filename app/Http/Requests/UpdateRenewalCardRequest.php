@@ -2,6 +2,23 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        UpdateRenewalCardRequest.php
+ * Ubicación:      app/Http/Requests/UpdateRenewalCardRequest.php
+ * Requerimiento:  RF-SUS-005, RF-SUS-013, ADR-058, ADR-071
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 07/12/2026
+ * Descripción:    Valida la tarjeta de renovación (titular, número,
+ *                 vencimiento y CVV), el consentimiento de cargo recurrente y
+ *                 el contexto del formulario.
+ * ============================================================================
+ */
+
 namespace App\Http\Requests;
 
 use Illuminate\Support\Arr;

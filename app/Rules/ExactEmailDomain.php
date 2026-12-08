@@ -2,6 +2,24 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        ExactEmailDomain.php
+ * Ubicación:      app/Rules/ExactEmailDomain.php
+ * Requerimiento:  RF-AUT-001, RF-AUT-002
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 07/12/2026
+ * Descripción:    Comprueba los registros DNS (MX, A o AAAA) del dominio
+ *                 exacto del correo, sin recurrir a sus dominios padre;
+ *                 rechaza el MX nulo y convierte dominios internacionalizados
+ *                 con IDNA.
+ * ============================================================================
+ */
+
 namespace App\Rules;
 
 use Egulias\EmailValidator\Validation\DNSCheckValidation;

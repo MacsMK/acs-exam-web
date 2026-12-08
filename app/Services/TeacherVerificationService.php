@@ -660,7 +660,8 @@ class TeacherVerificationService
             'Cuenta docente aprobada - A-Code Solutions',
             "Hola {$teacher->full_name},\n\n"
             ."Tu acreditación de identidad docente en la Plataforma Evaluadora de A-Code Solutions fue aprobada.\n"
-            ."Si aún te falta elegir un plan, el panel te guiará para iniciar la prueba gratuita o contratar un paquete antes de usar las herramientas docentes.\n\n"
+            .'Si aún te falta elegir un plan, el panel te guiará para iniciar la prueba gratuita o contratar un paquete '
+            ."antes de usar las herramientas docentes.\n\n"
             ."Conforme a la LFPDPPP, tu comprobante documental fue eliminado de forma segura de nuestros servidores.\n\n"
             ."Equipo A-Code Solutions",
         );

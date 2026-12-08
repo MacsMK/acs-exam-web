@@ -2,6 +2,23 @@
 
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * A-CODE SOLUTIONS - ANALIZAMOS, DISEÑAMOS, TRANSFORMAMOS
+ * ============================================================================
+ * Proyecto:       Plataforma Evaluadora / Aplicadora de Exámenes (SaaS)
+ * Archivo:        GradeCalculatorServiceTest.php
+ * Ubicación:      tests/Unit/GradeCalculatorServiceTest.php
+ * Requerimiento:  RF-CAL-011, RF-CAL-014, RF-CAL-017, RF-CAL-020, RF-EVA-011
+ * Autor:          Carranza Ortiz Armando Balam
+ * Versión:        1.0.0
+ * Fecha Creación: 07/12/2026
+ * Descripción:    Calificación definitiva en las escalas 0-10 y 0-100 con
+ *                 ponderaciones de 99,99, 100 y 100,01, incluida la
+ *                 tolerancia de 0,01 de la publicación.
+ * ============================================================================
+ */
+
 namespace Tests\Unit;
 
 use App\Models\Exam;

@@ -1,3 +1,5 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: teacher/subscription/_scheduled-change.blade.php (MPW-V3 §§6.9, 7.3, 8, RF-SUS-016 (DE-06), ADR-071) --}}
+{{-- Aviso de la reducción de plan programada, con destino, tarifa y fecha de corte, y la opción de conservar el plan actual. --}}
 @if ($currentSubscription?->scheduledPackage && ! $isSuspendedSubscription)
     @php
         $destination = $currentSubscription->scheduledPackage;

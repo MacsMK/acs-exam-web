@@ -1,3 +1,5 @@
+{{-- Proyecto: acs-exam-web | Organización: A-Code Solutions | Vista: teacher/subscription/_renewal-method.blade.php (MPW-V3 §§6.9, 7.3, 8, RF-SUS-005, RF-SUS-014, ADR-071) --}}
+{{-- Medio de pago de la renovación y siguiente cobro en «Mi suscripción». --}}
 <section aria-labelledby="renewal-method-title" class="space-y-3 border-t border-slate-200 pt-4">
     <h3 id="renewal-method-title" class="font-semibold text-acode-primary">Medio de pago para renovación</h3>
     @if ($currentSubscription->renewsAutomatically())
